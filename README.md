@@ -14,7 +14,7 @@ Departamento de Física e Química, ICEI, PUC Minas.
 | Análise de colisões inelásticas | microfone | `colisoes_inelasticas.html` | `colisoes_inelasticas_materiais.html` |
 | Análise da queda livre | microfone | `analise_queda.html` | `analise_queda_materiais.html` |
 | Análise do movimento de um elevador | acelerômetro | `analise_elevador.html` | `analise_elevador_materiais.html` |
-| Análise do movimento de um carrinho | acelerômetro | `analise_carrinho.html` | — |
+| Análise do movimento de um carrinho | acelerômetro | `analise_carrinho.html` | `analise_carrinho_materiais.html` |
 | Análise do deslizamento no plano inclinado | acelerômetro | `analise_deslizamento.html` | `analise_deslizamento_materiais.html` |
 | Análise de uma experiência de movimento | cronômetro (instalável, funciona sem internet) | `analise_movimento.html` | `analise_movimento_materiais.html` |
 
