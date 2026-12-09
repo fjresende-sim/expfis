@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPFIS — Experiências de Física com aquisição de dados</title>
+<meta name="description" content="Aplicativos abertos, de acesso direto pelo navegador, que usam os sensores do celular ou do computador para medir e analisar experiências de Física.">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --ink:#33261c;
+    --muted:#7d6b5d;
+    --line:#e0d5c8;
+    --paper:#fffdf9;
+    --laranja:#e65100;
+    --marrom:#6d4c41;
+    --mec:#e65100;      /* laranja */
+    --termo:#9c2f14;    /* vermelho terroso */
+    --eletro:#6d4c41;   /* marrom */
+    --ondas:#c98a00;    /* âmbar */
+    --exp:#00796b;      /* verde-azulado: experiências */
+    --exp-esc:#004d40;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    font-size:17px;
+    /* papel milimetrado sutil, em tons quentes */
+    background-color:#f9f6f1;
+    background-image:
+      linear-gradient(#efe7db 1px, transparent 1px),
+      linear-gradient(90deg, #efe7db 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:36px 20px 60px}
+  header{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:30px 34px;
+    margin-bottom:34px;
+    overflow:hidden; /* a esfera entra rolando de fora */
+  }
+
+  /* ---- marca: EXPFIS com esferas rolando sobre a mesma linha ---- */
+  .brand{
+    position:relative;
+    display:inline-block;
+    padding:0 0 0 90px;               /* espaço à esquerda para a trilha de esferas */
+    border-bottom:3px solid var(--exp-esc);  /* linha contínua: chão comum das esferas e do texto */
+  }
+  .brand h1{
+    position:relative; z-index:1;
+    font-family:Cambria,Georgia,"Times New Roman",serif;
+    font-size:2.7rem;font-weight:700;letter-spacing:.02em;
+    padding:0 8px;
+    line-height:1;
+    margin-bottom:-4px;               /* aproxima as letras da linha (SIMFIS não tem descendentes) */
+  }
+  .brand h1 .sim{color:var(--exp-esc)}
+  .brand h1 .fis{color:var(--exp)}
+  .ball{
+    position:absolute; z-index:2;     /* esferas à frente do texto */
+    bottom:0;                         /* apoiadas exatamente sobre a linha */
+    width:44px;height:44px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #7fd3c6, #00796b 62%, #004d40);
+  }
+  .ball::after{ /* três furos, como bola de boliche */
+    content:'';position:absolute;
+    width:5px;height:5px;border-radius:50%;
+    background:#00332b;
+    top:11px;left:16px;
+    box-shadow: 8px 2px 0 #00332b, 4px 9px 0 #00332b;
+  }
+  .b1{left:0;   opacity:1}                        /* sólida, longe do texto */
+  .b2{left:30px;opacity:.42; transform:rotate(120deg)}
+  .b3{left:60px;opacity:.16; transform:rotate(240deg)} /* quase sumida, passa à frente do S */
+  @media (max-width:520px){
+    .brand{padding-left:60px}
+    .b1{left:0}.b2{left:30px}.b3{display:none}
+  }
+
+  header .tagline{
+    margin-top:12px;
+    font-family:Cambria,Georgia,serif;
+    font-size:1.18rem;color:var(--exp-esc);font-style:italic;
+  }
+  header .desc{color:var(--muted);margin-top:10px;font-size:1.0rem;line-height:1.55}
+  header .grupo{margin-top:14px;font-size:.92rem;color:var(--muted)}
+
+  section{margin-bottom:34px}
+  .area{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .area h2{font-family:Cambria,Georgia,serif;font-size:1.35rem;font-weight:700}
+  .area .tag{width:34px;height:8px;border-radius:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-left:5px solid var(--c, var(--laranja));
+    border-radius:10px;
+    padding:18px 20px;
+    text-decoration:none;color:var(--ink);
+    display:block;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  a.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(61,42,26,.12)}
+  a.card:focus-visible{outline:3px solid var(--c, var(--laranja));outline-offset:2px}
+  .card h3{font-size:1.08rem;font-weight:600;margin-bottom:6px}
+  .card p{font-size:.93rem;color:var(--muted);line-height:1.5}
+  .card .go{display:inline-block;margin-top:10px;font-size:.9rem;font-weight:600;color:var(--c, var(--laranja))}
+  .card .links{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+  a.go{text-decoration:none}
+  a.go:hover{text-decoration:underline}
+  .go2{display:inline-block;margin-top:10px;font-size:.88rem;font-weight:500;color:var(--muted);text-decoration:none}
+  .go2:hover{color:var(--c, var(--laranja));text-decoration:underline}
+  .card.soon{opacity:.62;border-left-style:dashed}
+  .card.soon .go{color:var(--muted);font-weight:500}
+
+  footer{
+    margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card{transition:none}
+    a.card:hover{transform:none}
+  }
+  .intro{color:var(--muted);font-size:1rem;line-height:1.55;margin:0 0 22px;max-width:68ch}
+  .ponte{margin-top:6px;font-size:.95rem}
+  .ponte a{color:var(--laranja);font-weight:600;text-decoration:none}
+  .ponte a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="ball b1" aria-hidden="true"></span>
+      <span class="ball b2" aria-hidden="true"></span>
+      <span class="ball b3" aria-hidden="true"></span>
+      <h1><span class="sim">EXP</span><span class="fis">FIS</span></h1>
+    </div>
+    <p class="tagline">Experiências de Física com aquisição de dados</p>
+    <p class="desc">Aplicativos abertos, de acesso direto pelo navegador, que usam os sensores do celular ou do computador (microfone, acelerômetro, cronômetro) para medir um fenômeno real e analisar os dados com a mesma lógica das simulações.</p>
+    <p class="grupo">Grupo de Pesquisa <b>Espaços e Recursos Alternativos de Ensino e Aprendizagem</b> (CNPq) — Departamento de Física e Química, ICEI, PUC Minas.</p>
+    <p class="ponte">Para simular antes de medir: <a href="https://simfis.netlify.app/">SIMFIS — Simulações Interativas no Ensino de Física →</a></p>
+  </header>
+
+  <section style="--c:var(--exp)">
+    <div class="area"><div class="tag" style="background:var(--exp)"></div><h2>Com o microfone</h2></div>
+    <div class="grid">
+      <div class="card" style="--c:var(--exp)">
+        <h3>Análise de colisões inelásticas</h3>
+        <p>Uma esfera solta sobre uma superfície rígida perde energia a cada colisão: o microfone do celular registra os impactos, e os intervalos dão a altura de cada ressalto, a energia retida e o coeficiente de restituição.</p>
+        <div class="links">
+          <a class="go" href="colisoes_inelasticas.html">Abrir aplicativo →</a>
+          <a class="go2" href="colisoes_inelasticas_materiais.html">Materiais didáticos →</a>
+        </div>
+      </div>
+      <div class="card" style="--c:var(--exp)">
+        <h3>Análise da queda livre</h3>
+        <p>O microfone do celular registra os impactos de corpos em queda: um fio com contas solto de uma só vez, ou um corpo solto ao sinal de um bipe. Gráfico da altura em função do tempo, aceleração da gravidade com incerteza e o tempo de reação de quem solta.</p>
+        <div class="links">
+          <a class="go" href="analise_queda.html">Abrir aplicativo →</a>
+          <a class="go2" href="analise_queda_materiais.html">Materiais didáticos →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section style="--c:var(--exp)">
+    <div class="area"><div class="tag" style="background:var(--exp)"></div><h2>Com o acelerômetro</h2></div>
+    <div class="grid">
+      <div class="card" style="--c:var(--exp)">
+        <h3>Análise do movimento de um elevador</h3>
+        <p>O acelerômetro do celular registra uma viagem de elevador: aceleração em cada fase, com incerteza, gráficos da velocidade e da posição e a altura percorrida. Mostra o que um dinamômetro deveria marcar e aceita dados do phyphox.</p>
+        <div class="links">
+          <a class="go" href="analise_elevador.html">Abrir aplicativo →</a>
+          <a class="go2" href="analise_elevador_materiais.html">Materiais didáticos →</a>
+        </div>
+      </div>
+      <div class="card" style="--c:var(--exp)">
+        <h3>Análise do movimento de um carrinho</h3>
+        <p>O acelerômetro do celular, preso sobre um carrinho, registra o movimento em pista horizontal ou inclinada: inclinação da pista, aceleração com incerteza, gráficos da velocidade e da posição, atrito e a comparação com g·sen θ.</p>
+        <div class="links">
+          <a class="go" href="analise_carrinho.html">Abrir aplicativo →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section style="--c:var(--exp)">
+    <div class="area"><div class="tag" style="background:var(--exp)"></div><h2>Com o cronômetro</h2></div>
+    <div class="grid">
+      <div class="card" style="--c:var(--exp)">
+        <h3>Análise de uma experiência de movimento</h3>
+        <p>Cronômetro com marcas ao longo do percurso, para uma caminhada de 10 a 100 m (cabe até num corredor) ou uma corrida de 100 m: tabela de tempos, gráficos de x(t) e v(t), ajuste de MRU, MRUV ou modelo exponencial, e dados salvos para exportar.</p>
+        <div class="links">
+          <a class="go" href="analise_movimento.html">Abrir aplicativo →</a>
+          <a class="go2" href="analise_movimento_materiais.html">Materiais didáticos →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+  Material didático de uso livre para fins educacionais. Os aplicativos são
+  desenvolvidos em HTML5/JavaScript com o auxílio da IA
+  <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> (Anthropic),
+  sob concepção e validação do professor, e podem ser incorporados a ambientes
+  virtuais de aprendizagem (Canvas, Moodle) via iframe ou link direto.  </footer>
+</div>
+</body>
+</html>
