@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Análise do deslizamento no plano inclinado</title>
+<title>Análise do deslizamento</title>
 <style>
   :root{
     --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
@@ -105,7 +105,7 @@
 <div class="wrap">
   <header>
     <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
-    <h1>Análise do deslizamento no plano inclinado</h1>
+    <h1>Análise do deslizamento</h1>
     <p>O celular, preso sobre uma placa que desliza sobre a superfície, mede a força que a superfície exerce sobre a placa. O aplicativo obtém a inclinação, a aceleração da placa e os coeficientes de atrito cinético e estático.</p>
   </header>
 
@@ -819,7 +819,7 @@ const nomeArquivo = s => {
 function montarArquivo(){
   const vg = v => String(+v.toFixed(5)).replace('.', ',');
   const A = atual, R = registrado;
-  const linhas = ['# Expfis — Análise do deslizamento no plano inclinado', '# medida: ' + R.nome];
+  const linhas = ['# Expfis — Análise do deslizamento', '# medida: ' + R.nome];
   linhas.push('# modo: ' + (A ? A.modo : modo));
   linhas.push('# suavizacao_s: ' + vg(R.suav), '# limiar_ms2: ' + vg(R.lim));
   if(R.trecho) linhas.push('# trecho_s: ' + vg(R.trecho.t1) + '; ' + vg(R.trecho.t2));
