@@ -95,6 +95,13 @@
   .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
   a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2.1rem} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
 </style>
 </head>
 <body>
@@ -138,6 +145,16 @@
       </div>
       <div class="contas" id="contas"></div>
       <p class="dica">Cada altura hₖ é medida <b>do chão até a base da conta</b>, e não a partir da conta anterior.</p>
+      </div>
+    </div>
+    <div id="painelSinal" class="fio-montagem" hidden>
+      <svg class="fig-mont" style="max-width:230px;margin:0 auto" viewBox="0 20 280 290" role="img" aria-label="Uma mão segura a esfera parada a uma altura h acima do chão; o celular está deitado no chão, perto do ponto de impacto, e emite o bipe; ao ouvir o bipe, a pessoa solta a esfera" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaQS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="280" x2="260" y2="280" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="280" x2="20" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="280" x2="36" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="280" x2="52" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="280" x2="68" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="280" x2="84" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="280" x2="100" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="280" x2="116" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="280" x2="132" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="280" x2="148" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="280" x2="164" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="280" x2="180" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="280" x2="196" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="280" x2="212" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="280" x2="228" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="280" x2="244" y2="288" stroke="#b8c2cc" stroke-width="1"/><line x1="130" y1="86" x2="130" y2="278" stroke="#9aa7b3" stroke-dasharray="2 4"/><circle cx="130" cy="72" r="12" fill="#4a6782"/><rect x="104.5" y="61" width="13" height="22" rx="6" fill="#f3d9c4" stroke="#b0846a"/><rect x="142.5" y="61" width="13" height="22" rx="6" fill="#f3d9c4" stroke="#b0846a"/><text x="130" y="44" text-anchor="middle" font-size="12" fill="#1e2a36">solte ao ouvir o bipe</text><rect x="160" y="273" width="44" height="6" rx="2" fill="#1e2a36"/><path d="M175.0 261.0 A 10 10 0 0 1 189.0 261.0" fill="none" stroke="#e65100" stroke-width="1.2" opacity="0.8"/><path d="M169.4 255.4 A 18 18 0 0 1 194.6 255.4" fill="none" stroke="#e65100" stroke-width="1.2" opacity="0.8"/><path d="M163.8 249.8 A 26 26 0 0 1 200.2 249.8" fill="none" stroke="#e65100" stroke-width="1.2" opacity="0.8"/><text x="182" y="232" text-anchor="middle" font-size="11" fill="#e65100">bipe</text><text x="205" y="300" text-anchor="middle" font-size="11" fill="#5c6b7a">celular deitado no chão</text><line x1="70" y1="84" x2="116" y2="84" stroke="#e65100" stroke-dasharray="3 3"/><line x1="78" y1="85" x2="78" y2="279" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaQS)" marker-end="url(#setaQS)"/><text x="70" y="190" text-anchor="end" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">h</text></svg>
+      <div>
+        <ol class="passos" style="padding-left:1.3em;line-height:1.6;margin:0">
+          <li>Deite o celular no chão, perto do ponto onde o corpo vai cair.</li>
+          <li>Segure o corpo parado, com a base a uma altura <i>h</i> do chão, e meça <i>h</i> com uma trena.</li>
+          <li>Na aba <b>Medida</b>, digite <i>h</i> e toque em Armar. Solte o corpo assim que ouvir o bipe, sem dar impulso.</li>
+        </ol>
       </div>
     </div>
     <p class="dica" id="dicaModo"></p>
@@ -365,6 +382,7 @@ function setModo(m){
   $('mFio').setAttribute('aria-pressed', m === 'fio');
   $('mSinal').setAttribute('aria-pressed', m === 'sinal');
   $('painelContas').hidden = m !== 'fio';
+  $('painelSinal').hidden = m !== 'sinal';
   $('campoAltura').hidden = m !== 'sinal';
   $('lblArquivo').hidden = m !== 'fio';
   $('intervalo').value = m === 'fio' ? 0.03 : 0.15;

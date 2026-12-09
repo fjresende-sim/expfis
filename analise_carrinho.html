@@ -92,6 +92,14 @@
   .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
   #cvVivo{margin:6px 0 4px}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .figs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 28px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
 </style>
 </head>
 <body>
@@ -112,6 +120,35 @@
   <section id="aba-montagem" class="aba">
   <div class="panel">
     <h2>Como montar</h2>
+    <div class="figs2">
+    <figure class="fig-larga">
+      <svg class="fig-mont" viewBox="0 55 560 175" role="img" aria-label="Rampa apoiada sobre calços em uma das extremidades, com o carrinho e o celular deitado sobre ele, e um anteparo macio na extremidade baixa; estão indicados o comprimento L da rampa, o desnível h e o ângulo teta">
+          <line x1="20" y1="200" x2="545" y2="200" stroke="#9aa7b3" stroke-width="2"/>
+          <rect x="60" y="104" width="50" height="96" fill="#eef4fb" stroke="#9aa7b3" stroke-width="1.5"/>
+          <g stroke="#9aa7b3" stroke-width="1"><line x1="60" y1="128" x2="110" y2="128"/><line x1="60" y1="152" x2="110" y2="152"/><line x1="60" y1="176" x2="110" y2="176"/></g>
+          <line x1="60" y1="90" x2="500" y2="200" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(215,128.6) rotate(14.04)">
+            <rect x="-36" y="-27" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="-22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <rect x="-28" y="-34" width="56" height="6" rx="2" fill="#1e2a36"/>
+          </g>
+          <rect x="497" y="168" width="30" height="32" rx="9" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/>
+          <g stroke="#5c6b7a" stroke-width="1" stroke-dasharray="4 3"><line x1="36" y1="90" x2="36" y2="200"/><line x1="30" y1="90" x2="60" y2="90"/></g>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="20" y="150">h</text><text x="330" y="146">L</text><text x="395" y="195">θ</text>
+          </g>
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="232" y="72">celular deitado</text><text x="85" y="218">calços</text><text x="512" y="160">anteparo</text>
+          </g>
+        </svg>
+      <figcaption>Pista inclinada: a rampa de comprimento <i>L</i>, apoiada em calços que produzem o desnível <i>h</i>, o carrinho com o celular deitado e um anteparo macio na extremidade baixa.</figcaption>
+    </figure>
+    <figure class="fig-larga">
+      <svg class="fig-mont" viewBox="0 50 560 190" role="img" aria-label="Carrinho com o celular deitado sobre uma mesa horizontal, puxado por um fio que passa por uma polia na borda da mesa e sustenta uma massa suspensa; um anteparo macio antes da polia; M é a massa do carrinho com o celular, m a massa suspensa e d a distância que a massa suspensa pode descer até o chão" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="226" x2="545" y2="226" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="226" x2="20" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="226" x2="36" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="226" x2="52" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="226" x2="68" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="226" x2="84" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="226" x2="100" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="226" x2="116" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="226" x2="132" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="226" x2="148" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="226" x2="164" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="226" x2="180" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="226" x2="196" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="226" x2="212" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="226" x2="228" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="226" x2="244" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="226" x2="260" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="226" x2="276" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="226" x2="292" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="226" x2="308" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="226" x2="324" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="348" y1="226" x2="340" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="364" y1="226" x2="356" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="380" y1="226" x2="372" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="396" y1="226" x2="388" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="412" y1="226" x2="404" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="428" y1="226" x2="420" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="444" y1="226" x2="436" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="460" y1="226" x2="452" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="476" y1="226" x2="468" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="492" y1="226" x2="484" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="508" y1="226" x2="500" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="524" y1="226" x2="516" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="540" y1="226" x2="532" y2="234" stroke="#b8c2cc" stroke-width="1"/><rect x="40" y="110" width="420" height="8" fill="#c9d2da"/><rect x="62" y="118" width="8" height="108" fill="#c9d2da"/><rect x="420" y="118" width="8" height="108" fill="#c9d2da"/><rect x="452" y="104" width="8" height="18" fill="#9aa7b3"/><circle cx="470" cy="103" r="12" fill="#fff" stroke="#5c6b7a" stroke-width="1.6"/><circle cx="470" cy="103" r="2.5" fill="#5c6b7a"/><rect x="120" y="84" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="134" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="178" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="128" y="77" width="56" height="6" rx="2" fill="#1e2a36"/><line x1="192" y1="91" x2="470" y2="91" stroke="#5c6b7a" stroke-width="1.4"/><line x1="482" y1="103" x2="482" y2="150" stroke="#5c6b7a" stroke-width="1.4"/><rect x="470" y="150" width="24" height="30" rx="2" fill="#8a99a8"/><rect x="404" y="96" width="22" height="14" rx="5" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/><text x="156" y="66" text-anchor="middle" font-size="11" fill="#5c6b7a">carrinho com o celular deitado</text><text x="415" y="88" text-anchor="middle" font-size="11" fill="#5c6b7a">anteparo</text><text x="470" y="78" text-anchor="middle" font-size="11" fill="#5c6b7a">polia</text><text x="156" y="128" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">M</text><text x="504" y="170" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">m</text><line x1="496" y1="180" x2="530" y2="180" stroke="#e65100" stroke-dasharray="3 3"/><line x1="524" y1="181" x2="524" y2="225" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCF)" marker-end="url(#setaCF)"/><text x="530" y="208" text-anchor="start" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">d</text></svg>
+      <figcaption>Pista horizontal, com o carrinho puxado por um fio que passa por uma polia e sustenta a massa suspensa <i>m</i>. <i>M</i> é a massa do carrinho com o celular. Só vale o trecho em que a massa ainda não chegou ao chão, depois de descer a distância <i>d</i>.</figcaption>
+    </figure>
+    </div>
     <ol class="passos">
       <li>Prenda o celular deitado sobre o carrinho, com a tela para cima. Ele pode ficar girado: o aplicativo descobre a direção do movimento.</li>
       <li>Na aba <b>Medida</b>, toque em Iniciar e mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista.</li>

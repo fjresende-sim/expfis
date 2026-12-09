@@ -84,6 +84,13 @@
   .panel h3{font-size:.98rem;font-weight:600;margin:14px 0 4px}
   .panel p.txt{font-size:.97rem;line-height:1.6}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} .abas{gap:4px} .abas button{font-size:.8rem;padding:10px 2px;white-space:nowrap} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
 </style>
 </head>
 <body>
@@ -107,6 +114,10 @@
     <p class="txt">Prenda o celular firme na cintura, de preferência nas costas, num cinto de corrida ou numa pochete justa. A orientação não importa, mas ele não pode balançar: um celular solto no bolso ou numa pochete frouxa produz picos que não são contatos com o solo. A tela precisa ficar ligada durante a medida.</p>
     <h3>A pista</h3>
     <p class="txt">Marque no chão duas linhas a uma distância conhecida D, por exemplo 20 m, no meio de um percurso de 40 a 60 m. Os metros antes da primeira marca servem para atingir um ritmo constante; os depois da segunda, para desacelerar. Um colega cronometra a passagem do corredor pelas duas marcas. A velocidade vem desse trecho cronometrado, não do acelerômetro.</p>
+    <figure class="fig-larga">
+      <svg class="fig-mont" viewBox="0 0 560 200" role="img" aria-label="Percurso reto de 40 a 60 m com duas marcas no chão separadas pela distância D; antes da primeira marca, o trecho para atingir o ritmo; depois da segunda, o trecho para desacelerar; o corredor leva o celular preso na cintura, nas costas, e um colega cronometra a passagem pelas duas marcas" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="140" x2="545" y2="140" stroke="#9aa7b3" stroke-width="2"/><rect x="200" y="137" width="200" height="6" fill="#eef8f6"/><line x1="200" y1="126" x2="200" y2="154" stroke="#00796b" stroke-width="3"/><line x1="400" y1="126" x2="400" y2="154" stroke="#00796b" stroke-width="3"/><line x1="200" y1="46" x2="200" y2="124" stroke="#e65100" stroke-dasharray="3 3"/><line x1="400" y1="46" x2="400" y2="124" stroke="#e65100" stroke-dasharray="3 3"/><line x1="201" y1="52" x2="399" y2="52" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCR)" marker-end="url(#setaCR)"/><text x="300.0" y="44" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">D</text><path d="M87.6 134.4 L98.8 120.4 L110 98.0 L124.0 117.6 L121.2 140" stroke="#4a6782" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M110 98.0 L115.6 67.2" stroke="#4a6782" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M96.0 89.6 L107.2 75.6 L126.8 84.0 L135.2 72.8" stroke="#4a6782" stroke-width="4.2" stroke-linecap="round" fill="none"/><circle cx="118.4" cy="50.400000000000006" r="9.8" fill="#4a6782"/><rect x="100.2" y="89.6" width="7.0" height="14.0" rx="1" fill="#1e2a36"/><line x1="88" y1="95" x2="60" y2="70" stroke="#5c6b7a" stroke-width="0.8"/><text x="58" y="64" text-anchor="middle" font-size="10" fill="#5c6b7a">celular na cintura,</text><text x="58" y="76" text-anchor="middle" font-size="10" fill="#5c6b7a">nas costas</text><text x="110" y="162" text-anchor="middle" font-size="11" fill="#5c6b7a">atingir o ritmo</text><text x="300.0" y="162" text-anchor="middle" font-size="11" fill="#5c6b7a">trecho cronometrado</text><text x="470" y="162" text-anchor="middle" font-size="11" fill="#5c6b7a">desacelerar</text><text x="300.0" y="184" text-anchor="middle" font-size="11" fill="#5c6b7a">um colega anota o tempo Δt entre as duas marcas</text></svg>
+      <figcaption>A pista: duas marcas separadas pela distância <i>D</i>, no meio de um percurso de 40 a 60 m. O celular vai preso na cintura, nas costas.</figcaption>
+    </figure>
     <h3>A sequência</h3>
     <ol class="passos">
       <li>Na aba <b>Medida</b>, toque em Iniciar, guarde o celular no cinto e fique parado de pé por 5 s.</li>

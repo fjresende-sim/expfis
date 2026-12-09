@@ -73,9 +73,11 @@
   .crumbs a{color:var(--muted);text-decoration:none}
   .crumbs a:hover{text-decoration:underline}
   .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
-  .montagem figure{margin:0}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .fig-larga .fig-mont{max-width:560px}
   .fig-mont{width:100%;height:auto;display:block}
-  .montagem figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
   @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
   .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
   .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
