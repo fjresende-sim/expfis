@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise da corrida</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea;
+    --azul:#1565c0; --laranja:#e65100; --modelo:#2e7d32;
+    --warn:#b71c1c; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:1050px;margin:0 auto}
+  header{margin-bottom:14px}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header p{color:var(--muted);font-size:.98rem;margin-top:4px;line-height:1.5}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .panel h2{font-size:1.05rem;font-weight:600;margin-bottom:10px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px}
+  button, .btnfile{
+    font:inherit;font-size:.95rem;font-weight:600;padding:8px 20px;
+    border:1px solid #1565c0;background:#eef4fb;color:#1565c0;
+    border-radius:7px;cursor:pointer;display:inline-block;
+  }
+  button:hover, .btnfile:hover{background:#e0ecf9}
+  button.sec, .btnfile{font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  button.sec:hover, .btnfile:hover{background:#eef1f4}
+  button.rec{border-color:#b71c1c;color:#b71c1c;background:#fdecec}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btnfile input{display:none}
+  .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
+  .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
+  .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .status{font-size:.95rem;color:var(--muted)}
+  .status.vivo{color:#b71c1c;font-weight:600}
+  .status.erro{color:var(--warn)}
+  .status.ok{color:var(--ok);font-weight:600}
+  .dica{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .aviso{font-size:.92rem;color:var(--warn);line-height:1.5;margin-top:8px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 26px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ctrl label{display:flex;justify-content:space-between;font-size:.95rem;color:var(--muted);margin-bottom:4px}
+  .ctrl label b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .ctrl small{display:block;font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:2px}
+  input[type=range]{width:100%;accent-color:#1565c0;height:26px}
+  .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .res .sub{font-size:.85rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom;white-space:normal;min-width:6em}
+  td.esq,th.esq{text-align:left}
+  .vazio{color:var(--muted);font-size:.93rem;padding:10px 0;text-align:left}
+  td .rm{font-size:.8rem;padding:2px 10px;font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  .cronometro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;margin-top:6px}
+  .cronometro label{display:block;font-size:.95rem;color:var(--muted);margin-bottom:4px}
+  .cronometro input, .registrar input{width:100%;font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+  .registrar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .registrar input{flex:1;min-width:160px;width:auto}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+  details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  .passos{margin:8px 0 4px 22px;line-height:1.65;font-size:.97rem}
+  .passos li{margin-bottom:4px}
+  .panel h3{font-size:.98rem;font-weight:600;margin:14px 0 4px}
+  .panel p.txt{font-size:.97rem;line-height:1.6}
+  @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} .abas{gap:4px} .abas button{font-size:.8rem;padding:10px 2px;white-space:nowrap} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise da corrida</h1>
+    <p>O acelerômetro do celular, preso à cintura, registra a corrida. O aplicativo obtém a cadência, o tempo de contato com o solo e, com a distância e o tempo de um trecho cronometrado, o comprimento do passo.</p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>O celular</h2>
+    <p class="txt">Prenda o celular firme na cintura, de preferência nas costas, num cinto de corrida ou numa pochete justa. A orientação não importa, mas ele não pode balançar: um celular solto no bolso ou numa pochete frouxa produz picos que não são contatos com o solo. A tela precisa ficar ligada durante a medida.</p>
+    <h3>A pista</h3>
+    <p class="txt">Marque no chão duas linhas a uma distância conhecida D, por exemplo 20 m, no meio de um percurso de 40 a 60 m. Os metros antes da primeira marca servem para atingir um ritmo constante; os depois da segunda, para desacelerar. Um colega cronometra a passagem do corredor pelas duas marcas. A velocidade vem desse trecho cronometrado, não do acelerômetro.</p>
+    <h3>A sequência</h3>
+    <ol class="passos">
+      <li>Na aba <b>Medida</b>, toque em Iniciar, guarde o celular no cinto e fique parado de pé por 5 s.</li>
+      <li>Corra, mantendo o ritmo constante ao passar pelas marcas.</li>
+      <li>Pare, fique parado mais 5 s e toque em Parar.</li>
+      <li>Na aba <b>Análise</b>, confira o trecho analisado, digite D e o tempo Δt cronometrado e registre a corrida.</li>
+    </ol>
+    <div class="acoes"><button id="btnIrMedida">Ir para a medida →</button></div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
+  <div class="panel">
+    <div class="linha">
+      <button id="btnIniciar">● Iniciar medida</button>
+      <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain"></label>
+      <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
+    </div>
+    <div class="relogio">
+      <span class="t" id="relogio">0,0 s</span>
+      <span class="status" id="status">Toque em Iniciar e prenda o celular firme na cintura.</span>
+    </div>
+    <p class="dica">Depois de iniciar, guarde o celular no cinto e fique parado de pé por 5 s. Corra mantendo o ritmo constante, pare, fique parado mais 5 s e toque em Parar. Para analisar no computador, registre a corrida, baixe os dados (CSV) e use “Importar dados” lá.</p>
+    <p class="aviso" id="avisoMedida" hidden></p>
+  </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma corrida para analisar. Na aba <b>Medida</b>, registre uma corrida com o celular ou importe um arquivo de dados.</div>
+  </div>
+  <div class="panel" id="painelAnalise" hidden>
+    <p class="aviso" id="aviso" hidden style="margin:0 0 10px"></p>
+    <canvas id="cvTudo" width="1000" height="300" aria-label="Leitura vertical do acelerômetro durante todo o registro, com o trecho analisado"></canvas>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="j0">Início do trecho analisado <b id="vJ0"></b></label>
+        <input type="range" id="j0" min="0" max="10" step="0.1" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="j1">Fim do trecho analisado <b id="vJ1"></b></label>
+        <input type="range" id="j1" min="0" max="10" step="0.1" value="10">
+        <small>Escolha um trecho de ritmo constante, sem a largada nem a parada.</small>
+      </div>
+      <div class="ctrl">
+        <label for="lim">Limiar de contato <b id="vLim"></b></label>
+        <input type="range" id="lim" min="0.1" max="0.9" step="0.05" value="0.3">
+        <small>Leituras acima deste valor contam como pé no chão; abaixo, como fase de voo.</small>
+      </div>
+    </div>
+
+    <canvas id="cvZoom" width="1000" height="300" style="margin-top:16px" aria-label="Detalhe de alguns passos, com as fases de contato destacadas"></canvas>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="zoom">Detalhe a partir de <b id="vZoom"></b></label>
+        <input type="range" id="zoom" min="0" max="10" step="0.1" value="0">
+        <small>Cada ponto é uma leitura do acelerômetro. As faixas marcam o pé no chão.</small>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="res"><div class="lbl">Cadência, f</div><div class="val" id="rF">—</div><div class="sub" id="rFmin"></div></div>
+      <div class="res"><div class="lbl">Tempo de contato, t<sub>c</sub></div><div class="val" id="rTc">—</div></div>
+      <div class="res"><div class="lbl">Tempo de voo, t<sub>v</sub></div><div class="val" id="rTv">—</div></div>
+      <div class="res"><div class="lbl">Fração de contato, t<sub>c</sub>/T</div><div class="val" id="rFr">—</div></div>
+      <div class="res"><div class="lbl">Leitura média em passos completos, ⟨a<sub>v</sub>⟩</div><div class="val" id="rMed">—</div></div>
+      <div class="res"><div class="lbl">Leitura média durante o contato, ⟨a<sub>v</sub>⟩<sub>c</sub></div><div class="val" id="rMedC">—</div><div class="sub" id="rPrev"></div></div>
+    </div>
+    <p class="dica" id="infoSinal"></p>
+
+    <h2 style="margin-top:18px">Trecho cronometrado</h2>
+    <div class="cronometro">
+      <div><label for="dist">Distância entre as marcas, D (m)</label><input id="dist" inputmode="decimal" placeholder="ex.: 20"></div>
+      <div><label for="dt">Tempo de passagem, Δt (s)</label><input id="dt" inputmode="decimal" placeholder="ex.: 5,4"></div>
+    </div>
+    <div class="results">
+      <div class="res"><div class="lbl">Velocidade média, v = D/Δt</div><div class="val" id="rV">—</div></div>
+      <div class="res"><div class="lbl">Comprimento do passo, L = v/f</div><div class="val" id="rL">—</div></div>
+      <div class="res"><div class="lbl">Passos no trecho, f·Δt</div><div class="val" id="rN">—</div></div>
+    </div>
+    <div class="registrar">
+      <input id="nome" placeholder="Nome da corrida (ex.: Ana, trote)" aria-label="Nome da corrida">
+      <button id="btnRegistrar">Registrar dados</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados desta corrida (CSV)</button>
+    </div>
+    <p class="status ok" id="statusReg" style="margin-top:8px" hidden></p>
+    <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a corrida</b>, com o nome que ela vai levar no arquivo. As corridas registradas aparecem na tabela abaixo.</p>
+  </div>
+
+  <!-- corridas registradas -->
+  <div class="panel">
+    <h2>Corridas registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Corrida</th><th>Velocidade, v (m/s)</th><th>Cadência, f (passos/s)</th><th>Comprimento do passo, L (m)</th><th>Tempo de contato, t<sub>c</sub> (s)</th><th>Fração de contato, t<sub>c</sub>/T</th><th>Leitura média no contato, ⟨a<sub>v</sub>⟩<sub>c</sub> (g)</th><th></th></tr></thead>
+        <tbody id="tbCorridas"></tbody>
+      </table>
+    </div>
+    <div class="graphs" id="graficosTurma" hidden>
+      <canvas id="cvFv" width="490" height="280" aria-label="Cadência em função da velocidade, para as corridas registradas"></canvas>
+      <canvas id="cvLv" width="490" height="280" aria-label="Comprimento do passo em função da velocidade, para as corridas registradas"></canvas>
+    </div>
+    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
+  </div>
+
+
+  <!-- modelo e limites -->
+  <div class="panel">
+    <details class="limites">
+      <summary>O modelo e seus limites</summary>
+      <ul>
+        <li>O acelerômetro mede a aceleração do celular <b>somada ao efeito da gravidade</b>, a<sub>v</sub> = a + g na vertical: parado, ele indica 1 g; em queda livre, zero. Como a = (N − P)/m, a leitura vertical em unidades de g é a razão N/P entre a força do solo e o peso. Na fase de voo não há força do solo, e a leitura cai para perto de zero.</li>
+        <li>O valor de g vem do trecho de 2 s em que o celular esteve mais parado. A direção vertical vem da média das leituras no trecho analisado: numa corrida de ritmo constante a aceleração média é nula, e a leitura média aponta para cima. Por isso a orientação do celular não importa, desde que ele não se mexa no cinto.</li>
+        <li>Pelo teorema do impulso, ao longo de passos completos com velocidade média constante a força média do solo é igual ao peso, e ⟨a<sub>v</sub>⟩ deve valer 1 g. Como no voo a leitura é quase nula, durante o contato a média tem de ser maior: ⟨a<sub>v</sub>⟩<sub>c</sub> ≈ 1 g/(t<sub>c</sub>/T).</li>
+        <li>Cada trecho com a leitura acima do limiar é um contato com o solo; os instantes de cruzamento são interpolados entre leituras vizinhas. Quedas abaixo do limiar mais curtas que 0,05 s não separam contatos, e contatos mais curtos que 0,04 s são descartados como ruído. A força do solo cresce a partir de zero, então o limiar encurta um pouco o tempo de contato medido: quanto menor o limiar, menor esse efeito, até o ruído da fase de voo começar a contar como contato.</li>
+        <li>A cadência é o número de passos por segundo, contando os dois pés. A incerteza indicada da cadência e do tempo de contato é o desvio padrão da média entre os passos do trecho.</li>
+        <li>A velocidade não é obtida integrando a aceleração: um erro de 1° na direção vertical já deixa 0,17 m/s² de gravidade na horizontal, o que acumula cerca de 8 m de erro de posição em 10 s. Por isso a velocidade vem do trecho cronometrado, e o comprimento do passo, de L = v/f.</li>
+        <li>O celular fica na cintura, não no centro de massa, e se move um pouco em relação a ele; o cinto ou a pochete também amortecem os impactos. A leitura descreve bem o ritmo dos passos, mas os picos não devem ser tomados como medida precisa da força máxima.</li>
+        <li>O navegador fornece em geral cerca de 60 leituras por segundo, uma a cada 17 ms. Numa corrida rápida, com contatos de cerca de 0,1 s, isso dá poucos pontos por contato. A tela precisa ficar ligada durante a medida. No iPhone, o acesso ao sensor exige autorização ao tocar em Iniciar.</li>
+      </ul>
+    </details>
+  </div>
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v,d=1) => isFinite(v) ? v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-', '−') : '—';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const num = s => { const v = parseFloat(String(s).trim().replace(',', '.')); return isFinite(v) ? v : NaN; };
+const COR = {bruto:'#1565c0', ink:'#1e2a36', muted:'#5c6b7a', grade:'#e4eaf0', borda:'#9aa7b3',
+             janela:'rgba(21,101,192,.08)', rep:'rgba(46,125,50,.12)', repT:'#2e7d32',
+             contato:'rgba(230,81,0,.14)', limiar:'#e65100', ref:'#5c6b7a', ponto:'#e65100'};
+const CHAVE = 'simfis_analise_corrida_v1';
+const MAX_S = 600;
+
+// valor com incerteza: incerteza com um algarismo significativo, valor arredondado na mesma casa
+function fmtInc(v, s){
+  if(!isFinite(v)) return '—';
+  if(!isFinite(s) || s <= 0) return fmt(v, 2);
+  let d = -Math.floor(Math.log10(s)), sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d);
+  if(sr*Math.pow(10,d) >= 9.5){ d -= 1; sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d); }
+  const c = Math.max(d, 0);
+  return '(' + fmt(Math.round(v*Math.pow(10,d))/Math.pow(10,d), c) + ' ± ' + fmt(sr, c) + ')';
+}
+function status(t, cls){ const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+// ==== ANALISE INICIO
+const G_PADRAO = 9.81;
+// média e desvio padrão móveis centrados, com janela de largura "larg" (s), para amostras irregulares
+function mediaDP(t, a, larg){
+  const n = a.length, m = new Float64Array(n), s = new Float64Array(n), h = larg/2;
+  let i0 = 0, i1 = 0, s1 = 0, s2 = 0;
+  for(let i = 0; i < n; i++){
+    while(i1 < n && t[i1] <= t[i] + h){ s1 += a[i1]; s2 += a[i1]*a[i1]; i1++; }
+    while(t[i0] < t[i] - h){ s1 -= a[i0]; s2 -= a[i0]*a[i0]; i0++; }
+    const k = i1 - i0; m[i] = s1/k; s[i] = Math.sqrt(Math.max(0, s2/k - (s1/k)**2));
+  }
+  return {m, s};
+}
+// etapa feita uma vez por registro: valor de g no repouso e trecho de corrida sugerido
+function preparar(r){
+  const n = r.t.length, t = r.t;
+  if(n < 100 || t[n-1] < 8) return {erro:'O registro é curto demais para a análise.'};
+  const mag = new Float64Array(n);
+  for(let i = 0; i < n; i++) mag[i] = Math.hypot(r.x[i], r.y[i], r.z[i]);
+  const R = mediaDP(t, mag, 2);
+  let iR = -1;
+  for(let i = 0; i < n; i++) if(t[i] >= t[0] + 1 && t[i] <= t[n-1] - 1 && (iR < 0 || R.s[i] < R.s[iR])) iR = i;
+  const repOk = R.s[iR] < 0.3;
+  const g = repOk ? R.m[iR] : G_PADRAO;
+  if(g < 5) return {erro:'No repouso, a aceleração medida é quase nula: os dados não incluem o efeito da gravidade.'};
+  // trechos de corrida: flutuação da leitura (janela de 1 s) acima de 0,25 g
+  const S = mediaDP(t, mag, 1).s;
+  let melhor = null, ini = null;
+  for(let i = 0; i < n; i++){
+    const on = S[i] > 0.25*g;
+    if(on && ini === null) ini = i;
+    if((!on || i === n-1) && ini !== null){
+      const fim = on ? i : i - 1;
+      if(!melhor || t[fim] - t[ini] > melhor.t1 - melhor.t0) melhor = {t0: t[ini], t1: t[fim]};
+      ini = null;
+    }
+  }
+  if(!melhor || melhor.t1 - melhor.t0 < 4) return {erro:'Não foi encontrado um trecho de corrida com pelo menos 4 s.'};
+  const folga = melhor.t1 - melhor.t0 > 12 ? 2 : 0.8;
+  return {g, repOk, tRep: t[iR], corrida: melhor, sugestao: {j0: melhor.t0 + folga, j1: melhor.t1 - folga}};
+}
+// integral da interpolação linear de v entre os instantes A e B
+function integral(t, v, A, B){
+  let lo = 0, hi = t.length - 1;
+  while(hi - lo > 1){ const m = (lo + hi) >> 1; if(t[m] <= A) lo = m; else hi = m; }
+  let s = 0;
+  for(let i = lo; i < t.length - 1 && t[i] < B; i++){
+    const a = Math.max(t[i], A), b = Math.min(t[i+1], B);
+    if(b <= a) continue;
+    const k = (v[i+1] - v[i])/(t[i+1] - t[i]);
+    s += 0.5*((v[i] + k*(a - t[i])) + (v[i] + k*(b - t[i])))*(b - a);
+  }
+  return s;
+}
+const media = a => a.reduce((s,x) => s + x, 0)/a.length;
+const dp = a => { const m = media(a); return Math.sqrt(a.reduce((s,x) => s + (x-m)**2, 0)/(a.length - 1)); };
+function analisar(r, base, j0, j1, lim){
+  const n = r.t.length, t = r.t, G = base.g;
+  // direção vertical: média das leituras no trecho analisado
+  let mx = 0, my = 0, mz = 0, c = 0, iA = -1, iB = -1;
+  for(let i = 0; i < n; i++) if(t[i] >= j0 && t[i] <= j1){ mx += r.x[i]; my += r.y[i]; mz += r.z[i]; c++; if(iA < 0) iA = i; iB = i; }
+  if(c < 30) return {erro:'O trecho analisado é curto demais.'};
+  const mm = Math.hypot(mx, my, mz), ux = mx/mm, uy = my/mm, uz = mz/mm;
+  const av = new Float64Array(n);
+  for(let i = 0; i < n; i++) av[i] = (r.x[i]*ux + r.y[i]*uy + r.z[i]*uz)/G;
+  // contatos: leitura acima do limiar, com os cruzamentos interpolados
+  const cruz = i => t[i-1] + (lim - av[i-1])*(t[i] - t[i-1])/(av[i] - av[i-1]);
+  const segs = []; let ini = null;
+  for(let i = iA + 1; i <= iB; i++){
+    const ant = av[i-1] > lim, ag = av[i] > lim;
+    if(!ant && ag) ini = cruz(i);
+    else if(ant && !ag && ini !== null){ segs.push({t0: ini, t1: cruz(i)}); ini = null; }
+  }
+  const juntos = [];
+  segs.forEach(sg => { const u = juntos[juntos.length-1]; if(u && sg.t0 - u.t1 < 0.05) u.t1 = sg.t1; else juntos.push({...sg}); });
+  const cont = juntos.filter(sg => sg.t1 - sg.t0 >= 0.04);
+  const taxa = (iB - iA)/(t[iB] - t[iA]);
+  const R = {t, av, cont, taxa, N: cont.length, f: NaN, sf: NaN, T: NaN, tc: NaN, stc: NaN, tv: NaN, fr: NaN, med: NaN, medC: NaN};
+  if(cont.length < 6) return R;
+  const N = cont.length;
+  const per = [], tcs = [];
+  for(let k = 0; k < N - 1; k++){ per.push(cont[k+1].t0 - cont[k].t0); tcs.push(cont[k].t1 - cont[k].t0); }
+  const A = cont[0].t0, B = cont[N-1].t0, Ttot = B - A;
+  R.T = Ttot/(N - 1); R.per = per;
+  const sT = dp(per)/Math.sqrt(N - 1);
+  R.f = 1/R.T; R.sf = sT/(R.T*R.T);
+  R.tc = media(tcs); R.stc = dp(tcs)/Math.sqrt(tcs.length);
+  const somaTc = tcs.reduce((s,x) => s + x, 0);
+  R.fr = somaTc/Ttot;
+  R.tv = R.T - R.tc;
+  R.med = integral(t, av, A, B)/Ttot;
+  let ic = 0; for(let k = 0; k < N - 1; k++) ic += integral(t, av, cont[k].t0, cont[k].t1);
+  R.medC = ic/somaTc;
+  return R;
+}
+// ==== ANALISE FIM
+
+// ================= registro pelo acelerômetro =================
+let rec = null;          // {t:[], x:[], y:[], z:[], origem}
+let base = null;         // resultado de preparar(rec)
+let medindo = false, t0ms = null, wake = null, lacoId = null, inicioLaco = 0;
+
+function aoMovimento(ev){
+  const a = ev.accelerationIncludingGravity;
+  if(!medindo || !a || a.x === null || a.z === null) return;
+  const ms = ev.timeStamp;
+  if(t0ms === null) t0ms = ms;
+  const t = (ms - t0ms)/1000;
+  if(t > MAX_S){ parar('Tempo máximo de 10 min atingido.'); return; }
+  rec.t.push(t); rec.x.push(a.x); rec.y.push(a.y); rec.z.push(a.z);
+}
+async function iniciar(){
+  if(medindo){ parar('Medida encerrada.'); return; }
+  if(typeof DeviceMotionEvent === 'undefined'){ status('Este aparelho não dá acesso a um acelerômetro. Para analisar uma corrida medida no celular, use “Importar dados”.', 'erro'); return; }
+  if(typeof DeviceMotionEvent.requestPermission === 'function'){
+    try{
+      const r = await DeviceMotionEvent.requestPermission();
+      if(r !== 'granted'){ status('O acesso ao sensor de movimento foi negado. Autorize nas configurações do navegador.', 'erro'); return; }
+    }catch(e){ status('Não foi possível pedir acesso ao sensor de movimento.', 'erro'); return; }
+  }
+  rec = {t:[], x:[], y:[], z:[], origem:'celular', meta:{}}; base = null; atual = null; t0ms = null; medindo = true;
+  liberaCSV(null);
+  if(nomeAuto && $('nome').value === nomeAuto) $('nome').value = '';
+  nomeAuto = '';
+  window.addEventListener('devicemotion', aoMovimento);
+  try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
+  $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
+  $('btnDescartar').disabled = false;
+  mostraPainel(false); $('avisoMedida').hidden = true;
+  laco();
+}
+function laco(){
+  if(!medindo) return;
+  const n = rec.t.length, t = n ? rec.t[n-1] : 0;
+  $('relogio').textContent = fmt(t, 1) + ' s';
+  if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. Este aparelho parece não ter acelerômetro: meça no celular e use “Importar dados” aqui.', 'erro');
+  else status('Medindo. Fique parado 5 s, corra, pare, fique parado mais 5 s e toque em Parar.', 'vivo');
+  lacoId = setTimeout(laco, 200);
+}
+function parar(msg){
+  if(!medindo) return;
+  medindo = false;
+  window.removeEventListener('devicemotion', aoMovimento);
+  clearTimeout(lacoId);
+  if(wake){ try{ wake.release(); }catch(e){} wake = null; }
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
+  const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
+  status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  novoRegistro();
+}
+function descartar(){
+  if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
+  rec = null; base = null; atual = null; liberaCSV(null);
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  mostraPainel(false); $('avisoMedida').hidden = true; $('btnDescartar').disabled = true;
+  $('relogio').textContent = '0,0 s';
+  status('Dados descartados. Pronto para uma nova medida.');
+}
+
+// ================= importação de dados (CSV baixado deste aplicativo) =================
+function lerCSV(texto){
+  const todas = texto.replace(/\r/g, '').replace(/^﻿/, '').split('\n');
+  const meta = {};
+  todas.filter(l => /^\s*#/.test(l)).forEach(l => {
+    const m = l.match(/^\s*#\s*([a-zçãõáéíóú_ ]+?)\s*:\s*(.*)$/i);
+    if(m) meta[m[1].trim().toLowerCase()] = m[2].trim();
+  });
+  const linhas = todas.filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 3) throw new Error('arquivo curto');
+  const cab = linhas[0];
+  const sep = cab.includes('\t') ? '\t' : (cab.split(';').length > cab.split(',').length ? ';' : ',');
+  const virgulaDecimal = sep !== ',' && /\d,\d/.test(linhas[1]);
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(cab).map(c => c.toLowerCase());
+  const acha = re => nomes.findIndex(n => re.test(n));
+  let it = acha(/time|tempo|^t\b|^t_|^t\(/), ix = acha(/^ax|(^|[^a-z])x([^a-z]|$)|_x/), iy = acha(/^ay|(^|[^a-z])y([^a-z]|$)|_y/), iz = acha(/^az|(^|[^a-z])z([^a-z]|$)|_z/);
+  if(it < 0) it = 0;
+  if(ix < 0 || iy < 0 || iz < 0){ ix = 1; iy = 2; iz = 3; }
+  const n = s => parseFloat(virgulaDecimal ? s.replace(',', '.') : s);
+  const r = {t:[], x:[], y:[], z:[], origem:'arquivo', meta};
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]);
+    const v = [n(c[it]), n(c[ix]), n(c[iy]), n(c[iz])];
+    if(v.every(isFinite)){ r.t.push(v[0]); r.x.push(v[1]); r.y.push(v[2]); r.z.push(v[3]); }
+  }
+  if(r.t.length < 100) throw new Error('poucos dados');
+  const t0 = r.t[0]; r.t = r.t.map(t => t - t0);
+  return r;
+}
+let nomeAuto = '';
+let registrado = null;    // nome da corrida atual, depois de registrada (libera o download)
+function liberaCSV(nome){ registrado = nome; if(nome === null) $('statusReg').hidden = true; $('btnCSV').disabled = registrado === null; }
+async function importar(f){
+  if(!f) return;
+  if(medindo) parar('Medida encerrada.');
+  try{
+    rec = lerCSV(await f.text());
+    liberaCSV(null);
+    $('btnDescartar').disabled = false;
+    const m = rec.meta;
+    if(!$('nome').value || $('nome').value === nomeAuto){ nomeAuto = m.corrida || f.name.replace(/\.[^.]+$/, ''); $('nome').value = nomeAuto; }
+    $('dist').value = m.distancia_m || ''; $('dt').value = m.tempo_s || '';
+    const taxa = (rec.t.length - 1)/rec.t[rec.t.length-1];
+    $('relogio').textContent = fmt(rec.t[rec.t.length-1], 1) + ' s';
+    status(`Arquivo lido: ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+    novoRegistro(m);
+  }catch(e){
+    status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo em “Baixar dados desta corrida”.', 'erro');
+  }
+  $('arquivo').value = '';
+}
+
+// ================= análise e controles =================
+let atual = null;
+function novoRegistro(meta){
+  base = preparar(rec);
+  if(base.erro){ mostraPainel(false); $('avisoMedida').hidden = false; $('avisoMedida').textContent = base.erro; atual = null; return; }
+  $('avisoMedida').hidden = true;
+  const tMax = rec.t[rec.t.length-1];
+  ['j0', 'j1'].forEach(id => { $(id).max = tMax.toFixed(1); });
+  let j0 = base.sugestao.j0, j1 = base.sugestao.j1;
+  if(meta && meta.trecho_s){ const p = meta.trecho_s.split(/\s*a\s*|\s*;\s*/).map(num); if(p.length === 2 && p.every(isFinite) && p[1] > p[0]){ j0 = p[0]; j1 = p[1]; } }
+  if(meta && isFinite(num(meta.limiar_g))) $('lim').value = num(meta.limiar_g);
+  $('j0').value = j0.toFixed(1); $('j1').value = j1.toFixed(1);
+  $('zoom').value = j0.toFixed(1);
+  if(!meta){ $('dist').value = ''; $('dt').value = ''; }
+  atualizar();
+  if(atual) irParaAba('analise');
+}
+function atualizar(fonte){
+  if(!rec || !base || base.erro) return;
+  let j0 = +$('j0').value, j1 = +$('j1').value;
+  if(j1 - j0 < 2){
+    if(fonte === 'j0'){ j0 = Math.max(0, j1 - 2); $('j0').value = j0.toFixed(1); }
+    else { j1 = Math.min(+$('j1').max, j0 + 2); $('j1').value = j1.toFixed(1); if(j1 - j0 < 2){ j0 = j1 - 2; $('j0').value = j0.toFixed(1); } }
+  }
+  const lim = +$('lim').value;
+  $('vJ0').textContent = fmt(j0, 1) + ' s'; $('vJ1').textContent = fmt(j1, 1) + ' s'; $('vLim').textContent = fmt(lim, 2) + ' g';
+  const zMax = Math.max(j0, j1 - 3);
+  $('zoom').min = j0.toFixed(1); $('zoom').max = zMax.toFixed(1);
+  if(+$('zoom').value < j0 || +$('zoom').value > zMax) $('zoom').value = j0.toFixed(1);
+  $('vZoom').textContent = fmt(+$('zoom').value, 1) + ' s';
+  const A = analisar(rec, base, j0, j1, lim);
+  if(A.erro){ $('aviso').hidden = false; $('aviso').textContent = A.erro; return; }
+  atual = A; atual.j0 = j0; atual.j1 = j1; atual.lim = lim;
+  mostraPainel(true);
+  const avisos = [];
+  if(!base.repOk) avisos.push('Não foi encontrado um intervalo de 2 s com o celular parado; foi usado g = 9,81 m/s². Fique parado de pé alguns segundos antes e depois de correr.');
+  if(A.N < 6) avisos.push('Poucos contatos com o solo foram identificados no trecho. Se não houve fase de voo (caminhada), a leitura não cai abaixo do limiar; caso contrário, ajuste o limiar ou o trecho.');
+  else {
+    const ord = [...A.per].sort((x, y) => x - y), mediana = ord[ord.length >> 1];
+    const longos = A.per.filter(p => p > 1.6*mediana).length;
+    if(longos) avisos.push(`${longos} ${longos > 1 ? 'intervalos entre contatos duram' : 'intervalo entre contatos dura'} mais de 1,6 vez o período típico: algum passo pode não ter sido detectado (ajuste o limiar) ou o ritmo mudou no trecho.`);
+  }
+  if(A.N >= 6 && Math.abs(A.med - 1) > 0.05) avisos.push(`A leitura média em passos completos difere de 1 g em ${fmt(Math.abs(A.med - 1)*100, 0)}%: o ritmo pode ter variado no trecho ou o celular pode ter se mexido no cinto.`);
+  if(A.taxa < 40) avisos.push(`O aparelho forneceu só ${fmt(A.taxa, 0)} leituras por segundo: os tempos de contato ficam imprecisos.`);
+  $('aviso').hidden = !avisos.length; $('aviso').textContent = avisos.join(' ');
+  desenhar(); resultados();
+}
+function resultados(){
+  const A = atual;
+  $('rF').textContent = isFinite(A.f) ? fmtInc(A.f, A.sf) + ' passos/s' : '—';
+  $('rFmin').textContent = isFinite(A.f) ? `cerca de ${fmt(A.f*60, 0)} passos por minuto` : '';
+  $('rTc').textContent = isFinite(A.tc) ? fmtInc(A.tc, A.stc) + ' s' : '—';
+  $('rTv').textContent = isFinite(A.tv) ? fmt(A.tv, 2) + ' s' : '—';
+  $('rFr').textContent = isFinite(A.fr) ? fmt(A.fr, 2) : '—';
+  $('rMed').textContent = isFinite(A.med) ? fmt(A.med, 2) + ' g' : '—';
+  $('rMedC').textContent = isFinite(A.medC) ? fmt(A.medC, 2) + ' g' : '—';
+  $('rPrev').innerHTML = isFinite(A.fr) ? `previsão: 1 g/(t<sub>c</sub>/T) = ${fmt(1/A.fr, 2)} g` : '';
+  $('infoSinal').textContent = `${A.N} contatos no trecho de ${fmt(A.j0,1)} s a ${fmt(A.j1,1)} s; cerca de ${fmt(A.taxa,0)} leituras por segundo; g medido no repouso: ${fmt(base.g, 2)} m/s².`;
+  cronometro();
+}
+function cronometro(){
+  const D = num($('dist').value), dt = num($('dt').value);
+  const v = D > 0 && dt > 0 ? D/dt : NaN, f = atual ? atual.f : NaN;
+  $('rV').textContent = isFinite(v) ? fmt(v, 2) + ' m/s' : '—';
+  $('rL').textContent = isFinite(v) && isFinite(f) ? fmt(v/f, 2) + ' m' : '—';
+  $('rN').textContent = dt > 0 && isFinite(f) ? fmt(f*dt, 1) : '—';
+}
+
+// ================= gráficos =================
+const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
+const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+// eixos com grade; devolve as funções de escala
+function eixos(cv, o){
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
+  const H = Math.round(Math.max(o.Hmin || 230, Math.min(W*o.Hrel, o.Hmax || 340)));
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const L = 52, Rm = 14, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  ctx.clearRect(0,0,W,H);
+  const py = passoR((o.y1 - o.y0)/Math.max(3, Math.floor(ph/40))), yMin = Math.floor(o.y0/py + 1e-9)*py, yMax = Math.ceil(o.y1/py - 1e-9)*py;
+  const X = v => L + (v - o.x0)/(o.x1 - o.x0)*pw, Y = v => T + ph*(yMax - v)/(yMax - yMin);
+  (o.faixas || []).forEach(f => {
+    const a = Math.max(X(f.x0), L), b = Math.min(X(f.x1), L + pw);
+    if(b <= a) return;
+    ctx.fillStyle = f.cor; ctx.fillRect(a, T, b - a, ph);
+    if(f.rot){ ctx.font = '600 12px "Segoe UI", Arial'; if(ctx.measureText(f.rot).width <= b - a + 10){ ctx.fillStyle = f.corT; ctx.textAlign = 'center'; ctx.fillText(f.rot, (a + b)/2, T + 14); } }
+  });
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = yMin; v <= yMax + 1e-9; v += py){
+    ctx.strokeStyle = COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(v) < 1e-9 ? 0 : v, casas(py)), L-6, Y(v)+4);
+  }
+  const pt = passoR((o.x1 - o.x0)/Math.max(3, Math.floor(pw/60)));
+  for(let v = Math.ceil(o.x0/pt - 1e-9)*pt; v <= o.x1 + 1e-9; v += pt){
+    ctx.strokeStyle = COR.grade; ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(Math.abs(v) < 1e-9 ? 0 : v, casas(pt)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText(o.titulo, L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText(o.xlab, L + pw/2, H - 8);
+  return {ctx, X, Y, L, T, pw, ph, W, H};
+}
+function linhaRef(g, y, cor, rot, tracejada){
+  const {ctx, X, Y, L, pw} = g;
+  ctx.save(); ctx.strokeStyle = cor; ctx.lineWidth = 1.3; if(tracejada) ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(L + pw, Y(y)); ctx.stroke(); ctx.restore();
+  if(rot){
+    ctx.font = '600 12px "Segoe UI", Arial'; ctx.textAlign = 'right';
+    const w = ctx.measureText(rot).width;
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(L + pw - 8 - w, Y(y) - 18, w + 8, 15);
+    ctx.fillStyle = cor; ctx.fillText(rot, L + pw - 4, Y(y) - 6);
+  }
+}
+function curva(g, t, d, x0, x1, cor, larg, pontos){
+  const {ctx, X, Y, L, T, pw, ph} = g;
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.beginPath();
+  if(!pontos){
+    // no máximo um mínimo e um máximo por pixel
+    let px = null, mn = 0, mx = 0, prim = true;
+    const flush = () => { if(px === null) return; const xx = L + px + 0.5; if(prim){ ctx.moveTo(xx, Y(mn)); prim = false; } else ctx.lineTo(xx, Y(mn)); ctx.lineTo(xx, Y(mx)); };
+    for(let i = 0; i < d.length; i++){
+      if(t[i] < x0 || t[i] > x1) continue;
+      const p = Math.floor((t[i] - x0)/(x1 - x0)*pw);
+      if(p !== px){ flush(); px = p; mn = mx = d[i]; } else { if(d[i] < mn) mn = d[i]; if(d[i] > mx) mx = d[i]; }
+    }
+    flush(); ctx.stroke();
+  } else {
+    let prim = true;
+    for(let i = 0; i < d.length; i++){
+      if(t[i] < x0 - 0.1 || t[i] > x1 + 0.1) continue;
+      if(prim){ ctx.moveTo(X(t[i]), Y(d[i])); prim = false; } else ctx.lineTo(X(t[i]), Y(d[i]));
+    }
+    ctx.stroke();
+    ctx.fillStyle = cor;
+    for(let i = 0; i < d.length; i++){
+      if(t[i] < x0 || t[i] > x1) continue;
+      ctx.beginPath(); ctx.arc(X(t[i]), Y(d[i]), 2.6, 0, 2*Math.PI); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function extremos(t, d, x0, x1){
+  let lo = 0, hi = 1.2;
+  for(let i = 0; i < d.length; i++) if(t[i] >= x0 && t[i] <= x1){ if(d[i] < lo) lo = d[i]; if(d[i] > hi) hi = d[i]; }
+  return [lo, hi];
+}
+function desenhar(){
+  const A = atual, t = A.t, tMax = t[t.length-1];
+  // registro completo
+  let [lo, hi] = extremos(t, A.av, 0, tMax);
+  const r = base.tRep;
+  let g = eixos($('cvTudo'), {titulo:'Leitura vertical do acelerômetro, aᵥ (g)', xlab:'Tempo, t (s)', x0: 0, x1: tMax, y0: lo, y1: hi, Hrel: 0.3,
+    faixas: [{x0: r - 1, x1: r + 1, cor: COR.rep, corT: COR.repT, rot: 'repouso (g)'}, {x0: A.j0, x1: A.j1, cor: COR.janela, corT: COR.bruto, rot: 'trecho analisado'}]});
+  linhaRef(g, 1, COR.ref, '', true);
+  curva(g, t, A.av, 0, tMax, COR.bruto, 1.2, false);
+  // detalhe de 3 s
+  const z0 = +$('zoom').value, z1 = Math.min(z0 + 3, A.j1);
+  [lo, hi] = extremos(t, A.av, z0, z1);
+  g = eixos($('cvZoom'), {titulo:'Detalhe: leitura vertical, aᵥ (g)', xlab:'Tempo, t (s)', x0: z0, x1: z1, y0: lo, y1: hi, Hrel: 0.32,
+    faixas: A.cont.filter(c => c.t1 > z0 && c.t0 < z1).map(c => ({x0: c.t0, x1: c.t1, cor: COR.contato, corT: COR.limiar, rot: ''}))});
+  linhaRef(g, 1, COR.ref, '1 g (peso)', true);
+  linhaRef(g, A.lim, COR.limiar, 'limiar', true);
+  curva(g, t, A.av, z0, z1, COR.bruto, 1.2, true);
+}
+function dispersao(cv, titulo, ylab, pts){
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x1 = Math.max(...xs)*1.15 || 1, y1 = Math.max(...ys)*1.2 || 1;
+  const g = eixos(cv, {titulo, xlab:'Velocidade, v (m/s)', x0: 0, x1, y0: 0, y1, Hrel: 0.6, Hmin: 240, Hmax: 320});
+  const {ctx, X, Y} = g;
+  ctx.fillStyle = COR.ponto;
+  pts.forEach(p => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 4.5, 0, 2*Math.PI); ctx.fill(); });
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'left'; ctx.fillText(ylab, g.L + 6, g.T + 14);
+}
+
+// ================= corridas registradas =================
+let corridas = [];
+try{ corridas = JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ corridas = []; }
+const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(corridas)); }catch(e){} };
+function registrar(){
+  if(!atual) return;
+  const D = num($('dist').value), dt = num($('dt').value), v = D > 0 && dt > 0 ? D/dt : NaN;
+  const nome = $('nome').value.trim().replace(/[\r\n]+/g, ' ') || ('Corrida ' + (corridas.length + 1));
+  const A = atual;
+  corridas.push({nome, v, f: A.f, sf: A.sf, L: v/A.f, tc: A.tc, stc: A.stc, fr: A.fr, medC: A.medC});
+  salvar(); listar();
+  rec.meta = {...(rec.meta || {}), corrida: nome, distancia_m: isFinite(D) ? String(D).replace('.', ',') : '', tempo_s: isFinite(dt) ? String(dt).replace('.', ',') : ''};
+  $('nome').value = ''; nomeAuto = '';
+  liberaCSV(nome);
+  status('Corrida registrada. Os dados já podem ser baixados (CSV).', 'ok');
+  $('statusReg').hidden = false; $('statusReg').textContent = `Corrida “${nome}” registrada. Os dados já podem ser baixados (CSV).`;
+}
+const nulo = v => v === null || v === undefined || !isFinite(v);
+function listar(){
+  $('tbCorridas').innerHTML = corridas.length ? corridas.map((c,i) => `<tr><td class="esq">${esc(c.nome)}</td><td>${nulo(c.v) ? '—' : fmt(c.v,2)}</td><td>${nulo(c.f) ? '—' : fmtInc(c.f, c.sf)}</td><td>${nulo(c.L) ? '—' : fmt(c.L,2)}</td><td>${nulo(c.tc) ? '—' : fmtInc(c.tc, c.stc)}</td><td>${nulo(c.fr) ? '—' : fmt(c.fr,2)}</td><td>${nulo(c.medC) ? '—' : fmt(c.medC,2)}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`).join('')
+    : `<tr><td colspan="8" class="vazio">Nenhuma corrida registrada.</td></tr>`;
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { corridas.splice(+b.dataset.rm, 1); salvar(); listar(); });
+  graficosTurma();
+}
+function graficosTurma(){
+  if($('aba-analise').hidden) return;      // os gráficos precisam da largura visível
+  const ok = corridas.filter(c => !nulo(c.v) && !nulo(c.f));
+  $('graficosTurma').hidden = ok.length < 1;
+  if(!ok.length) return;
+  dispersao($('cvFv'), 'Cadência × velocidade', 'Cadência, f (passos/s)', ok.map(c => ({x: c.v, y: c.f})));
+  dispersao($('cvLv'), 'Comprimento do passo × velocidade', 'Comprimento do passo, L (m)', ok.map(c => ({x: c.v, y: c.L})));
+}
+// nome de arquivo a partir do nome da corrida (sem acentos nem espaços)
+const nomeArquivo = s => {
+  const base = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
+  return 'expfis_corrida' + (base ? '_' + base : '') + '.csv';
+};
+function baixarCSV(){
+  if(!rec || registrado === null) return;
+  const vg = v => String(+v.toFixed(5)).replace('.', ',');
+  const A = atual, m = rec.meta || {};
+  const linhas = ['# Expfis — Análise da corrida', '# corrida: ' + registrado];
+  if(m.distancia_m) linhas.push('# distancia_m: ' + m.distancia_m);
+  if(m.tempo_s) linhas.push('# tempo_s: ' + m.tempo_s);
+  if(A){ linhas.push('# trecho_s: ' + fmt(A.j0, 1) + ' a ' + fmt(A.j1, 1), '# limiar_g: ' + fmt(A.lim, 2)); }
+  linhas.push('# aceleração medida pelo celular (com g) e leitura vertical em unidades de g',
+              'tempo_s;ax_ms2;ay_ms2;az_ms2' + (A ? ';av_g' : ''));
+  for(let i = 0; i < rec.t.length; i++){
+    linhas.push([vg(rec.t[i]), vg(rec.x[i]), vg(rec.y[i]), vg(rec.z[i])].concat(A ? [vg(A.av[i])] : []).join(';'));
+  }
+  const blob = new Blob(['﻿' + linhas.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nomeArquivo(registrado);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let confirma = null;
+$('btnReiniciar').onclick = () => {
+  const b = $('btnReiniciar');
+  if(!confirma){
+    b.textContent = 'Toque de novo para apagar tudo'; b.classList.add('rec');
+    confirma = setTimeout(() => { confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec'); }, 4000);
+    return;
+  }
+  clearTimeout(confirma); confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec');
+  corridas = []; salvar(); listar(); descartar();
+  status('Todas as corridas foram apagadas. Pronto para começar de novo.');
+};
+
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(atual) desenhar(); graficosTurma(); }   // os gráficos precisam da largura visível
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+$('btnIrMedida').onclick = () => irParaAba('medida');
+
+$('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
+$('btnDescartar').onclick = descartar;
+$('arquivo').onchange = e => importar(e.target.files[0]);
+$('j0').oninput = () => atualizar('j0');
+$('j1').oninput = () => atualizar('j1');
+$('lim').oninput = () => atualizar();
+$('zoom').oninput = () => { $('vZoom').textContent = fmt(+$('zoom').value, 1) + ' s'; if(atual) desenhar(); };
+$('dist').oninput = cronometro;
+$('dt').oninput = cronometro;
+$('btnRegistrar').onclick = registrar;
+$('btnCSV').onclick = baixarCSV;
+listar();
+let tRes = null;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(atual && !$('aba-analise').hidden) desenhar(); graficosTurma(); }, 150); });
+</script>
+</body>
+</html>
