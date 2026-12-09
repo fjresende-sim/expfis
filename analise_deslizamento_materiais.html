@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do Deslizamento no Plano Inclinado — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.grade th{text-align:center;font-size:.88rem}
+  .conteudo table.grade th:first-child{text-align:left}
+  .conteudo table.grade td{border:1px solid var(--line);height:2.3em}
+  .conteudo table.grade td:first-child{border-left:none;white-space:nowrap}
+  .conteudo table.grade td:last-child{border-right:none}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo h5{font-size:1.02rem;font-weight:600;margin:20px 0 8px;color:var(--exp);
+    padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .conteudo li{margin-bottom:4px}
+  .conteudo ol.itens{list-style:none;margin-left:4px}
+  .conteudo ol.itens li{padding-left:1.8em;text-indent:-1.8em}
+  .conteudo ol.itens li p{text-indent:0}
+  .conteudo ol.itens b.l{display:inline-block;width:1.8em;text-indent:0}
+  .tabwrap{overflow-x:auto}
+  .quadro{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0 12px;background:#f7fbfa}
+  .quadro p{margin-bottom:6px;font-size:.96rem}
+  .quadro p:last-child{margin-bottom:0}
+  .cuidado{border-left:3px solid #e65100;background:#fff6ef;border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0 12px;font-size:.95rem;line-height:1.6}
+  figure{margin:12px 0 14px}
+  figure svg{width:100%;height:auto;display:block;max-width:600px;margin:0 auto}
+  figcaption{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:6px}
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+  @media print{
+    body{padding:0;font-size:12pt} header .abrir,.crumbs{display:none}
+    details.topico{border:none;break-inside:auto} details.topico summary::before{content:''}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do deslizamento no plano inclinado — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, o roteiro “O ângulo crítico e o atrito cinético”, outros experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_deslizamento.html">Abrir aplicativo →</a>
+  </header>
+
+  <!-- ===================== DESCRIÇÃO ===================== -->
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>O aplicativo lê o acelerômetro do celular, preso deitado sobre uma placa que desliza sobre uma superfície horizontal ou inclinada. Ele tem dois modos. Na <b>inclinação fixa</b>, a placa fica parada nos primeiros segundos, para que o aplicativo meça a gravidade e a inclinação, e depois é solta na rampa ou empurrada na superfície horizontal. Na <b>rampa levantada aos poucos</b>, a inclinação aumenta lentamente até a placa escorregar; o aplicativo identifica esse instante e mede o ângulo crítico.</p>
+      <p>Além do gráfico da aceleração da placa, o aplicativo traça o gráfico da razão f/N entre a força de atrito e a força normal. O estudante escolhe um trecho de análise, arrastando sobre um dos gráficos ou usando o botão “Analisar” de uma fase, e o aplicativo informa a aceleração média, o coeficiente de atrito cinético, com incertezas, a variação da velocidade e a distância percorrida. Na rampa levantada aos poucos, informa também o ângulo crítico e o coeficiente de atrito estático.</p>
+      <p>Cada medida pode ser registrada. O aplicativo mostra os coeficientes de atrito de todas as medidas em função da inclinação, com a média e o desvio padrão de cada um. Depois de registrada, cada medida pode ser baixada ou enviada (por exemplo, por e-mail ou aplicativo de mensagens) como arquivo CSV. Em outro aparelho, “Importar dados” abre o arquivo e reproduz a mesma análise; importados de uma vez, vários arquivos entram direto nas medidas registradas, o que permite apresentar no computador as medidas feitas pelos grupos.</p>
+
+      <h4>Modelo físico</h4>
+      <p>O acelerômetro não mede a aceleração do celular, mas a força de contato sobre o conjunto placa e celular, dividida pela sua massa. Quando só a superfície toca a placa, essa força tem duas partes: a força normal N, perpendicular à tela, e a força de atrito f, no plano da tela. A razão entre a componente da leitura no plano da tela e a componente perpendicular é, portanto,</p>
+      <p class="eqp">leitura no plano da tela / leitura perpendicular = f/N</p>
+      <p>Essa razão não depende da massa da placa, nem da calibração. Em repouso sobre uma rampa de inclinação θ, o atrito estático equilibra a componente da gravidade ao longo da rampa, e</p>
+      <p class="eqp">f/N = tan θ &nbsp;&nbsp;(repouso)</p>
+      <p>Enquanto a rampa é levantada, f/N cresce com tan θ até atingir o máximo que o atrito estático suporta. Nesse instante a placa escorrega, e o ângulo crítico θ<sub>c</sub> dá o coeficiente de atrito estático. Durante o deslizamento, f/N é o coeficiente de atrito cinético:</p>
+      <p class="eqp">μ<sub>e</sub> = tan θ<sub>c</sub> &nbsp;&nbsp;&nbsp;&nbsp; f/N = μ<sub>c</sub> &nbsp;&nbsp;(deslizamento)</p>
+      <p>A aceleração da placa é a variação da leitura em relação ao repouso, ao longo da direção do movimento. No modelo de atrito de Coulomb, a placa que desce uma rampa de inclinação θ tem</p>
+      <p class="eqp">a = g·sen θ − μ<sub>c</sub>·g·cos θ</p>
+      <p>e, numa superfície horizontal, a frenagem livre tem a = −μ<sub>c</sub>·g. A velocidade e a posição vêm da integração numérica da aceleração.</p>
+
+      <h4>Parâmetros</h4>
+      <div class="tabwrap">
+      <table class="tab">
+        <tr><th>Grandeza</th><th>Faixa / valor</th><th>Observação</th></tr>
+        <tr><td>Repouso de referência (inclinação fixa)</td><td>de 1 s a 4 s</td><td>a placa precisa ficar parada na posição de partida; dele saem g e a inclinação</td></tr>
+        <tr><td>Repouso de referência (rampa levantada)</td><td>0,1 s antes do escorregamento</td><td>dele saem g e o ângulo crítico</td></tr>
+        <tr><td>Suavização</td><td>0,02 a 1 s (padrão 0,16 s)</td><td>largura da média móvel usada para traçar as curvas e identificar as fases</td></tr>
+        <tr><td>Limiar</td><td>0,05 a 2,00 m/s² (padrão 0,30 m/s²)</td><td>acelerações acima dele, por mais de 0,2 s, formam uma fase; na rampa levantada, o escorregamento é a primeira queda da leitura maior que ele em 0,15 s</td></tr>
+        <tr><td>Trecho de análise</td><td>escolhido pelo estudante</td><td>de início, a descida na rampa ou a frenagem livre na superfície horizontal, sem as bordas</td></tr>
+        <tr><td>Duração máxima do registro</td><td>5 min</td><td>cerca de 60 leituras por segundo no navegador</td></tr>
+      </table>
+      </div>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">Supõe-se que a tela do celular esteja paralela à superfície de contato, que o celular não se desloque sobre a placa e que, no trecho de análise, nada além da superfície toque a placa: durante um empurrão, a razão f/N inclui a força da mão e não é o atrito. O coeficiente de atrito cinético do trecho é a razão entre as médias das componentes da leitura, e a incerteza indicada é a flutuação da razão suavizada dentro do trecho. Na rampa levantada aos poucos, supõe-se que a rampa tenha subido devagar e parado de subir quando a placa escorregou; levantada depressa, o ângulo crítico medido fica um pouco abaixo do real. O modelo de Coulomb é uma aproximação: superfícies reais podem fazer a placa avançar aos trancos, e o atrito pode variar com a velocidade. A velocidade e a posição são obtidas por integração, sem correções, e não são confiáveis depois do choque no fim da rampa. O acesso ao sensor exige endereço seguro (https), e no iPhone o navegador pede autorização ao tocar em Iniciar.</p>
+    </div>
+  </details>
+
+  <!-- ===================== ROTEIRO ===================== -->
+  <details class="topico">
+    <summary>Roteiro: O ângulo crítico e o atrito cinético</summary>
+    <div class="conteudo">
+      <p>Nesta atividade você vai medir os coeficientes de atrito estático e cinético entre uma placa e uma rampa usando o acelerômetro do celular. Vai levantar a rampa aos poucos até a placa escorregar e soltar a placa em rampas mais inclinadas, para verificar se o atrito cinético depende da inclinação.</p>
+
+      <h5>Objetivos e material</h5>
+      <div class="quadro">
+        <p><b>Objetivo:</b> medir o coeficiente de atrito estático pelo ângulo crítico e o coeficiente de atrito cinético durante o deslizamento, compará-los e testar o modelo de atrito de Coulomb.</p>
+        <p><b>Material (grupo de 3):</b> celular com o aplicativo aberto (expfis.netlify.app); placa rígida e lisa, de madeira ou MDF, de cerca de 15 cm × 25 cm; fita dupla-face ou elástico para prender o celular; prancha reta, de 1 m ou mais, para servir de rampa; livros ou calços; almofada ou espuma como anteparo; trena; papel milimetrado.</p>
+        <p><b>Tarefas:</b> A cuida do aplicativo e anota; B levanta a rampa; C mede o desnível e ampara a placa no fim da rampa.</p>
+      </div>
+      <p class="cuidado"><b>Cuidado:</b> prenda bem o celular à placa, apoie a extremidade baixa da rampa de modo que ela não escorregue e nunca deixe a placa descer sem o anteparo macio no fim e sem alguém pronto para ampará-la.</p>
+
+      <h5>Parte 1 — Predizer</h5>
+      <p>Responda individualmente, antes de medir.</p>
+      <ol class="itens">
+        <li><b class="l">a)</b> A placa está parada sobre a rampa, que é levantada devagar até a placa escorregar e descer até o anteparo. Esboce, nos eixos da Figura 1, a razão f/N entre a força de atrito e a força normal durante todo esse processo.</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 560 190" role="img" aria-label="Um par de eixos vazios, a razão f/N em função do tempo, dividido nas fases rampa sendo levantada, deslizando e parada no anteparo">
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="180" y="14">Rampa sendo levantada</text><text x="375" y="14">Deslizando</text><text x="480" y="14">Parada no anteparo</text>
+          </g>
+          <g stroke="#c5ced6" stroke-dasharray="3 4">
+            <line x1="320" y1="22" x2="320" y2="172"/><line x1="430" y1="22" x2="430" y2="172"/>
+          </g>
+          <g stroke="#5c6b7a" stroke-width="1.5" fill="none">
+            <line x1="50" y1="25" x2="50" y2="172"/><line x1="50" y1="172" x2="545" y2="172"/>
+          </g>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="14" y="36">f/N</text><text x="550" y="188">t</text>
+            <text x="34" y="177" font-size="14">0</text>
+          </g>
+        </svg>
+        <figcaption>Figura 1 — Eixos para a previsão. Reproduza-os no papel e esboce a curva.</figcaption>
+      </figure>
+      <ol class="itens">
+        <li><b class="l">b)</b> Com a placa parada na rampa, a força de atrito vale sempre μ<sub>e</sub>·N? De que ela depende?</li>
+        <li><b class="l">c)</b> Se μ<sub>e</sub> = 0,45, a que inclinação a placa escorrega? Se μ<sub>c</sub> = 0,35, qual é a aceleração da placa nessa inclinação?</li>
+        <li><b class="l">d)</b> Se uma massa for colocada sobre a placa, o ângulo crítico muda? E a aceleração durante o deslizamento?</li>
+        <li><b class="l">e)</b> O coeficiente de atrito cinético depende da inclinação da rampa? E da velocidade da placa?</li>
+      </ol>
+
+      <h5>Parte 2 — Medir</h5>
+      <p>Monte a rampa como na Figura 2.</p>
+      <figure>
+        <svg viewBox="0 0 560 220" role="img" aria-label="Rampa com a extremidade direita apoiada no chão e a esquerda levantada; sobre ela, a placa com o celular deitado; na extremidade baixa, um anteparo macio; estão indicados o comprimento L da rampa, o desnível h e o ângulo teta">
+          <line x1="20" y1="190" x2="545" y2="190" stroke="#9aa7b3" stroke-width="2"/>
+          <line x1="70" y1="70" x2="500" y2="190" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(210,109) rotate(15.6)">
+            <rect x="-40" y="-14" width="80" height="11" rx="1" fill="#f3e9d8" stroke="#8a6d46" stroke-width="1.5"/>
+            <rect x="-26" y="-20" width="52" height="6" rx="2" fill="#1e2a36"/>
+          </g>
+          <rect x="497" y="158" width="30" height="32" rx="9" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/>
+          <g stroke="#5c6b7a" stroke-width="1" stroke-dasharray="4 3"><line x1="46" y1="70" x2="46" y2="190"/><line x1="40" y1="70" x2="70" y2="70"/></g>
+          <path d="M 84 52 A 26 26 0 0 0 64 40" fill="none" stroke="#5c6b7a" stroke-width="1.3"/>
+          <path d="M 64 40 l 7 -1 l -3 6 z" fill="#5c6b7a"/>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="28" y="136">h</text><text x="330" y="132">L</text><text x="400" y="185">θ</text>
+          </g>
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="222" y="68">placa com o celular</text><text x="105" y="30">levantar devagar</text><text x="512" y="150">anteparo</text>
+          </g>
+        </svg>
+        <figcaption>Figura 2 — Montagem: a rampa de comprimento L, levantada pela extremidade alta até o desnível h, a placa com o celular deitado e o anteparo macio.</figcaption>
+      </figure>
+      <h4>Etapa A — O ângulo crítico</h4>
+      <ol>
+        <li>Prenda o celular deitado sobre a placa, com a tela para cima, e meça o comprimento L da rampa.</li>
+        <li>No aplicativo, escolha <b>Rampa levantada aos poucos</b>. Ponha a rampa na horizontal, com a placa perto da extremidade que será levantada.</li>
+        <li>Toque em <b>Iniciar medida</b> (no iPhone, autorize o acesso ao sensor de movimento) e espere 5 s com tudo parado.</li>
+        <li>Levante a extremidade da rampa bem devagar, sem trancos. Quando a placa escorregar, pare de levantar e segure a rampa firme; o aluno C mede o desnível h.</li>
+        <li>Quando a placa parar no anteparo, toque em <b>Parar</b> sem levantar o celular. Anote o ângulo crítico, μ<sub>e</sub> e μ<sub>c</sub>, dê um nome à medida e toque em <b>Registrar dados</b>.</li>
+        <li>Repita mais quatro vezes, começando sempre da horizontal.</li>
+      </ol>
+      <h4>Etapa B — O deslizamento em inclinações fixas</h4>
+      <ol>
+        <li>No aplicativo, escolha <b>Inclinação fixa ou superfície horizontal</b>. Apoie a rampa em calços, numa inclinação alguns graus acima do ângulo crítico.</li>
+        <li>Ponha a placa no alto da rampa, segure-a sem tocar no celular, toque em <b>Iniciar medida</b> e espere 5 s.</li>
+        <li>Solte a placa sem empurrar. Quando ela parar no anteparo, toque em <b>Parar</b>. Confira se o trecho de análise cobre apenas a descida, anote os resultados e registre a medida.</li>
+        <li>Repita para pelo menos mais duas inclinações, cada vez mais altas.</li>
+      </ol>
+      <div class="tabwrap">
+      <table class="tab grade">
+        <tr><th>Medida</th><th>Desnível, h (cm)</th><th>Inclinação pela trena, θ (°)</th><th>Inclinação pelo aplicativo, θ (°)</th><th>Aceleração, a (m/s²)</th><th>Coeficiente de atrito cinético, μ<sub>c</sub></th><th>Coeficiente de atrito estático, μ<sub>e</sub></th></tr>
+        <tr><td>A1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>A2</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>A3</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>A4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>A5</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>B1</td><td></td><td></td><td></td><td></td><td></td><td>—</td></tr>
+        <tr><td>B2</td><td></td><td></td><td></td><td></td><td></td><td>—</td></tr>
+        <tr><td>B3</td><td></td><td></td><td></td><td></td><td></td><td>—</td></tr>
+      </table>
+      </div>
+      <p>A inclinação pela trena vem de sen θ = h/L. Em uma das medidas da Etapa B, anote também a distância percorrida, Δx, com o trecho de análise indo da largada até pouco antes do choque, e meça essa distância com a trena.</p>
+
+      <h5>Parte 3 — Analisar</h5>
+      <ol class="itens">
+        <li><b class="l">a)</b> <b>O ângulo crítico.</b> Compare o ângulo crítico medido pelo aplicativo com o obtido pela trena. Qual das duas medidas você considera mais confiável, e por quê?</li>
+        <li><b class="l">b)</b> <b>O atrito estático.</b> Calcule a média e o desvio padrão de μ<sub>e</sub> nas cinco repetições e compare com o valor que o aplicativo mostra abaixo do gráfico das medidas registradas. A dispersão é maior ou menor que você esperava?</li>
+        <li><b class="l">c)</b> <b>O gráfico de f/N.</b> Compare o gráfico de f/N de uma medida da Etapa A com o seu esboço do item 1a. Em que a curva medida difere da sua previsão?</li>
+        <li><b class="l">d)</b> <b>O atrito cinético.</b> Faça, em papel milimetrado, o gráfico de μ<sub>c</sub> em função da inclinação, com as barras de incerteza, para todas as medidas. O coeficiente depende da inclinação? Compare com o gráfico do aplicativo.</li>
+        <li><b class="l">e)</b> <b>Estático e cinético.</b> Compare as médias de μ<sub>e</sub> e de μ<sub>c</sub>. Qual é maior? A diferença é maior que as incertezas?</li>
+        <li><b class="l">f)</b> <b>O modelo de Coulomb.</b> Para cada medida da Etapa B, calcule a aceleração prevista, a = g·sen θ − μ<sub>c</sub>·g·cos θ, usando a média de μ<sub>c</sub>, e compare com a aceleração medida.</li>
+        <li><b class="l">g)</b> <b>A distância percorrida.</b> Compare Δx, obtida pelo aplicativo, com a distância medida pela trena.</li>
+        <li><b class="l">h)</b> Durante o deslizamento, f/N fica constante ou oscila? O que isso indica sobre o contato entre a placa e a rampa?</li>
+      </ol>
+
+      <h5>Parte 4 — Refletir</h5>
+      <ol class="itens">
+        <li><b class="l">a)</b> Volte ao item 1b: por que, em repouso, f/N acompanha tan θ em vez de valer μ<sub>e</sub> o tempo todo?</li>
+        <li><b class="l">b)</b> Por que a razão f/N não depende da massa da placa nem da do celular? O que aconteceria com ela se a mão de alguém tocasse a placa durante o trecho de análise?</li>
+        <li><b class="l">c)</b> O ângulo crítico medido depende de quão devagar a rampa é levantada? Por quê?</li>
+        <li><b class="l">d)</b> As medidas confirmam as hipóteses do modelo de Coulomb? Em que pontos ele se mostrou uma aproximação?</li>
+        <li><b class="l">e)</b> Como você levaria esta atividade a uma turma de 40 alunos do Ensino Médio, com poucos celulares?</li>
+      </ol>
+
+      <h5>Entrega</h5>
+      <p>Cada grupo entrega:</p>
+      <ul>
+        <li>as previsões da Parte 1, feitas antes da medida;</li>
+        <li>a tabela da Parte 2 e o gráfico em papel milimetrado;</li>
+        <li>as capturas de tela do aplicativo (gráficos de uma medida de cada etapa e gráfico das medidas registradas);</li>
+        <li>as respostas das Partes 3 e 4.</li>
+      </ul>
+      <p><b>Pergunta final</b>, em um parágrafo: que valores vocês obtiveram para μ<sub>e</sub> e μ<sub>c</sub>, com que incertezas? As medidas sustentam o modelo de atrito de Coulomb?</p>
+    </div>
+  </details>
+
+  <!-- ===================== OUTROS EXPERIMENTOS ===================== -->
+  <details class="topico">
+    <summary>Outros experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>O empurrão na superfície horizontal</h3>
+        <p>No modo de inclinação fixa, com a placa sobre uma mesa horizontal, esperar o repouso de referência, dar um empurrão na placa, sem tocar no celular, e deixá-la deslizar livre até parar. O aplicativo escolhe a frenagem como trecho de análise. Comparar o coeficiente de atrito cinético obtido com o da rampa, e observar no gráfico de f/N o que acontece durante o empurrão, quando a mão também toca a placa. Como a frenagem é rápida, empurrar com força e, se preciso, reduzir a suavização.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>A força normal e a área de contato</h3>
+        <p>Repetir as medidas do ângulo crítico e do deslizamento com massas colocadas sobre a placa e, depois, com placas do mesmo material e de áreas diferentes. Verificar se μ<sub>e</sub> e μ<sub>c</sub> dependem da força normal e da área de contato, como afirma o modelo de Coulomb, e discutir por que a aceleração na rampa também não deveria depender da massa.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>Materiais diferentes</h3>
+        <p>Colar sob a placa lixa, feltro, borracha ou papel e medir μ<sub>e</sub> e μ<sub>c</sub> para cada par de superfícies. Montar uma tabela com os resultados, com a média e o desvio padrão de cada coeficiente, e observar em quais pares a placa avança aos trancos e o que isso faz com o gráfico de f/N.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 5</span>
+        <h3>A placa e o carrinho</h3>
+        <p>Comparar a frenagem da placa na superfície horizontal com a de um carrinho de rodas, na Experiência “Análise do movimento de um carrinho”. Discutir por que a desaceleração do carrinho é muito menor e por que, no carrinho, não faz sentido falar em coeficiente de atrito cinético.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ===================== ESTRATÉGIAS ===================== -->
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Prever — medir — comparar</h3>
+        <p>As previsões da Parte 1 são feitas antes de qualquer medida, e cada estudante registra a sua. Muitos escrevem f = μ<sub>e</sub>·N para a placa parada, como se o atrito estático tivesse sempre o valor máximo. No gráfico de f/N, a curva sobe junto com tan θ enquanto a rampa é levantada e só atinge μ<sub>e</sub> no instante do escorregamento: o atrito estático se ajusta ao que é preciso para manter a placa parada.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>O que o acelerômetro mede</h3>
+        <p>O acelerômetro mede a força de contato por unidade de massa. Como a força de contato da superfície tem uma parte normal e uma parte de atrito, a razão entre as componentes da leitura é f/N, sem que seja preciso conhecer a massa. Essa leitura direta das forças é uma boa ocasião para discutir o que é uma força de contato e por que o acelerômetro marca g com o celular parado.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>Repetição e dispersão</h3>
+        <p>O coeficiente de atrito estático varia de uma repetição para outra mais do que a incerteza de uma medida isolada sugere. Essa dispersão é física: depende do estado das superfícies, do tempo em que ficaram em contato e de quão devagar a rampa foi levantada. Por isso o resultado é a média das repetições, com o desvio padrão como incerteza, e não o valor de uma única medida.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 4</span>
+        <h3>Incerteza com um algarismo significativo</h3>
+        <p>O aplicativo escreve cada resultado com a incerteza arredondada para um algarismo significativo e o valor arredondado na mesma casa decimal, por exemplo (0,34 ± 0,01). Na comparação entre μ<sub>e</sub> e μ<sub>c</sub>, ou entre medidas em inclinações diferentes, a pergunta é sempre se a diferença é maior que as incertezas.</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>

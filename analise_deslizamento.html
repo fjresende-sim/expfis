@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do deslizamento no plano inclinado</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea;
+    --azul:#1565c0; --laranja:#e65100; --modelo:#2e7d32;
+    --warn:#b71c1c; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:1050px;margin:0 auto}
+  header{margin-bottom:14px}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header p{color:var(--muted);font-size:.98rem;margin-top:4px;line-height:1.5}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .panel h2{font-size:1.05rem;font-weight:600;margin-bottom:10px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px}
+  #cvA,#cvR{touch-action:pan-y;cursor:crosshair}
+  button{
+    font:inherit;font-size:.95rem;font-weight:600;padding:8px 20px;
+    border:1px solid #1565c0;background:#eef4fb;color:#1565c0;
+    border-radius:7px;cursor:pointer;display:inline-block;
+  }
+  button:hover{background:#e0ecf9}
+  button.sec{font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  button.sec:hover{background:#eef1f4}
+  button.rec{border-color:#b71c1c;color:#b71c1c;background:#fdecec}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btnfile{font:inherit;font-size:.95rem;font-weight:500;padding:8px 20px;border:1px solid var(--line);color:var(--muted);background:#f6f8fa;border-radius:7px;cursor:pointer;display:inline-block}
+  .btnfile:hover{background:#eef1f4}
+  .btnfile input{display:none}
+  .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
+  .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .modos{display:flex;gap:8px 24px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:.98rem}
+  .modos label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .modos input{width:18px;height:18px;accent-color:#1565c0}
+  .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
+  .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .status{font-size:.95rem;color:var(--muted)}
+  .status.vivo{color:#b71c1c;font-weight:600}
+  .status.erro{color:var(--warn)}
+  .status.ok{color:var(--ok);font-weight:600}
+  .dica{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .dica ul{margin:4px 0 4px 20px}
+  .aviso{font-size:.92rem;color:var(--warn);line-height:1.5;margin-top:8px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 26px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ctrl label{display:flex;justify-content:space-between;font-size:.95rem;color:var(--muted);margin-bottom:4px}
+  .ctrl label b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .ctrl small{display:block;font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:2px}
+  input[type=range]{width:100%;accent-color:#1565c0;height:26px}
+  .opcoes{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:10px;font-size:.95rem;color:var(--muted)}
+  .opcoes label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .opcoes input{width:18px;height:18px;accent-color:#1565c0}
+  .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom;white-space:normal;min-width:6em}
+  td.esq,th.esq{text-align:left}
+  .vazio{color:var(--muted);font-size:.93rem;padding:10px 0;text-align:left}
+  td .rm{font-size:.8rem;padding:2px 10px;font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .registrar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .registrar input{flex:1;min-width:160px;font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+  .acoes{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .sub{margin-top:18px}
+  .medias{font-size:.98rem;margin-top:10px;line-height:1.7;font-variant-numeric:tabular-nums}
+  details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+  details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  #cvVivo{margin:6px 0 4px}
+  @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do deslizamento no plano inclinado</h1>
+    <p>O celular, preso sobre uma placa que desliza sobre a superfície, mede a força que a superfície exerce sobre a placa. O aplicativo obtém a inclinação, a aceleração da placa e os coeficientes de atrito cinético e estático.</p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <ol class="passos">
+      <li>Prenda o celular deitado sobre uma placa rígida, com a tela para cima. Ele pode ficar girado: o aplicativo descobre a direção do movimento. A placa precisa deslizar sobre a superfície sem que nada além dela a toque.</li>
+      <li>Na aba <b>Medida</b>, escolha o tipo de medida, toque em Iniciar e mantenha a placa parada por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da superfície.</li>
+      <li><b>Inclinação fixa:</b> solte a placa na rampa sem empurrar; se ela não escorregar sozinha, aumente a inclinação.<br><b>Superfície horizontal:</b> dê um empurrão na placa, sem tocar no celular, e deixe-a deslizar livre até parar.<br><b>Rampa levantada aos poucos:</b> comece com a rampa na horizontal, ou pouco inclinada, e depois dos 5 s parados levante uma das extremidades bem devagar, sem trancos, até a placa escorregar. Nesse momento, pare de levantar e mantenha a rampa firme enquanto a placa desliza.</li>
+      <li>Quando a placa parar, toque em Parar sem levantar o celular.</li>
+      <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
+    </ol>
+    <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
+  <div class="panel">
+    <div class="modos" role="radiogroup" aria-label="Tipo de medida">
+      <label><input type="radio" name="modo" value="fixa" checked> Inclinação fixa ou superfície horizontal</label>
+      <label><input type="radio" name="modo" value="levantar"> Rampa levantada aos poucos</label>
+    </div>
+    <div class="linha">
+      <button id="btnIniciar">● Iniciar medida</button>
+      <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
+      <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
+    </div>
+    <div class="relogio">
+      <span class="t" id="relogio">0,0 s</span>
+      <span class="status" id="status">Com o celular preso sobre a placa, toque em Iniciar.</span>
+    </div>
+    <canvas id="cvVivo" hidden aria-label="Aceleração da placa durante o registro"></canvas>
+    <p class="dica" id="instrFixa">Mantenha a placa parada nos primeiros 5 s. Depois, solte-a na rampa ou dê um empurrão na superfície horizontal. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
+    <p class="dica" id="instrLevantar" hidden>Mantenha tudo parado nos primeiros 5 s. Depois, levante a rampa bem devagar até a placa escorregar e mantenha-a firme enquanto a placa desliza. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
+    <p class="aviso" id="aviso" hidden></p>
+  </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma medida para analisar. Faça o registro na aba <b>Medida</b> ou use “Importar dados”.</div>
+  </div>
+  <div class="panel" id="painelAnalise" hidden>
+    <canvas id="cvA" width="1000" height="320" aria-label="Aceleração da placa em função do tempo, com as fases do movimento e o trecho de análise"></canvas>
+    <canvas id="cvR" width="1000" height="320" style="margin-top:14px" aria-label="Razão entre a força de atrito e a força normal em função do tempo"></canvas>
+    <p class="dica">Enquanto só a superfície toca a placa, a razão f/N entre as componentes da força de contato, paralela e perpendicular à superfície, é a força de atrito dividida pela força normal. Em repouso, vale tan θ; durante o deslizamento, vale o coeficiente de atrito cinético.</p>
+    <div class="opcoes">
+      <label><input type="checkbox" id="zoom" checked> Ampliar o trecho de análise</label>
+      <label id="lblModelo"><input type="checkbox" id="verModelo"> Mostrar o modelo sem atrito</label>
+    </div>
+    <p class="dica">Arraste sobre um dos gráficos para escolher o trecho de análise, ou use o botão “Analisar” de uma das fases.</p>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="suav">Suavização <b id="vSuav"></b></label>
+        <input type="range" id="suav" min="0.02" max="1" step="0.02" value="0.16">
+        <small>Largura da média móvel aplicada ao sinal (curvas azuis).</small>
+      </div>
+      <div class="ctrl">
+        <label for="lim">Limiar <b id="vLim"></b></label>
+        <input type="range" id="lim" min="0.05" max="2" step="0.05" value="0.30">
+        <small>Acelerações acima deste valor, por mais de 0,2 s, formam uma fase do movimento. Na rampa levantada aos poucos, o início do deslizamento é a primeira queda da leitura maior que este valor em 0,15 s.</small>
+      </div>
+    </div>
+
+    <h2 class="sub">Fases do movimento</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Fase</th><th>Início, t (s)</th><th>Duração, Δt (s)</th><th>Aceleração média, a (m/s²)</th><th></th></tr></thead>
+        <tbody id="tbFases"></tbody>
+      </table>
+    </div>
+
+    <h2 class="sub">Trecho de análise <span id="rIntervalo" style="font-weight:400;color:var(--muted);font-size:.95rem"></span></h2>
+    <div class="results">
+      <div class="res"><div class="lbl">Aceleração média, a</div><div class="val" id="rA">—</div></div>
+      <div class="res"><div class="lbl">Coeficiente de atrito cinético, μc</div><div class="val" id="rMu">—</div></div>
+      <div class="res"><div class="lbl">Duração do trecho, Δt</div><div class="val" id="rDt">—</div></div>
+      <div class="res"><div class="lbl">Variação da velocidade, Δv</div><div class="val" id="rDv">—</div></div>
+      <div class="res"><div class="lbl">Distância percorrida, Δx</div><div class="val" id="rDx">—</div></div>
+    </div>
+    <p class="dica">O coeficiente de atrito cinético só tem significado se, no trecho, a placa desliza livre, sem que nada além da superfície a toque.</p>
+
+    <h2 class="sub" id="tituloSup">Superfície</h2>
+    <div class="results">
+      <div class="res"><div class="lbl" id="lblTheta">Inclinação da superfície, θ</div><div class="val" id="rTheta">—</div></div>
+      <div class="res" id="cardMue" hidden><div class="lbl">Coeficiente de atrito estático, μe = tan θ</div><div class="val" id="rMue">—</div></div>
+      <div class="res"><div class="lbl">Gravidade medida em repouso, g</div><div class="val" id="rG">—</div></div>
+      <div class="res"><div class="lbl">Componente da gravidade ao longo da superfície, g·sen θ</div><div class="val" id="rGpar">—</div></div>
+    </div>
+    <p class="dica" id="infoEixo"></p>
+
+    <div class="graphs">
+      <canvas id="cvV" width="490" height="260" aria-label="Velocidade da placa em função do tempo"></canvas>
+      <canvas id="cvX" width="490" height="260" aria-label="Posição da placa em função do tempo"></canvas>
+    </div>
+    <p class="dica" id="infoSinal"></p>
+    <div class="registrar">
+      <input id="nome" placeholder="Nome da medida (ex.: madeira sobre fórmica, 30°)" aria-label="Nome da medida">
+      <button id="btnRegistrar">Registrar dados</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
+    </div>
+    <p class="dica"><b>Para baixar ou enviar os dados, é preciso primeiro registrar a medida</b>, com o nome que ela vai levar no arquivo. Em outro aparelho, “Importar dados” abre o arquivo e reproduz a mesma análise; vários arquivos importados de uma vez entram direto nas medidas registradas.</p>
+  </div>
+
+  <!-- 3. medidas registradas -->
+  <div class="panel">
+    <h2>Medidas registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Medida</th><th>Inclinação da superfície, θ (°)</th><th>Aceleração no trecho, a (m/s²)</th><th>Coeficiente de atrito cinético, μc</th><th>Coeficiente de atrito estático, μe</th><th></th></tr></thead>
+        <tbody id="tbMedidas"></tbody>
+      </table>
+    </div>
+    <div id="blocoG" hidden>
+      <canvas id="cvM" width="1000" height="340" style="margin-top:14px" aria-label="Coeficientes de atrito em função da inclinação da superfície, para as medidas registradas"></canvas>
+      <p class="medias" id="medias"></p>
+    </div>
+    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
+  </div>
+
+  <!-- 4. modelo e limites -->
+  <div class="panel">
+    <details class="limites">
+      <summary>O modelo e seus limites</summary>
+      <ul>
+        <li>O acelerômetro mede a aceleração do celular <b>somada ao efeito da gravidade</b>, o que equivale à força de contato sobre o conjunto placa e celular dividida pela sua massa. Quando só a superfície toca a placa, essa força tem duas partes: a normal, perpendicular à tela, e o atrito, no plano da tela. A razão f/N entre a componente da leitura no plano da tela e a componente perpendicular é, portanto, a força de atrito dividida pela força normal, e não depende da massa, da calibração nem da inclinação. Supõe-se que a tela esteja paralela à superfície de contato e que o celular não se desloque sobre a placa.</li>
+        <li>Em repouso, o atrito estático equilibra a componente da gravidade ao longo da superfície, e f/N = tan θ. Durante o deslizamento, f/N = μc. O coeficiente de atrito cinético do trecho é a razão entre as médias das componentes da leitura no trecho, e a incerteza indicada é a flutuação da razão suavizada dentro dele (desvio padrão).</li>
+        <li><b>Inclinação fixa:</b> a média das leituras de 1 s a 4 s após o início, com a placa parada, dá g e a inclinação θ. <b>Rampa levantada aos poucos:</b> o início do deslizamento é identificado pela primeira queda brusca da componente da leitura no plano da tela, maior que o limiar em 0,15 s, e é marcado no ponto de maior f/N logo antes dela. A média das leituras nos 0,1 s anteriores dá g e o ângulo crítico θ, e μe = tan θ. Supõe-se que a rampa tenha sido levantada devagar e que tenha parado de ser levantada quando a placa escorregou.</li>
+        <li>A aceleração da placa é a variação da leitura em relação ao repouso de referência, ao longo da direção do movimento. O eixo x acompanha a superfície: se a inclinação é maior que 1,5°, aponta para baixo; caso contrário, aponta no sentido do primeiro movimento. Na rampa levantada aos poucos, a aceleração indicada antes do início do deslizamento não tem significado, porque a inclinação ainda estava mudando.</li>
+        <li>No modelo de atrito de Coulomb, μc não depende da velocidade nem da área de contato, e a placa que desce uma rampa de inclinação θ tem a = g·sen θ − μc·g·cos θ. Superfícies reais podem se afastar desse modelo: a placa pode avançar aos trancos, e o atrito pode variar com a velocidade. O gráfico de f/N mostra essas variações.</li>
+        <li>As fases são os trechos em que a aceleração suavizada ultrapassa o limiar por mais de 0,2 s. A velocidade e a posição vêm da integração numérica da aceleração a partir do repouso de referência, sem correções: os erros se acumulam com o tempo. O choque no fim da rampa dura menos que o intervalo entre leituras e não é bem registrado; depois dele, a velocidade e a posição indicadas não são confiáveis.</li>
+        <li>O arquivo de dados guarda as leituras originais do acelerômetro, o nome da medida, o tipo de medida, a suavização, o limiar e o trecho de análise escolhidos. Importado em outro aparelho, ele reproduz a mesma análise, e os ajustes podem ser variados à vontade.</li>
+        <li>O gráfico ao vivo, na aba Medida, mostra o módulo da variação da leitura em relação à média dos primeiros segundos parados, sem suavização. Ele serve para acompanhar o registro; na rampa levantada aos poucos, inclui também a mudança da inclinação. Os valores da análise vêm do sinal completo, depois de tocar em Parar.</li>
+        <li>O navegador fornece em geral cerca de 60 leituras por segundo. A tela precisa ficar ligada durante a medida. No iPhone, o acesso ao sensor exige autorização ao tocar em Iniciar.</li>
+      </ul>
+    </details>
+  </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v,d=1) => isFinite(v) ? v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-', '−') : '—';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const COR = {bruto:'#c5ced6', suave:'#1565c0', v:'#e65100', x:'#1e2a36', ink:'#1e2a36', muted:'#5c6b7a', grade:'#e4eaf0', borda:'#9aa7b3', modelo:'#2e7d32',
+             est:'#e65100', ace:'rgba(46,125,50,.13)', fre:'rgba(230,81,0,.13)', aceL:'#2e7d32', freL:'#e65100'};
+const CHAVE = 'simfis_analise_deslizamento_v1';
+const REP_INI = 1, REP_FIM = 4;          // repouso de referência na inclinação fixa (s)
+const MAX_S = 300;
+const SEN_MIN = Math.sin(1.5*Math.PI/180); // acima disto, o eixo x aponta para baixo
+let modo = 'fixa';
+
+// valor com incerteza: incerteza com um algarismo significativo, valor arredondado na mesma casa
+function fmtInc(v, s){
+  if(!isFinite(v)) return '—';
+  if(!isFinite(s) || s <= 0) return fmt(v, 2);
+  let d = -Math.floor(Math.log10(s)), sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d);
+  if(sr*Math.pow(10,d) >= 9.5){ d -= 1; sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d); }
+  const c = Math.max(d, 0);
+  return '(' + fmt(Math.round(v*Math.pow(10,d))/Math.pow(10,d), c) + ' ± ' + fmt(sr, c) + ')';
+}
+function status(t, cls){ const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+// ================= registro pelo acelerômetro =================
+let rec = null;          // {t:[], x:[], y:[], z:[]}
+let medindo = false, t0ms = null, wake = null, lacoId = null, inicioLaco = 0;
+
+function aoMovimento(ev){
+  const a = ev.accelerationIncludingGravity;
+  if(!medindo || !a || a.x === null || a.z === null) return;
+  const ms = ev.timeStamp;
+  if(t0ms === null) t0ms = ms;
+  const t = (ms - t0ms)/1000;
+  if(t > MAX_S){ parar('Tempo máximo de 5 min atingido.'); return; }
+  rec.t.push(t); rec.x.push(a.x); rec.y.push(a.y); rec.z.push(a.z);
+}
+
+async function iniciar(){
+  if(medindo){ parar('Medida encerrada.'); return; }
+  if(typeof DeviceMotionEvent === 'undefined'){ status('Este navegador não dá acesso ao acelerômetro. Abra o aplicativo no navegador do celular.', 'erro'); return; }
+  if(typeof DeviceMotionEvent.requestPermission === 'function'){
+    try{
+      const r = await DeviceMotionEvent.requestPermission();
+      if(r !== 'granted'){ status('O acesso ao sensor de movimento foi negado. Autorize nas configurações do navegador.', 'erro'); return; }
+    }catch(e){ status('Não foi possível pedir acesso ao sensor de movimento.', 'erro'); return; }
+  }
+  rec = {t:[], x:[], y:[], z:[]}; t0ms = null; medindo = true; liberaArquivo(null);
+  window.addEventListener('devicemotion', aoMovimento);
+  try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
+  $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
+  $('btnDescartar').disabled = false;
+  mostraPainel(false); $('aviso').hidden = true;
+  status('Mantenha a placa parada…', 'vivo');
+  laco();
+}
+function laco(){
+  if(!medindo) return;
+  const n = rec.t.length, t = n ? rec.t[n-1] : 0;
+  $('relogio').textContent = fmt(t, 1) + ' s';
+  desenhaVivo();
+  if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. O navegador pode não liberar o acelerômetro neste aparelho.', 'erro');
+  else if(t < REP_FIM + 0.5) status('Mantenha a placa parada…', 'vivo');
+  else if(modo === 'fixa') status('Pode soltar ou empurrar a placa. Quando ela parar, toque em Parar sem levantar o celular.', 'vivo');
+  else status('Levante a rampa bem devagar até a placa escorregar. Quando ela parar, toque em Parar.', 'vivo');
+  lacoId = setTimeout(laco, 200);
+}
+function parar(msg){
+  if(!medindo) return;
+  medindo = false;
+  window.removeEventListener('devicemotion', aoMovimento);
+  clearTimeout(lacoId);
+  if(wake){ try{ wake.release(); }catch(e){} wake = null; }
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
+  const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
+  status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  desenhaVivo();
+  novaAnalise();
+  if(atual) irParaAba('analise');
+}
+function descartar(){
+  if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
+  rec = null; atual = null; trechoManual = null; liberaArquivo(null);
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  mostraPainel(false); $('aviso').hidden = true; $('btnDescartar').disabled = true;
+  $('relogio').textContent = '0,0 s';
+  status('Dados descartados. Pronto para uma nova medida.');
+  $('cvVivo').hidden = true;
+}
+
+// ================= análise =================
+let atual = null;            // resultado de analisar()
+let trechoManual = null;     // {t1,t2} escolhido pelo estudante; null = automático
+function mediaMovel(t, a, larg){
+  // média móvel centrada, com janela de largura "larg" (s), para amostras irregulares
+  const n = a.length, out = new Float64Array(n), h = larg/2;
+  let i0 = 0, i1 = 0, soma = 0;
+  for(let i = 0; i < n; i++){
+    while(i1 < n && t[i1] <= t[i] + h){ soma += a[i1]; i1++; }
+    while(t[i0] < t[i] - h){ soma -= a[i0]; i0++; }
+    out[i] = soma/(i1 - i0);
+  }
+  return out;
+}
+function analisar(r, larg, lim, modo){
+  const n = r.t.length, t = r.t;
+  if(n < 50 || t[n-1] < REP_FIM + 1) return {erro:'É preciso que o registro comece com pelo menos 4 s de repouso e dure mais que isso.'};
+  // razão f/N a partir das componentes suavizadas da leitura
+  const Sx = mediaMovel(t, r.x, larg), Sy = mediaMovel(t, r.y, larg), Sz = mediaMovel(t, r.z, larg);
+  const R = new Float64Array(n);
+  for(let i = 0; i < n; i++) R[i] = Math.hypot(Sx[i], Sy[i])/Math.max(Math.abs(Sz[i]), 1e-6);
+  // repouso de referência
+  let t1Ref, t2Ref, ts = NaN;
+  if(modo === 'fixa'){ t1Ref = REP_INI; t2Ref = REP_FIM; }
+  else{
+    // início do deslizamento: primeira queda brusca da componente da leitura no plano da tela
+    const L = 0.06, px = mediaMovel(t, r.x, L), py = mediaMovel(t, r.y, L), pz = mediaMovel(t, r.z, L);
+    let j = 0, iD = -1;
+    for(let i = 0; i < n; i++){
+      if(t[i] < REP_INI + 0.2) continue;
+      while(t[j] < t[i] - 0.15) j++;
+      if(Math.hypot(px[i], py[i]) - Math.hypot(px[j], py[j]) < -lim){ iD = i; break; }
+    }
+    if(iD < 0) return {erro:'O início do deslizamento não foi identificado: a leitura não caiu de repente em nenhum momento. Confira se a placa escorregou durante o registro ou diminua o limiar.'};
+    // o instante de maior f/N (com pouca suavização) logo antes da queda
+    const Rl = i => Math.hypot(px[i], py[i])/Math.max(Math.abs(pz[i]), 1e-6);
+    let iM = iD;
+    for(let i = iD; i >= 0 && t[i] >= t[iD] - 0.4; i--) if(Rl(i) > Rl(iM)) iM = i;
+    ts = t[iM]; t1Ref = ts - 0.12; t2Ref = ts - 0.02;
+  }
+  const rep = []; for(let i = 0; i < n; i++) if(t[i] >= t1Ref && t[i] <= t2Ref) rep.push(i);
+  if(rep.length < 5) return {erro: modo === 'fixa' ? 'É preciso que o registro comece com pelo menos 4 s de repouso.' : 'Há poucas leituras antes do início do deslizamento: espere mais antes de começar a levantar a rampa.'};
+  let gx = 0, gy = 0, gz = 0;
+  rep.forEach(i => { gx += r.x[i]; gy += r.y[i]; gz += r.z[i]; });
+  gx /= rep.length; gy /= rep.length; gz /= rep.length;
+  const g = Math.hypot(gx, gy, gz);
+  if(g < 5) return {erro:'Em repouso, a aceleração medida é quase nula: o sensor deste aparelho não parece incluir o efeito da gravidade, e a análise não pode ser feita.'};
+  const theta = Math.atan2(Math.hypot(gx, gy), Math.abs(gz))*180/Math.PI;
+  const deitado = Math.abs(gz)/g > 0.5;
+  const iniInt = rep[rep.length-1];
+  // variação da leitura em relação ao repouso, no plano da tela
+  const dx = new Float64Array(n), dy = new Float64Array(n);
+  for(let i = 0; i < n; i++){ dx[i] = r.x[i] - gx; dy[i] = r.y[i] - gy; }
+  const sx = mediaMovel(t, dx, larg), sy = mediaMovel(t, dy, larg);
+  // intervalo do movimento: do primeiro instante acima do limiar até 1 s de calmaria
+  let e0 = -1, e1 = n - 1;
+  for(let i = iniInt + 1; i < n; i++) if(Math.hypot(sx[i], sy[i]) > lim){ e0 = i; break; }
+  const semMovimento = e0 < 0;
+  if(semMovimento) e0 = iniInt;
+  else{
+    let ult = e0;
+    for(let i = e0; i < n; i++){
+      if(Math.hypot(sx[i], sy[i]) > lim) ult = i;
+      else if(t[i] - t[ult] >= 1){ e1 = ult; break; }
+    }
+  }
+  // direção do movimento: direção principal da variação da leitura nesse intervalo
+  // (peso proporcional ao módulo, e não ao seu quadrado, para que um choque não domine a estimativa)
+  let cxx = 0, cyy = 0, cxy = 0;
+  for(let i = e0; i <= e1; i++){ const w = 1/Math.max(Math.hypot(sx[i], sy[i]), 1e-6); cxx += w*sx[i]*sx[i]; cyy += w*sy[i]*sy[i]; cxy += w*sx[i]*sy[i]; }
+  const phi = 0.5*Math.atan2(2*cxy, cxx - cyy);
+  let ex = Math.cos(phi), ey = Math.sin(phi);
+  const a = new Float64Array(n);
+  for(let i = 0; i < n; i++) a[i] = dx[i]*ex + dy[i]*ey;
+  const as = mediaMovel(t, a, larg);
+  let gpar = -(gx*ex + gy*ey);           // componente da gravidade ao longo do eixo
+  // fases: trechos em que |a suavizada| ultrapassa o limiar
+  let seg = [], ini = null;
+  for(let i = 0; i < n; i++){
+    const fora = Math.abs(as[i]) > lim && i > iniInt;
+    if(fora && ini !== null && Math.sign(as[i]) !== Math.sign(as[ini])){ seg.push({i0: ini, i1: i - 1, sinal: Math.sign(as[ini])}); ini = i; }
+    if(fora && ini === null) ini = i;
+    if((!fora || i === n-1) && ini !== null){
+      const fim = fora ? i : i - 1;
+      seg.push({i0: ini, i1: fim, sinal: Math.sign(as[ini])}); ini = null;
+    }
+  }
+  const juntos = [];
+  seg.forEach(s => {
+    const u = juntos[juntos.length-1];
+    if(u && u.sinal === s.sinal && t[s.i0] - t[u.i1] < 0.15) u.i1 = s.i1; else juntos.push({...s});
+  });
+  let fases = juntos.filter(s => t[s.i1] - t[s.i0] >= 0.2);
+  // sentido do eixo x
+  const inclinada = Math.abs(gpar)/g >= SEN_MIN;
+  let inverter;
+  if(inclinada) inverter = gpar < 0;
+  else if(fases.length) inverter = fases[0].sinal < 0;
+  else{ let pk = 0; for(let i = e0; i <= e1; i++) if(Math.abs(as[i]) > Math.abs(pk)) pk = as[i]; inverter = pk < 0; }
+  if(inverter){
+    gpar = -gpar;
+    for(let i = 0; i < n; i++){ a[i] = -a[i]; as[i] = -as[i]; }
+    fases.forEach(f => f.sinal = -f.sinal);
+  }
+  // integração (trapézios) a partir do repouso de referência
+  const v = new Float64Array(n), x = new Float64Array(n);
+  for(let i = iniInt + 1; i < n; i++){
+    const dt = t[i] - t[i-1];
+    v[i] = v[i-1] + 0.5*(a[i] + a[i-1])*dt;
+    x[i] = x[i-1] + 0.5*(v[i] + v[i-1])*dt;
+  }
+  fases = fases.map(s => {
+    let soma = 0; for(let i = s.i0; i <= s.i1; i++) soma += a[i];
+    const tipo = Math.abs(v[s.i1]) > Math.abs(v[s.i0]) ? 'Aceleração' : 'Frenagem';
+    return {tipo, i0: s.i0, i1: s.i1, t0: t[s.i0], t1: t[s.i1], a: soma/(s.i1 - s.i0 + 1)};
+  });
+  // flutuação do sinal no repouso de referência
+  const sd = arr => { const m = rep.reduce((s,i) => s + arr[i], 0)/rep.length; return Math.sqrt(rep.reduce((s,i) => s + (arr[i]-m)**2, 0)/(rep.length - 1)); };
+  return {t, rx: r.x, ry: r.y, rz: r.z, a, as, v, x, R, g, gpar, theta, inclinada, deitado, semMovimento, fases, modo,
+          ts, mue: modo === 'levantar' ? Math.tan(theta*Math.PI/180) : NaN,
+          t1Ref, t2Ref, sigma: sd(as), sdBruto: sd(a), tIni: t[iniInt], iniInt, tE0: t[e0], tE1: t[e1], larg};
+}
+// trecho sugerido para uma fase: sem as bordas alargadas pela suavização
+function trechoDaFase(f, larg){
+  // corta de cada lado a largura da suavização; em fases curtas, ao menos a metade dela
+  const m = Math.min(larg, Math.max(larg/2, (f.t1 - f.t0 - 0.1)/2));
+  return (f.t1 - f.t0 - 2*m >= 0.05) ? {t1: f.t0 + m, t2: f.t1 - m} : {t1: f.t0, t2: f.t1};
+}
+function trechoAutomatico(A){
+  const cand = A.fases.filter(f => f.t0 >= A.tIni - 0.05);
+  // em rampa, a primeira fase depois do repouso; em superfície horizontal, a frenagem livre depois do empurrão
+  const f = A.inclinada ? cand[0] : (cand.find(f => f.tipo === 'Frenagem') || cand[0]);
+  if(f) return trechoDaFase(f, A.larg);
+  return {t1: A.tE0, t2: Math.max(A.tE1, Math.min(A.tE0 + 1, A.t[A.t.length-1]))};
+}
+function medirTrecho(A, tr){
+  const t = A.t; let i1 = -1, i2 = -1;
+  for(let i = 0; i < t.length; i++){ if(t[i] >= tr.t1 && i1 < 0) i1 = i; if(t[i] <= tr.t2) i2 = i; }
+  if(i1 < 0 || i2 - i1 < 2) return null;
+  const c = i2 - i1 + 1;
+  let s = 0, ss = 0, mx = 0, my = 0, mz = 0, sR = 0;
+  for(let i = i1; i <= i2; i++){ s += A.a[i]; ss += A.as[i]; mx += A.rx[i]; my += A.ry[i]; mz += A.rz[i]; sR += A.R[i]; }
+  const am = s/c, sm = ss/c, Rm = sR/c;
+  let q = 0, qR = 0; for(let i = i1; i <= i2; i++){ q += (A.as[i] - sm)**2; qR += (A.R[i] - Rm)**2; }
+  const dt = t[i2] - t[i1], dv = A.v[i2] - A.v[i1], dxx = A.x[i2] - A.x[i1];
+  const mu = Math.abs(dxx/dt) > 0.02 ? Math.hypot(mx, my)/Math.abs(mz) : NaN;
+  return {t1: t[i1], t2: t[i2], a: am, sa: Math.sqrt(q/(c - 1)), dt, dv, dx: dxx, mu, smu: Math.sqrt(qR/(c - 1))};
+}
+
+// ================= gráficos =================
+const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
+const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+// ================= gráfico durante o registro =================
+// Módulo da variação da leitura, sem suavização: leitura menos a média dos primeiros segundos parados.
+function desenhaVivo(){
+  const cv = $('cvVivo');
+  if(!rec || !rec.t.length){ cv.hidden = true; return; }
+  cv.hidden = false;
+  if($('aba-medida').hidden) return;
+  const n = rec.t.length, t = rec.t;
+  let gx = 0, gy = 0, gz = 0, k = 0;
+  for(let i = 0; i < n && t[i] <= REP_FIM; i++){ if(t[i] >= Math.min(REP_INI, t[n-1]/2)){ gx += rec.x[i]; gy += rec.y[i]; gz += rec.z[i]; k++; } }
+  if(!k){ gx = rec.x[0]; gy = rec.y[0]; gz = rec.z[0]; k = 1; }
+  gx /= k; gy /= k; gz /= k;
+  const d = new Array(n);
+  for(let i = 0; i < n; i++) d[i] = Math.hypot(rec.x[i] - gx, rec.y[i] - gy, rec.z[i] - gz);
+  let hi = 1; for(let i = 0; i < n; i++) if(d[i] > hi) hi = d[i];
+  const tB = Math.max(10, t[n-1]);
+  grafico(cv, 'Aceleração ao vivo, |a| (m/s²)', t, [{d, cor: COR.suave, larg: 1.5}],
+          {tA: 0, tB, yLo: 0, yHi: hi, faixas: [{t0: REP_INI, t1: Math.min(REP_FIM, Math.max(REP_INI, t[n-1])), cor: 'rgba(21,101,192,.08)', corT: COR.suave, rot: 'repouso (g)'}]});
+}
+
+function preparar(cv, razao){
+  // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
+  const H = Math.round(Math.max(230, Math.min(W*razao, 340)));
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+function grafico(cv, titulo, t, series, o){
+  const largo = cv.id === 'cvA' || cv.id === 'cvR' || cv.id === 'cvVivo';
+  const {ctx, W, H} = preparar(cv, largo ? 0.34 : 0.55);
+  const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  const tA = o.tA, tB = o.tB;
+  let lo = o.yLo, hi = o.yHi;
+  if(lo === undefined){
+    lo = 0; hi = 0;
+    series.forEach(s => { for(let i = 0; i < s.d.length; i++) if(t[i] >= tA && t[i] <= tB){ if(s.d[i] < lo) lo = s.d[i]; if(s.d[i] > hi) hi = s.d[i]; } });
+  }
+  if(hi - lo < 1e-6){ hi += 1; lo -= 1; }
+  const py = passoR((hi - lo)/Math.max(3, Math.floor(ph/40))), yMin = Math.floor(lo/py + 1e-9)*py, yMax = Math.ceil(hi/py - 1e-9)*py;
+  const X = v => L + (v - tA)/(tB - tA)*pw, Y = v => T + ph*(yMax - v)/(yMax - yMin);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  (o.faixas || []).forEach(f => {
+    ctx.fillStyle = f.cor; ctx.fillRect(X(f.t0), T, X(f.t1) - X(f.t0), ph);
+    if(f.rot){ ctx.font = '600 12px "Segoe UI", Arial'; if(ctx.measureText(f.rot).width <= X(f.t1) - X(f.t0) + 16){ ctx.fillStyle = f.corT; ctx.textAlign = 'center'; ctx.fillText(f.rot, (X(f.t0) + X(f.t1))/2, T + 14); } }
+  });
+  ctx.restore();
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = yMin; v <= yMax + 1e-9; v += py){
+    ctx.strokeStyle = Math.abs(v) < 1e-9 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W-Rm, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(v) < 1e-9 ? 0 : v, casas(py)), L-6, Y(v)+4);
+  }
+  const pt = passoR((tB - tA)/Math.max(3, Math.floor(pw/60)));
+  ctx.strokeStyle = COR.grade;
+  for(let v = Math.ceil(tA/pt - 1e-9)*pt; v <= tB + 1e-9; v += pt){
+    ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(v, casas(pt)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText(titulo, L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText('Tempo, t (s)', L + pw/2, H - 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  series.forEach(s => {
+    ctx.strokeStyle = s.cor; ctx.lineWidth = s.larg; ctx.beginPath();
+    // desenha no máximo um mínimo e um máximo por pixel
+    let px = null, mn = 0, mx = 0, prim = true;
+    const flush = () => { if(px === null) return; const xx = L + px + 0.5; if(prim){ ctx.moveTo(xx, Y(mn)); prim = false; } else ctx.lineTo(xx, Y(mn)); ctx.lineTo(xx, Y(mx)); };
+    for(let i = 0; i < s.d.length; i++){
+      if(t[i] < tA - 0.5 || t[i] > tB + 0.5) continue;
+      const p = Math.floor((t[i] - tA)/(tB - tA)*pw);
+      if(p !== px){ flush(); px = p; mn = mx = s.d[i]; } else { if(s.d[i] < mn) mn = s.d[i]; if(s.d[i] > mx) mx = s.d[i]; }
+    }
+    flush(); ctx.stroke();
+  });
+  // linhas horizontais de referência (média no trecho, modelo)
+  (o.linhas || []).forEach(l => {
+    const xa = X(l.t0 === undefined ? tA : l.t0), xb = X(l.t1 === undefined ? tB : l.t1);
+    ctx.strokeStyle = l.cor; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(xa, Y(l.v)); ctx.lineTo(xb, Y(l.v)); ctx.stroke(); ctx.setLineDash([]);
+    if(l.rot){
+      ctx.font = '600 12px "Segoe UI", Arial'; ctx.fillStyle = l.cor;
+      const dir = xb + 8 + ctx.measureText(l.rot).width < W - Rm;
+      ctx.textAlign = dir ? 'left' : 'right'; ctx.fillText(l.rot, dir ? xb + 6 : W - Rm - 6, Y(l.v) - 6);
+    }
+  });
+  // pontos marcados (início do deslizamento)
+  (o.pontos || []).forEach(p => {
+    const xp = X(p.t), yp = Y(p.v);
+    ctx.strokeStyle = p.cor; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(xp, T); ctx.lineTo(xp, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(xp, yp, 5, 0, 2*Math.PI); ctx.fill();
+    if(p.rot){ ctx.font = '600 12px "Segoe UI", Arial'; ctx.textAlign = 'right'; ctx.fillText(p.rot, xp - 8, Math.max(T + 14, yp - 8)); }
+  });
+  // trecho de análise: duas linhas verticais e uma barra na base
+  if(o.trecho){
+    const xa = X(o.trecho.t1), xb = X(o.trecho.t2);
+    ctx.strokeStyle = COR.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xa, T); ctx.lineTo(xa, T+ph); ctx.moveTo(xb, T); ctx.lineTo(xb, T+ph); ctx.stroke();
+    ctx.fillStyle = COR.ink; ctx.fillRect(Math.min(xa, xb), T + ph - 5, Math.abs(xb - xa), 5);
+  }
+  ctx.restore();
+  return {L, pw, tA, tB, yLo: lo, yHi: hi};
+}
+
+let vistaA = null, vistaR = null, arrasto = null;      // vistas dos gráficos; arrasto em curso
+function trechoVigente(){ return arrasto && arrasto.prov ? arrasto.prov : (trechoManual || trechoAutomatico(atual)); }
+function desenhar(){
+  const A = atual, tr = trechoVigente(), m = medirTrecho(A, tr), tMax = A.t[A.t.length-1];
+  const levantar = A.modo === 'levantar';
+  let tA = 0, tB = tMax, yLo, yHi, rHi;
+  const mod = $('verModelo').checked && A.inclinada ? A.gpar : NaN;
+  if(arrasto){ ({tA, tB, yLo, yHi} = vistaA); rHi = vistaR.yHi; }
+  else{
+    const zoom = $('zoom').checked;
+    if(zoom){
+      const pad = Math.max(1, 0.5*(tr.t2 - tr.t1)), base = levantar ? Math.min(tr.t1, A.ts - 1.5) : tr.t1;
+      tA = Math.max(0, base - pad); tB = Math.min(tMax, tr.t2 + pad);
+    }
+    // escala vertical: pelo sinal suavizado (no trecho, se ampliado), para que um choque não achate o gráfico
+    let lo = 0, hi = 0;
+    const a0 = zoom ? tr.t1 : A.tIni, a1 = zoom ? tr.t2 : tMax;
+    for(let i = 0; i < A.t.length; i++) if(A.t[i] >= a0 && A.t[i] <= a1){ if(A.as[i] < lo) lo = A.as[i]; if(A.as[i] > hi) hi = A.as[i]; }
+    if(isFinite(mod)){ lo = Math.min(lo, mod); hi = Math.max(hi, mod); }
+    const f = zoom ? 0.6 : 0.1, span = Math.max(hi - lo, 0.5);
+    yLo = lo - f*span; yHi = hi + f*span;
+    // f/N: de zero até um pouco acima dos valores de interesse
+    let rMax = 0;
+    for(let i = 0; i < A.t.length; i++) if(A.t[i] >= tA && A.t[i] <= tB && A.R[i] > rMax) rMax = A.R[i];
+    const ref = Math.max(m && isFinite(m.mu) ? m.mu : 0, isFinite(A.mue) ? A.mue : 0, Math.tan(A.theta*Math.PI/180), 0.2);
+    rHi = Math.min(rMax*1.1, ref*1.6);
+  }
+  const faixas = A.fases.map(f => ({t0: f.t0, t1: f.t1, cor: f.tipo === 'Aceleração' ? COR.ace : COR.fre, corT: f.tipo === 'Aceleração' ? COR.aceL : COR.freL, rot: f.tipo}));
+  const refF = {t0: A.t1Ref, t1: A.t2Ref, cor: 'rgba(21,101,192,.08)', corT: COR.suave, rot: levantar ? '' : 'repouso (referência)'};
+  const linhasA = [];
+  if(isFinite(mod)) linhasA.push({v: mod, cor: COR.modelo, rot: 'modelo sem atrito'});
+  if(m) linhasA.push({v: m.a, cor: COR.ink, t0: m.t1, t1: m.t2});
+  const pontos = levantar ? [{t: A.ts, v: A.mue, cor: COR.est, rot: 'μe'}] : [];
+  vistaA = grafico($('cvA'), 'Aceleração da placa, a (m/s²)', A.t, [{d: A.a, cor: COR.bruto, larg: 1}, {d: A.as, cor: COR.suave, larg: 2}],
+                   {tA, tB, yLo, yHi, faixas: [refF].concat(faixas), trecho: tr, linhas: linhasA,
+                    pontos: levantar ? [{t: A.ts, v: 0, cor: COR.est, rot: ''}] : []});
+  const linhasR = m && isFinite(m.mu) ? [{v: m.mu, cor: COR.ink, t0: m.t1, t1: m.t2, rot: 'μc'}] : [];
+  const semRot = faixas.map(f => ({...f, rot: ''}));
+  vistaR = grafico($('cvR'), 'Força de atrito sobre força normal, f/N', A.t, [{d: A.R, cor: COR.suave, larg: 2}],
+                   {tA, tB, yLo: 0, yHi: rHi, faixas: [{...refF, rot: ''}].concat(semRot), trecho: tr, linhas: linhasR, pontos});
+  grafico($('cvV'), 'Velocidade, v (m/s)', A.t, [{d: A.v, cor: COR.v, larg: 2}], {tA, tB, faixas: semRot, trecho: tr});
+  grafico($('cvX'), 'Posição, x (m)', A.t, [{d: A.x, cor: COR.x, larg: 2}], {tA, tB, faixas: semRot, trecho: tr});
+}
+
+function preencherFases(){
+  const A = atual;
+  $('tbFases').innerHTML = A.fases.length ? A.fases.map((f, k) =>
+    `<tr><td class="esq"><span class="dot" style="background:${f.tipo === 'Aceleração' ? COR.aceL : COR.freL}"></span>${f.tipo}</td><td>${fmt(f.t0,2)}</td><td>${fmt(f.t1 - f.t0,2)}</td><td>${fmt(f.a,2)}</td><td><button class="rm" data-fase="${k}">Analisar</button></td></tr>`).join('')
+    : `<tr><td colspan="5" class="vazio">Nenhuma fase acima do limiar. Diminua o limiar ou confira se o registro inclui o movimento.</td></tr>`;
+  document.querySelectorAll('[data-fase]').forEach(b => b.onclick = () => { trechoManual = trechoDaFase(A.fases[+b.dataset.fase], A.larg); mostrarTrecho(); desenhar(); });
+}
+function mostrarTrecho(){
+  const A = atual, m = medirTrecho(A, trechoVigente());
+  $('rIntervalo').textContent = m ? `de ${fmt(m.t1,2)} s a ${fmt(m.t2,2)} s` : '';
+  $('rA').textContent = m ? fmtInc(m.a, m.sa) + ' m/s²' : '—';
+  $('rMu').textContent = m && isFinite(m.mu) ? fmtInc(m.mu, m.smu) : '—';
+  $('rDt').textContent = m ? fmt(m.dt, 2) + ' s' : '—';
+  $('rDv').textContent = m ? fmt(m.dv, 2) + ' m/s' : '—';
+  $('rDx').textContent = m ? fmt(m.dx, 2) + ' m' : '—';
+}
+
+function novaAnalise(){ trechoManual = null; analisarEMostrar(); }
+function analisarEMostrar(){
+  if(!rec) return;
+  $('vSuav').textContent = fmt(+$('suav').value, 2) + ' s';
+  $('vLim').textContent = fmt(+$('lim').value, 2) + ' m/s²';
+  const A = analisar(rec, +$('suav').value, +$('lim').value, modo);
+  if(A.erro){ mostraPainel(false); $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
+  atual = A;
+  mostraPainel(true);
+  const levantar = A.modo === 'levantar';
+  const avisos = [];
+  if(!A.deitado) avisos.push('O celular não parece estar deitado sobre a placa: a análise supõe a tela paralela à superfície.');
+  if(!levantar && A.sdBruto > 0.3) avisos.push('O sinal oscilou muito no repouso de referência: a placa parece ter se movido nos primeiros 4 s, e a inclinação medida fica comprometida.');
+  if(A.semMovimento) avisos.push('Nenhum movimento acima do limiar foi encontrado depois do repouso de referência.');
+  $('aviso').hidden = !avisos.length; $('aviso').textContent = avisos.join(' ');
+  $('tituloSup').textContent = levantar ? `Início do deslizamento, em t = ${fmt(A.ts, 2)} s` : 'Superfície';
+  $('lblTheta').textContent = levantar ? 'Ângulo crítico, θ' : 'Inclinação da superfície, θ';
+  $('rTheta').textContent = fmt(A.theta, 1) + '°';
+  $('cardMue').hidden = !levantar;
+  $('rMue').textContent = fmt(A.mue, 2);
+  $('rG').textContent = fmt(A.g, 2) + ' m/s²';
+  $('rGpar').textContent = fmt(A.g*Math.sin(A.theta*Math.PI/180), 2) + ' m/s²';
+  $('infoEixo').textContent = A.inclinada ? 'O eixo x acompanha a superfície e aponta para baixo.' : 'O eixo x acompanha a superfície e aponta no sentido do primeiro movimento da placa.';
+  $('lblModelo').hidden = !A.inclinada;
+  $('infoSinal').textContent = levantar ? '' : `Flutuação do sinal no repouso (desvio padrão): ${fmt(A.sdBruto,3)} m/s² sem suavização e ${fmt(A.sigma,3)} m/s² com a suavização escolhida.`;
+  preencherFases(); mostrarTrecho(); desenhar();
+}
+
+// escolha do trecho arrastando sobre o gráfico da aceleração ou o de f/N
+['cvA', 'cvR'].forEach(id => {
+  const cv = $(id);
+  const vista = () => id === 'cvA' ? vistaA : vistaR;
+  const tDe = e => { const r = cv.getBoundingClientRect(), V = vista(); const f = Math.min(1, Math.max(0, (e.clientX - r.left - V.L)/V.pw)); return V.tA + f*(V.tB - V.tA); };
+  cv.addEventListener('pointerdown', e => { if(!atual || !vista()) return; arrasto = {t0: tDe(e), prov: null}; try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+  cv.addEventListener('pointermove', e => {
+    if(!arrasto) return;
+    const t = tDe(e);
+    if(Math.abs(t - arrasto.t0) >= 0.05){ arrasto.prov = {t1: Math.min(t, arrasto.t0), t2: Math.max(t, arrasto.t0)}; mostrarTrecho(); desenhar(); }
+  });
+  const fim = () => { if(!arrasto) return; if(arrasto.prov) trechoManual = arrasto.prov; arrasto = null; if(atual){ mostrarTrecho(); desenhar(); } };
+  cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
+});
+
+// ================= medidas registradas =================
+let medidas = [];
+try{ medidas = JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ medidas = []; }
+const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(medidas)); }catch(e){} };
+function registrar(){
+  if(!atual) return;
+  const m = medirTrecho(atual, trechoVigente());
+  if(!m){ status('Escolha um trecho de análise antes de registrar.', 'erro'); return; }
+  const nome = $('nome').value.trim().replace(/[\r\n]+/g, ' ') || ('Medida ' + (medidas.length + 1));
+  medidas.push({nome, theta: atual.theta, a: m.a, sa: m.sa,
+                mu: isFinite(m.mu) ? m.mu : null, smu: m.smu, mue: isFinite(atual.mue) ? atual.mue : null});
+  salvar(); listar();
+  $('nome').value = '';
+  liberaArquivo(nome);
+  status('Medida registrada. Os dados já podem ser baixados ou enviados.', 'ok');
+}
+function mediaDp(v){
+  const n = v.length; if(!n) return null;
+  const m = v.reduce((s,x) => s + x, 0)/n;
+  return {m, s: n > 1 ? Math.sqrt(v.reduce((s,x) => s + (x - m)**2, 0)/(n - 1)) : NaN, n};
+}
+function desenharMedidas(){
+  const pc = medidas.filter(m => m.mu !== null), pe = medidas.filter(m => m.mue !== null);
+  $('blocoG').hidden = pc.length + pe.length < 2;
+  if(pc.length + pe.length < 2) return;
+  const cv = $('cvM'), {ctx, W, H} = preparar(cv, 0.34);
+  const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  let xHi = 5, hi = 0.2;
+  medidas.forEach(m => { xHi = Math.max(xHi, m.theta); if(m.mu !== null) hi = Math.max(hi, m.mu + (m.smu || 0)); if(m.mue !== null) hi = Math.max(hi, m.mue); });
+  const px = passoR(xHi*1.1/Math.max(3, Math.floor(pw/80))), xMax = Math.ceil(xHi*1.1/px - 1e-9)*px;
+  const py = passoR(hi*1.15/Math.max(3, Math.floor(ph/40))), yMax = Math.ceil(hi*1.15/py - 1e-9)*py;
+  const X = v => L + v/xMax*pw, Y = v => T + ph*(yMax - v)/yMax;
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = 0; v <= yMax + 1e-9; v += py){
+    ctx.strokeStyle = v < 1e-9 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W-Rm, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(v, casas(py)), L-6, Y(v)+4);
+  }
+  for(let v = 0; v <= xMax + 1e-9; v += px){
+    ctx.strokeStyle = v < 1e-9 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(v, casas(px)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText('Coeficiente de atrito, μ', L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText('Inclinação da superfície, θ (°)', L + pw/2, H - 8);
+  // legenda
+  ctx.textAlign = 'left'; ctx.font = '12px "Segoe UI", Arial';
+  const leg = [['cinético, μc', COR.suave], ['estático, μe', COR.est]];
+  let lx = W - Rm - 210;
+  leg.forEach(([txt, cor]) => { ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(lx, 20, 4.5, 0, 2*Math.PI); ctx.fill(); ctx.fillStyle = COR.muted; ctx.fillText(txt, lx + 9, 24); lx += 105; });
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  pc.forEach(m => {
+    const s = m.smu || 0;
+    ctx.strokeStyle = COR.suave; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(m.theta), Y(m.mu - s)); ctx.lineTo(X(m.theta), Y(m.mu + s));
+    ctx.moveTo(X(m.theta) - 4, Y(m.mu - s)); ctx.lineTo(X(m.theta) + 4, Y(m.mu - s));
+    ctx.moveTo(X(m.theta) - 4, Y(m.mu + s)); ctx.lineTo(X(m.theta) + 4, Y(m.mu + s)); ctx.stroke();
+    ctx.fillStyle = COR.suave; ctx.beginPath(); ctx.arc(X(m.theta), Y(m.mu), 4.5, 0, 2*Math.PI); ctx.fill();
+  });
+  pe.forEach(m => { ctx.fillStyle = COR.est; ctx.beginPath(); ctx.arc(X(m.theta), Y(m.mue), 4.5, 0, 2*Math.PI); ctx.fill(); });
+  ctx.restore();
+  const c = mediaDp(pc.map(m => m.mu)), e = mediaDp(pe.map(m => m.mue));
+  const linha = (nome, r) => r ? `${nome}: ${r.n > 1 ? fmtInc(r.m, r.s) : fmt(r.m, 2)} (${r.n} ${r.n > 1 ? 'medidas' : 'medida'})` : '';
+  $('medias').innerHTML = [linha('Coeficiente de atrito cinético, média e desvio padrão', c), linha('Coeficiente de atrito estático, média e desvio padrão', e)].filter(Boolean).join('<br>');
+}
+function listar(){
+  $('tbMedidas').innerHTML = medidas.length ? medidas.map((m,i) => `<tr><td class="esq">${esc(m.nome)}</td><td>${fmt(m.theta,1)}</td><td>${fmtInc(m.a, m.sa)}</td><td>${m.mu === null ? '—' : fmtInc(m.mu, m.smu)}</td><td>${m.mue === null ? '—' : fmt(m.mue, 2)}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`).join('')
+    : `<tr><td colspan="6" class="vazio">Nenhuma medida registrada.</td></tr>`;
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { medidas.splice(+b.dataset.rm, 1); salvar(); listar(); });
+  desenharMedidas();
+}
+// ================= arquivo de dados: baixar, enviar e importar =================
+let registrado = null;    // medida atual depois de registrada (libera o arquivo)
+function liberaArquivo(nome){
+  registrado = nome === null ? null : {nome, trecho: atual ? trechoVigente() : null, suav: +$('suav').value, lim: +$('lim').value};
+  $('btnCSV').disabled = $('btnEnviar').disabled = registrado === null;
+}
+// nome de arquivo a partir do nome da medida (sem acentos nem espaços)
+const nomeArquivo = s => {
+  const base = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
+  return 'expfis_deslizamento' + (base ? '_' + base : '') + '.csv';
+};
+function montarArquivo(){
+  const vg = v => String(+v.toFixed(5)).replace('.', ',');
+  const A = atual, R = registrado;
+  const linhas = ['# Expfis — Análise do deslizamento no plano inclinado', '# medida: ' + R.nome];
+  linhas.push('# modo: ' + (A ? A.modo : modo));
+  linhas.push('# suavizacao_s: ' + vg(R.suav), '# limiar_ms2: ' + vg(R.lim));
+  if(R.trecho) linhas.push('# trecho_s: ' + vg(R.trecho.t1) + '; ' + vg(R.trecho.t2));
+  linhas.push('# aceleração medida pelo celular (com g), aceleração da placa ao longo da superfície (eixo x) e razão f/N', 'tempo_s;ax_ms2;ay_ms2;az_ms2' + (A ? ';a_placa_ms2;v_ms;x_m;f_sobre_N' : ''));
+  for(let i = 0; i < rec.t.length; i++){
+    linhas.push([vg(rec.t[i]), vg(rec.x[i]), vg(rec.y[i]), vg(rec.z[i])].concat(A ? [vg(A.a[i]), vg(A.v[i]), vg(A.x[i]), vg(A.R[i])] : []).join(';'));
+  }
+  return new File(['﻿' + linhas.join('\n')], nomeArquivo(R.nome), {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function enviarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+
+function lerCSV(texto){
+  const todas = texto.replace(/\r/g, '').replace(/^﻿/, '').split('\n');
+  const meta = {};
+  todas.forEach(l => { const m = l.match(/^\s*#\s*([a-z_]+)\s*:\s*(.*)$/i); if(m) meta[m[1].toLowerCase()] = m[2].trim(); });
+  const linhas = todas.filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 3) throw new Error('arquivo curto');
+  const cab = linhas[0];
+  const sep = cab.includes('\t') ? '\t' : (cab.split(';').length > cab.split(',').length ? ';' : ',');
+  const virgulaDecimal = sep !== ',';
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(cab).map(c => c.toLowerCase());
+  const acha = re => nomes.findIndex(n => re.test(n));
+  let it = acha(/^(tempo|time|t\b)/), ix = acha(/^ax/), iy = acha(/^ay/), iz = acha(/^az/);
+  if(it < 0) it = 0;
+  if(ix < 0 || iy < 0 || iz < 0){ ix = 1; iy = 2; iz = 3; }
+  const n = s => parseFloat(virgulaDecimal ? String(s).replace(',', '.') : s);
+  const nm = s => s === undefined ? NaN : parseFloat(String(s).replace(',', '.'));
+  const r = {t:[], x:[], y:[], z:[], nome: meta.medida || '', meta,
+             suav: nm(meta.suavizacao_s), lim: nm(meta.limiar_ms2), trecho: null};
+  if(meta.trecho_s){ const p = meta.trecho_s.split(';').map(nm); if(p.length === 2 && p.every(isFinite) && p[1] > p[0]) r.trecho = {t1: p[0], t2: p[1]}; }
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]);
+    const v = [n(c[it]), n(c[ix]), n(c[iy]), n(c[iz])];
+    if(v.every(isFinite)){ r.t.push(v[0]); r.x.push(v[1]); r.y.push(v[2]); r.z.push(v[3]); }
+  }
+  if(r.t.length < 50) throw new Error('poucos dados');
+  const t0 = r.t[0]; r.t = r.t.map(t => t - t0);
+  return r;
+}
+function carregar(r, nome){
+  rec = r; liberaArquivo(null);
+  if(isFinite(r.suav)) $('suav').value = r.suav;
+  if(isFinite(r.lim)) $('lim').value = r.lim;
+  if(r.meta.modo === 'fixa' || r.meta.modo === 'levantar'){
+    modo = r.meta.modo; document.querySelector(`input[name=modo][value=${modo}]`).checked = true;
+    $('instrFixa').hidden = modo !== 'fixa'; $('instrLevantar').hidden = modo === 'fixa';
+  }
+  trechoManual = r.trecho;
+  $('btnDescartar').disabled = false;
+  $('nome').value = nome;
+  $('relogio').textContent = fmt(r.t[r.t.length-1], 1) + ' s';
+  analisarEMostrar();
+}
+async function importar(lista){
+  const arqs = Array.from(lista || []);
+  if(!arqs.length) return;
+  if(medindo) parar('Medida encerrada.');
+  let reg = 0; const falhas = [];
+  for(const f of arqs){
+    let r;
+    try{ r = lerCSV(await f.text()); }catch(e){ falhas.push(f.name); continue; }
+    carregar(r, r.nome || f.name.replace(/\.[^.]+$/, ''));
+    if(arqs.length > 1){ if(atual){ registrar(); reg++; } else falhas.push(f.name); }
+  }
+  $('arquivo').value = '';
+  const msgFalha = falhas.length ? ` Não foi possível analisar: ${falhas.join(', ')}. Use os arquivos baixados por este aplicativo.` : '';
+  if(arqs.length > 1) status(`${reg} ${reg === 1 ? 'arquivo importado e registrado' : 'arquivos importados e registrados'}.` + msgFalha, falhas.length ? 'erro' : 'ok');
+  else if(falhas.length) status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo.', 'erro');
+  else status(`Arquivo lido: ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s. Toque em Registrar dados para incluí-lo nas medidas registradas.`, 'ok');
+  if(atual || reg) irParaAba('analise');
+}
+$('arquivo').onchange = e => importar(e.target.files);
+$('btnEnviar').onclick = enviarCSV;
+let confirma = null;
+$('btnReiniciar').onclick = () => {
+  const b = $('btnReiniciar');
+  if(!confirma){
+    b.textContent = 'Toque de novo para apagar tudo'; b.classList.add('rec');
+    confirma = setTimeout(() => { confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec'); }, 4000);
+    return;
+  }
+  clearTimeout(confirma); confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec');
+  medidas = []; salvar(); listar(); descartar();
+  status('Todas as medidas foram apagadas. Pronto para começar de novo.');
+};
+
+document.querySelectorAll('input[name=modo]').forEach(r => r.onchange = () => {
+  modo = document.querySelector('input[name=modo]:checked').value;
+  $('instrFixa').hidden = modo !== 'fixa'; $('instrLevantar').hidden = modo === 'fixa';
+  if(rec && !medindo) novaAnalise();
+});
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(atual) desenhar(); desenharMedidas(); }   // os gráficos precisam da largura visível
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
+
+$('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
+$('btnDescartar').onclick = descartar;
+$('suav').oninput = analisarEMostrar;
+$('lim').oninput = analisarEMostrar;
+$('zoom').onchange = () => { if(atual) desenhar(); };
+$('verModelo').onchange = () => { if(atual) desenhar(); };
+$('btnRegistrar').onclick = registrar;
+$('btnCSV').onclick = baixarCSV;
+listar();
+let tRes = null;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(atual) desenhar(); desenharMedidas(); } if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
+</script>
+</body>
+</html>
