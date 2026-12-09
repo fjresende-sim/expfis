@@ -40,6 +40,7 @@
   .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
   .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .status{font-size:.95rem;color:var(--muted)}
+  #cvVivo{margin:6px 0 4px}
   .status.vivo{color:#b71c1c;font-weight:600}
   .status.erro{color:var(--warn)}
   .status.ok{color:var(--ok);font-weight:600}
@@ -68,17 +69,33 @@
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise do movimento de um elevador</h1>
     <p>O acelerômetro do celular registra a viagem. O aplicativo obtém a aceleração do elevador em cada fase, a velocidade e a altura percorrida.</p>
   </header>
 
-  <!-- 1. registro -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="medida" class="on">1 · Medida</button>
+    <button data-aba="analise">2 · Análise</button>
+    <button data-aba="viagens">Viagens</button>
+  </nav>
+
+  <!-- 1. MEDIDA -->
+  <section id="aba-medida" class="aba">
   <div class="panel">
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
@@ -89,11 +106,17 @@
       <span class="t" id="relogio">0,0 s</span>
       <span class="status" id="status">Deite o celular no piso do elevador, com a tela para cima, e toque em Iniciar.</span>
     </div>
+    <canvas id="cvVivo" hidden aria-label="Aceleração do elevador durante o registro"></canvas>
     <p class="dica">Depois de iniciar, deixe o celular parado por 5 s: o aplicativo mede a gravidade e a direção vertical. Faça a viagem sem tocar no celular, espere mais 5 s parado ao chegar e toque em Parar. Para analisar no computador, registre a viagem, baixe os dados (CSV) e use “Importar dados” lá.</p>
     <p class="aviso" id="aviso" hidden></p>
   </div>
+  </section>
 
-  <!-- 2. aceleração e fases -->
+  <!-- 2. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma viagem para analisar. Na aba <b>Medida</b>, registre uma viagem com o celular ou importe um arquivo de dados.</div>
+  </div>
   <div class="panel" id="painelAnalise" hidden>
     <canvas id="cvA" width="1000" height="320" aria-label="Aceleração do elevador em função do tempo, com as fases da viagem"></canvas>
     <div class="controls">
@@ -133,22 +156,10 @@
       <button id="btnRegistrar">Registrar dados</button>
       <button class="sec" id="btnCSV" disabled>⬇ Baixar dados desta viagem (CSV)</button>
     </div>
-    <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a viagem</b>, com o nome que ela vai levar no arquivo.</p>
+    <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a viagem</b>, com o nome que ela vai levar no arquivo. A viagem registrada aparece na aba <b>Viagens</b>.</p>
   </div>
 
-  <!-- 3. viagens registradas -->
-  <div class="panel">
-    <h2>Viagens registradas</h2>
-    <div class="tbl">
-      <table>
-        <thead><tr><th class="esq">Viagem</th><th>Altura percorrida, Δy (m)</th><th>Velocidade máxima, v (m/s)</th><th>Aceleração média na arrancada, a (m/s²)</th><th>Aceleração média na frenagem, a (m/s²)</th><th></th></tr></thead>
-        <tbody id="tbViagens"></tbody>
-      </table>
-    </div>
-    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
-  </div>
-
-  <!-- 4. modelo e limites -->
+  <!-- modelo e limites -->
   <div class="panel">
     <details class="limites">
       <summary>O modelo e seus limites</summary>
@@ -161,6 +172,21 @@
       </ul>
     </details>
   </div>
+  </section>
+
+  <!-- VIAGENS -->
+  <section id="aba-viagens" class="aba" hidden>
+  <div class="panel">
+    <h2>Viagens registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Viagem</th><th>Altura percorrida, Δy (m)</th><th>Velocidade máxima, v (m/s)</th><th>Aceleração média na arrancada, a (m/s²)</th><th>Aceleração média na frenagem, a (m/s²)</th><th></th></tr></thead>
+        <tbody id="tbViagens"></tbody>
+      </table>
+    </div>
+    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
+  </div>
+  </section>
 </div>
 
 <script>
@@ -215,7 +241,7 @@ async function iniciar(){
   try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
   $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
   $('btnDescartar').disabled = false;
-  $('painelAnalise').hidden = true; $('aviso').hidden = true;
+  mostraPainel(false); $('aviso').hidden = true;
   status('Mantenha o celular parado: medindo a gravidade…', 'vivo');
   laco();
 }
@@ -223,6 +249,7 @@ function laco(){
   if(!medindo) return;
   const n = rec.t.length, t = n ? rec.t[n-1] : 0;
   $('relogio').textContent = fmt(t, 1) + ' s';
+  desenhaVivo();
   if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. Este aparelho parece não ter acelerômetro: meça no celular e use “Importar dados” aqui.', 'erro');
   else if(t < REP_FIM + 0.5) status('Mantenha o celular parado: medindo a gravidade…', 'vivo');
   else status('Pode fazer a viagem. Ao chegar, espere 5 s parado e toque em Parar.', 'vivo');
@@ -239,14 +266,17 @@ function parar(msg){
   if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
   const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
   status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  desenhaVivo();
   analisarEMostrar();
+  if(atual) irParaAba('analise');
 }
 function descartar(){
   if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
   rec = null; atual = null; liberaCSV(null);
   $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
-  $('painelAnalise').hidden = true; $('aviso').hidden = true; $('btnDescartar').disabled = true;
+  mostraPainel(false); $('aviso').hidden = true; $('btnDescartar').disabled = true;
   $('relogio').textContent = '0,0 s';
+  $('cvVivo').hidden = true;
   status('Dados descartados. Pronto para uma nova medida.');
 }
 
@@ -290,7 +320,9 @@ async function importar(f){
     const taxa = (rec.t.length - 1)/rec.t[rec.t.length-1];
     $('relogio').textContent = fmt(rec.t[rec.t.length-1], 1) + ' s';
     status(`Arquivo lido: ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+    desenhaVivo();
     analisarEMostrar();
+    if(atual) irParaAba('analise');
   }catch(e){
     status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo em “Baixar dados desta viagem”.', 'erro');
   }
@@ -365,13 +397,35 @@ function analisar(r, larg, lim){
           dur: fases.length ? fases[fases.length-1].t1 - fases[0].t0 : NaN};
 }
 
+// ================= gráfico durante o registro =================
+// Aceleração do elevador ao longo da vertical, sem suavização: projeção da leitura na direção
+// média da gravidade (medida nos primeiros segundos parados), menos o valor de g.
+function desenhaVivo(){
+  const cv = $('cvVivo');
+  if(!rec || !rec.t.length){ cv.hidden = true; return; }
+  cv.hidden = false;
+  if($('aba-medida').hidden) return;
+  const n = rec.t.length, t = rec.t;
+  let gx = 0, gy = 0, gz = 0, k = 0;
+  for(let i = 0; i < n && t[i] <= REP_FIM; i++){ if(t[i] >= Math.min(REP_INI, t[n-1]/2)){ gx += rec.x[i]; gy += rec.y[i]; gz += rec.z[i]; k++; } }
+  if(!k){ gx = rec.x[0]; gy = rec.y[0]; gz = rec.z[0]; k = 1; }
+  gx /= k; gy /= k; gz /= k;
+  const g = Math.hypot(gx, gy, gz) || 1, ux = gx/g, uy = gy/g, uz = gz/g;
+  const d = new Array(n);
+  for(let i = 0; i < n; i++) d[i] = rec.x[i]*ux + rec.y[i]*uy + rec.z[i]*uz - g;
+  const tt = t[n-1] > 10 ? t : t.concat([10]);         // eixo do tempo começa com 10 s e cresce com o registro
+  const faixas = [{t0: REP_INI, t1: Math.min(REP_FIM, Math.max(REP_INI, t[n-1])), cor: 'rgba(21,101,192,.08)', corT: COR.suave, rot: 'repouso (g)'}];
+  grafico(cv, 'Aceleração ao vivo, a (m/s²)', tt,
+          [{d: [-0.5, 0.5], cor: 'rgba(0,0,0,0)', larg: 1}, {d, cor: COR.suave, larg: 1.5}], faixas);
+}
+
 // ================= gráficos =================
 const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
 const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
 function grafico(cv, titulo, t, series, faixas){
   // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
-  const H = Math.round(Math.max(230, Math.min(W*(cv.id === 'cvA' ? 0.34 : 0.55), 340)));
+  const H = Math.round(Math.max(230, Math.min(W*(cv.id === 'cvA' || cv.id === 'cvVivo' ? 0.34 : 0.55), 340)));
   cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
@@ -450,9 +504,9 @@ function analisarEMostrar(){
   $('vSuav').textContent = fmt(+$('suav').value, 1) + ' s';
   $('vLim').textContent = fmt(+$('lim').value, 2) + ' m/s²';
   const A = analisar(rec, +$('suav').value, +$('lim').value);
-  if(A.erro){ $('painelAnalise').hidden = true; $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
+  if(A.erro){ mostraPainel(false); $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
   atual = A;
-  $('painelAnalise').hidden = false;
+  mostraPainel(true);
   const avisos = [];
   if(A.angulo > 5) avisos.push(`A direção da gravidade no fim difere ${fmt(A.angulo,0)}° da do início: o celular parece ter sido movido durante a viagem, e a análise fica comprometida.`);
   if(A.fases.length && !A.fases.some(f => f.tipo === 'Arrancada')) avisos.push('Nenhuma arrancada foi identificada: confira o limiar.');
@@ -483,6 +537,7 @@ function registrar(){
 function listar(){
   $('tbViagens').innerHTML = viagens.length ? viagens.map((v,i) => `<tr><td class="esq">${esc(v.nome)}</td><td>${fmt(v.dy,2)}</td><td>${fmt(v.vmax,2)}</td><td>${fmtInc(v.aArr, v.sigma)}</td><td>${fmtInc(v.aFre, v.sigma)}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`).join('')
     : `<tr><td colspan="6" class="vazio">Nenhuma viagem registrada.</td></tr>`;
+  document.querySelector('.abas [data-aba=viagens]').textContent = viagens.length ? `Viagens (${viagens.length})` : 'Viagens';
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { viagens.splice(+b.dataset.rm, 1); salvar(); listar(); });
 }
 // nome de arquivo a partir do nome da viagem (sem acentos nem espaços)
@@ -520,6 +575,17 @@ $('btnReiniciar').onclick = () => {
   status('Todas as viagens foram apagadas. Pronto para começar de novo.');
 };
 
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise' && atual) desenhar();   // os gráficos precisam da largura visível
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+
 $('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
 $('btnDescartar').onclick = descartar;
 $('arquivo').onchange = e => importar(e.target.files[0]);
@@ -529,7 +595,7 @@ $('btnRegistrar').onclick = registrar;
 $('btnCSV').onclick = baixarCSV;
 listar();
 let tRes = null;
-window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(atual) desenhar(); }, 150); });
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(atual && !$('aba-analise').hidden) desenhar(); if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
 </script>
 </body>
 </html>
