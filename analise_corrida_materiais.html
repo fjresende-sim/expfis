@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise da Corrida — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.num td{font-variant-numeric:tabular-nums}
+  .conteudo table.num td:last-child{color:var(--ink);font-size:.94rem}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .tabwrap{overflow-x:auto}
+  .montagem{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:start;margin:8px 0 6px}
+  .montagem svg{width:100%;max-width:210px;height:auto;display:block}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem svg{max-width:190px;margin:0 auto} }
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise da corrida — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, a montagem da medida, os roteiros de experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_corrida.html">Abrir aplicativo →</a>
+  </header>
+
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>O acelerômetro do celular, preso firme à cintura, registra a corrida. O aplicativo identifica cada contato do pé com o solo e obtém a <b>cadência</b> (passos por segundo), o <b>tempo de contato</b>, o <b>tempo de voo</b> e a <b>fração de contato</b>. A velocidade não vem do acelerômetro: ela vem de um trecho cronometrado por um colega, e com ela o aplicativo calcula o <b>comprimento do passo</b>. As corridas registradas ficam numa tabela, com gráficos da cadência e do comprimento do passo em função da velocidade. Os dados de cada corrida podem ser baixados em CSV e importados de novo, no celular ou no computador.</p>
+
+      <h4>Modelo físico</h4>
+      <p>O acelerômetro mede a aceleração do celular somada ao efeito da gravidade. Na direção vertical, em unidades de g, a leitura é a razão entre a força do solo, N, e o peso, P:</p>
+      <p class="eqp">a<sub>v</sub> = (a + g)/g = N/P</p>
+      <p>Parado, a leitura é 1 g; na fase de voo, sem força do solo, cai para perto de zero. Pelo teorema do impulso, ao longo de passos completos com velocidade média constante, o impulso da força do solo compensa o do peso, e a leitura média vale 1 g. Como no voo ela é quase nula, durante o contato a média tem de ser maior:</p>
+      <p class="eqp">⟨a<sub>v</sub>⟩ = 1 g &nbsp;&nbsp;⇒&nbsp;&nbsp; ⟨a<sub>v</sub>⟩<sub>c</sub> ≈ 1 g / (t<sub>c</sub>/T)</p>
+      <p>em que T = 1/f é o intervalo entre dois contatos sucessivos (um passo) e t<sub>c</sub>/T é a fração de contato. Com a velocidade média v do trecho cronometrado, o comprimento do passo é</p>
+      <p class="eqp">L = v/f</p>
+      <p class="obs">No aplicativo, um <b>passo</b> vai do apoio de um pé ao apoio do outro; a cadência conta os dois pés. Uma <b>passada</b> (do apoio de um pé ao próximo apoio do mesmo pé) tem dois passos.</p>
+
+      <h4>Parâmetros</h4>
+      <div class="tabwrap">
+      <table class="tab">
+        <tr><th>Grandeza</th><th>Faixa / valor</th><th>Observação</th></tr>
+        <tr><td>Repouso para medir g</td><td>2 s</td><td>o intervalo com o celular mais parado, antes ou depois da corrida</td></tr>
+        <tr><td>Trecho analisado</td><td>pelo menos 2 s</td><td>sugerido automaticamente; início e fim ajustáveis</td></tr>
+        <tr><td>Limiar de contato</td><td>0,10 a 0,90 g (padrão 0,30 g)</td><td>acima dele, pé no chão; abaixo, voo</td></tr>
+        <tr><td>Junção de contatos</td><td>0,05 s</td><td>quedas abaixo do limiar mais curtas que isso não separam contatos</td></tr>
+        <tr><td>Contato mínimo</td><td>0,04 s</td><td>contatos mais curtos são descartados como ruído</td></tr>
+        <tr><td>Distância D e tempo Δt</td><td>digitados pelo estudante</td><td>trecho cronometrado entre duas marcas no chão</td></tr>
+      </table>
+      </div>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">O ritmo deve ser constante no trecho analisado: na largada e na parada, a leitura média não vale 1 g. A direção vertical é a da leitura média no trecho, por isso a orientação do celular não importa, desde que ele não se mexa no cinto. O celular está na cintura, não no centro de massa, e o cinto amortece os impactos: os picos não medem com precisão a força máxima. Como a força do solo cresce a partir de zero, o limiar encurta um pouco o tempo de contato medido; com 0,3 g, cerca de 5 a 10 %. O navegador fornece em geral cerca de 60 leituras por segundo, poucas para contatos de 0,1 s num sprint. A velocidade não é obtida integrando a aceleração: um erro de 1° na vertical deixa 0,17 m/s² de gravidade na horizontal, cerca de 8 m de erro de posição em 10 s. O celular no bolso não serve para esta análise, porque a coxa gira dezenas de graus a cada passada. O sensor ao vivo funciona quando a página é aberta em endereço seguro (https); no iPhone, o acesso é pedido ao tocar em Iniciar.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Montagem da medida</summary>
+    <div class="conteudo">
+      <h4>O celular</h4>
+      <p>Prenda o celular firme na cintura, de preferência nas costas, num cinto de corrida ou numa pochete justa. Um celular solto no bolso ou numa pochete frouxa balança e produz picos que não são contatos com o solo. Mantenha a tela ligada durante a medida.</p>
+      <h4>A pista</h4>
+      <p>Marque no chão duas linhas a uma distância D conhecida, por exemplo 20 m, no meio de um percurso de 40 a 60 m. Os metros antes da primeira marca servem para atingir um ritmo constante, e os depois da segunda, para desacelerar. Um colega cronometra a passagem do corredor pelas duas marcas; se possível, dois colegas cronometram e se usa a média.</p>
+      <h4>Sequência</h4>
+      <ol>
+        <li>Toque em Iniciar, guarde o celular no cinto e fique parado de pé por 5 s.</li>
+        <li>Corra, mantendo o ritmo constante ao passar pelas marcas.</li>
+        <li>Pare, fique parado mais 5 s e toque em Parar.</li>
+        <li>Confira o trecho analisado no gráfico, digite D e Δt, dê um nome à corrida e registre.</li>
+      </ol>
+
+      <h4>Valores típicos</h4>
+      <div class="tabwrap">
+      <table class="tab num">
+        <tr><th>Ritmo</th><th>Cadência, f (passos/s)</th><th>Fração de contato, t<sub>c</sub>/T</th><th>⟨a<sub>v</sub>⟩<sub>c</sub> previsto (g)</th></tr>
+        <tr><td>Caminhada</td><td>1,7 a 2,0</td><td>sem fase de voo</td><td>—</td></tr>
+        <tr><td>Trote</td><td>2,6 a 3,0</td><td>0,6 a 0,7</td><td>cerca de 1,5</td></tr>
+        <tr><td>Sprint</td><td>4 a 5</td><td>0,45 a 0,5</td><td>cerca de 2</td></tr>
+      </table>
+      </div>
+      <p class="obs">Valores aproximados, para orientar as previsões; variam de pessoa para pessoa. Na caminhada há sempre um pé no chão, a leitura não cai abaixo do limiar e o aplicativo avisa que encontrou poucos contatos.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 1</span>
+        <h3>O peso médio é o peso</h3>
+        <p>Antes de correr, prever quanto deve valer a leitura média em passos completos e explicar a previsão pelo teorema do impulso. Registrar uma corrida em ritmo constante e conferir ⟨a<sub>v</sub>⟩. Depois, analisar um trecho que inclua a largada e discutir por que, nele, a média se afasta de 1 g.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>Contato curto, força grande</h3>
+        <p>Medir a fração de contato num trote e num sprint. Com t<sub>c</sub>/T, prever a leitura média durante o contato, 1 g/(t<sub>c</sub>/T), e comparar com o valor medido. Discutir por que correr mais rápido, com contatos mais curtos, exige forças maiores do solo, e relacionar com o cansaço e com o risco de lesões.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>Como se corre mais rápido?</h3>
+        <p>Um mesmo corredor faz quatro ou cinco corridas, do trote ao sprint, sempre com o trecho cronometrado. Nos gráficos da cadência e do comprimento do passo em função da velocidade, identificar qual das duas grandezas cresce mais. Comparar corredores diferentes, por exemplo de estaturas diferentes, e discutir de que depende o comprimento do passo.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>Por que não integrar a aceleração?</h3>
+        <p>Calcular quanto da gravidade aparece na horizontal se a vertical estiver errada por 1°, 2° e 5°, e a posição que esse erro acumula em 10 s, por x = ½·a·t². Comparar com os 20 m do trecho cronometrado e justificar por que a velocidade é medida com marcas no chão e cronômetro.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Ler o gráfico antes dos números</h3>
+        <p>No detalhe de 3 s, cada ponto é uma leitura do acelerômetro e as faixas marcam o pé no chão. Pedir aos estudantes que identifiquem no gráfico o voo (leitura perto de zero), o contato (leitura acima de 1 g) e o período T, e que estimem a cadência e a fração de contato com uma régua, antes de olhar os resultados do aplicativo.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>O efeito do limiar</h3>
+        <p>Variar o limiar de contato de 0,1 g a 0,9 g e anotar a cadência e o tempo de contato. A cadência quase não muda; o tempo de contato diminui à medida que o limiar sobe. Discutir qual grandeza é robusta e qual depende da escolha do analista, e por que o limiar ideal fica logo acima do ruído da fase de voo.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>Incerteza com um algarismo significativo</h3>
+        <p>O aplicativo escreve a cadência e o tempo de contato com a incerteza (o desvio padrão da média entre os passos do trecho) arredondada para um algarismo significativo e o valor na mesma casa decimal. Comparar essa incerteza com a do comprimento do passo, que depende também do cronômetro: com Δt cronometrado à mão, com incerteza de cerca de 0,1 s, qual das duas medidas limita a precisão de L?</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>

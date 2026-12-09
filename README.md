@@ -15,6 +15,7 @@ Departamento de Física e Química, ICEI, PUC Minas.
 | Análise da queda livre | microfone | `analise_queda.html` | `analise_queda_materiais.html` |
 | Análise do movimento de um elevador | acelerômetro | `analise_elevador.html` | `analise_elevador_materiais.html` |
 | Análise do movimento de um carrinho | acelerômetro | `analise_carrinho.html` | — |
+| Análise da corrida | acelerômetro | `analise_corrida.html` | `analise_corrida_materiais.html` |
 | Análise de uma experiência de movimento | cronômetro (instalável, funciona sem internet) | `analise_movimento.html` | `analise_movimento_materiais.html` |
 
 Cada página é um arquivo HTML autônomo, sem bibliotecas externas. O aplicativo de
