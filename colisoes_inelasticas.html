@@ -74,16 +74,53 @@
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
   details.limites p{margin-top:10px;font-size:.95rem;line-height:1.55;color:var(--muted)}
   .aviso{font-size:.88rem;color:var(--muted);margin-top:8px;line-height:1.5}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise de colisões inelásticas</h1>
     <p>Uma esfera solta sobre uma superfície rígida perde parte da energia a cada colisão. O microfone do celular registra o instante de cada impacto, e o intervalo entre dois impactos dá a altura do ressalto. Compare a altura de ressalto com a altura de queda e escolha um modelo.</p>
   </header>
 
-  <!-- 1. captura -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <ol class="passos">
+      <li>Use uma superfície rígida, como uma bancada ou o piso, e uma trena fixada na vertical.</li>
+      <li>Deite o celular na superfície, com o microfone (em geral na borda inferior) perto do ponto onde a esfera vai cair.</li>
+      <li>Segure a esfera parada a uma altura entre 40 cm e 60 cm, medida a partir da base da esfera.</li>
+      <li>Na aba <b>Medida</b>, toque em <b>Ouvir pelo microfone</b> e solte a esfera, sem impulso. O registro termina sozinho depois de seis impactos ou quando a esfera para de quicar.</li>
+      <li>Faça silêncio durante o registro. Repita com outras esferas sobre a mesma superfície para comparar.</li>
+    </ol>
+    <p class="dica">Também é possível enviar uma gravação feita em outro aparelho, ou digitar alturas medidas com outro aplicativo, como o phyphox.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="colisoes_inelasticas_materiais.html">Materiais didáticos</a>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
   <div class="panel">
     <div class="playbar">
       <button id="btnMic">● Ouvir pelo microfone</button>
@@ -121,7 +158,24 @@
       <input id="nome" placeholder="Nome da esfera (ex.: bola de golfe sobre a mesa)" aria-label="Nome da esfera">
       <button id="btnRegistrar" disabled>Registrar dados</button>
     </div>
+    <div class="acoes" style="margin-top:12px">
+      <button class="sec" id="btnManual">Digitar alturas</button>
+      <button class="sec" id="btnExemplo">Carregar exemplo</button>
+      <button class="sec" data-ir="analise">Ver a análise →</button>
+    </div>
+    <div class="manual" id="manual" hidden>
+      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
+      <div class="cells" id="cellsManual"></div>
+      <div class="registrar" style="margin-top:4px">
+        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
+        <button id="btnAddManual">Registrar</button>
+      </div>
+    </div>
   </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
 
   <!-- 3. gráfico e modelo -->
   <div class="panel">
@@ -136,18 +190,8 @@
         </select>
       </div>
       <div class="acoes">
-        <button class="sec" id="btnManual">Digitar alturas</button>
-        <button class="sec" id="btnExemplo">Carregar exemplo</button>
         <button class="sec" id="btnCSV">⬇ Baixar dados (CSV)</button>
         <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
-      </div>
-    </div>
-    <div class="manual" id="manual" hidden>
-      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
-      <div class="cells" id="cellsManual"></div>
-      <div class="registrar" style="margin-top:4px">
-        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
-        <button id="btnAddManual">Registrar</button>
       </div>
     </div>
     <div class="tbl" style="margin-top:14px">
@@ -172,6 +216,7 @@
       <p>No modelo proporcional, o coeficiente a é a fração de energia mecânica conservada em cada colisão, e o coeficiente de restituição é e = √a. O modelo afim admite um termo constante b, que a física do problema não prevê.</p>
     </details>
   </div>
+  </section>
 </div>
 
 <script>
@@ -541,9 +586,10 @@ $('btnAddManual').onclick = () => {
   if(h.filter(isFinite).length < 3){ status('Digite pelo menos três alturas consecutivas.', 'erro'); return; }
   adicionarSerie($('nomeManual').value.trim(), h, 'digitado');
   [0,1,2,3,4,5].forEach(k => $('hm'+k).value = ''); $('nomeManual').value = '';
+  irParaAba('analise');
 };
 // exemplo: bola de roll-on sobre madeira (Pinto e Saraiva, Gazeta de Física, 2023)
-$('btnExemplo').onclick = () => adicionarSerie('Exemplo: roll-on sobre madeira', [0.4325,0.3116,0.2245,0.1666,0.1248,0.0931], 'exemplo');
+$('btnExemplo').onclick = () => { adicionarSerie('Exemplo: roll-on sobre madeira', [0.4325,0.3116,0.2245,0.1666,0.1248,0.0931], 'exemplo'); irParaAba('analise'); };
 
 // exportação
 $('btnCSV').onclick = () => {
@@ -599,6 +645,15 @@ $('arquivo').onchange = e => lerArquivo(e.target.files[0]);
 $('limiar').oninput = atualizarCaptura;
 $('intervalo').oninput = atualizarCaptura;
 $('btnRegistrar').onclick = registrarCaptura;
+
+// ================= abas =================
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 $('modelo').onchange = atualizarGrafico;
 
 atualizarCaptura(); atualizarGrafico();

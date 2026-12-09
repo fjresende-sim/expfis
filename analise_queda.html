@@ -86,24 +86,39 @@
   details.todas summary{cursor:pointer;font-size:.95rem;color:var(--muted)}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2.1rem} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise da queda livre</h1>
     <p>Registre pelo som os impactos de corpos em queda e obtenha a aceleração da gravidade pelo gráfico da altura em função do tempo. No fio com contas, todas as contas são soltas no mesmo instante; no início pelo sinal, você solta o corpo ao ouvir um bipe emitido pelo celular.</p>
   </header>
 
-  <!-- 1. medida -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
   <div class="panel">
     <div class="linha">
       <div class="seg" role="group" aria-label="Montagem">
         <button id="mFio" aria-pressed="true">Fio com contas</button>
         <button id="mSinal" aria-pressed="false">Início pelo sinal</button>
       </div>
-      <label class="campo" for="altura" id="campoAltura">Altura de queda, h (m) <input id="altura" inputmode="decimal" autocomplete="off" placeholder="ex.: 1,00"></label>
     </div>
 
     <div id="painelContas" class="fio-montagem">
@@ -126,8 +141,21 @@
       </div>
     </div>
     <p class="dica" id="dicaModo"></p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="analise_queda_materiais.html">Materiais didáticos</a>
+    </div>
+  </div>
+  </section>
 
-    <div class="linha" style="margin-top:12px">
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
+  <div class="panel">
+    <p class="dica" id="resumoMontagem" style="margin:0 0 10px"></p>
+    <div class="linha" style="margin-bottom:12px">
+      <label class="campo" for="altura" id="campoAltura">Altura de queda, h (m) <input id="altura" inputmode="decimal" autocomplete="off" placeholder="ex.: 1,00"></label>
+    </div>
+    <div class="linha">
       <button id="btnArmar">● Armar cronômetro</button>
       <label class="btnfile" id="lblArquivo">Enviar gravação<input type="file" id="arquivo" accept="audio/*,video/*"></label>
       <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
@@ -171,10 +199,14 @@
 
     <div class="linha" style="margin-top:14px">
       <button id="btnRegistrar" disabled>Registrar dados</button>
+      <button class="sec" data-ir="analise">Ver a análise →</button>
     </div>
   </div>
+  </section>
 
-  <!-- 2. medidas -->
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <!-- medidas -->
   <div class="panel">
     <h2 id="tituloMedidas">Medidas</h2>
     <div class="tbl">
@@ -238,6 +270,7 @@
       </ul>
     </details>
   </div>
+  </section>
 </div>
 
 <script>
@@ -313,7 +346,7 @@ function alturasContas(){
   const ok = h.every(isFinite) && h.every((v,k) => k === 0 || v > h[k-1]);
   return ok ? h : null;
 }
-$('nContas').onchange = () => { desenharContas(); atualizarCaptura(); };
+$('nContas').onchange = () => { desenharContas(); atualizarCaptura(); resumoMontagem(); };
 $('preencher').onchange = () => {
   const n = +$('nContas').value, v = $('preencher').value;
   if(v === 'ritmo') dados.contas = Array.from({length:n}, (_,k) => fmt(0.5*G_REF*Math.pow(0.1*(k+1),2), 3));   // impactos de 0,1 em 0,1 s
@@ -323,6 +356,9 @@ $('preencher').onchange = () => {
 
 // ================= modo =================
 let modo = 'fio';
+function resumoMontagem(){
+  $('resumoMontagem').innerHTML = 'Montagem: <b>' + (modo === 'fio' ? 'fio com ' + $('nContas').value + ' contas' : 'início pelo sinal') + '</b>. Para mudar, abra a aba <b>Montagem</b>.';
+}
 function setModo(m){
   if(ouvindo) fecharAudio();
   modo = m;
@@ -344,6 +380,7 @@ function setModo(m){
   $('thTempo').textContent = m === 'fio' ? 'Instante médio do impacto, t̄ (s)' : 'Tempo médio de queda, t̄ (s)';
   $('thT0').textContent = m === 'fio' ? 'Instante da soltura, t₀ (s)' : 'Tempo de reação, t₀ (s)';
   $('tituloMedidas').textContent = m === 'fio' ? 'Medidas — fio com contas' : 'Medidas — início pelo sinal';
+  resumoMontagem();
   descartar(true);
   status(m === 'fio' ? 'Confira as alturas das contas e arme o cronômetro.' : 'Informe a altura e arme o cronômetro.');
   atualizar();
@@ -904,6 +941,15 @@ $('btnReiniciar').onclick = () => {
   descartar(true); atualizar();
   status('Todas as medidas foram apagadas. Pronto para começar de novo.');
 };
+
+// ================= abas =================
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 
 $('mFio').onclick = () => setModo('fio');
 $('mSinal').onclick = () => setModo('sinal');

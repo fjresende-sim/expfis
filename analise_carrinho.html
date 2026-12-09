@@ -79,17 +79,55 @@
   .resmodelo{font-size:.98rem;margin-top:10px;font-variant-numeric:tabular-nums}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  #cvVivo{margin:6px 0 4px}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise do movimento de um carrinho</h1>
     <p>O acelerômetro do celular, preso sobre o carrinho, registra o movimento em uma pista horizontal ou inclinada. O aplicativo mede a inclinação da pista e obtém a aceleração, a velocidade e a distância percorrida pelo carrinho.</p>
   </header>
 
-  <!-- 1. registro -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <ol class="passos">
+      <li>Prenda o celular deitado sobre o carrinho, com a tela para cima. Ele pode ficar girado: o aplicativo descobre a direção do movimento.</li>
+      <li>Na aba <b>Medida</b>, toque em Iniciar e mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista.</li>
+      <li><b>Pista inclinada:</b> segure o carrinho sem tocar no celular e solte-o sem empurrar.<br><b>Pista horizontal:</b> empurre o carrinho na direção da pista, sem tocar no celular, e solte-o para que siga livre até parar. O registro mostra a aceleração durante o empurrão e a frenagem causada pelo atrito. O carrinho também pode ser puxado por um fio ligado a uma massa suspensa.</li>
+      <li>Quando o carrinho parar, toque em Parar sem levantar o celular.</li>
+      <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
+    </ol>
+    <p class="dica">Para o carrinho puxado por um fio que passa por uma polia e sustenta uma massa suspensa, anote as duas massas: na aba <b>Análise</b>, o aplicativo mostra a aceleração prevista pelo modelo sem atrito.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
   <div class="panel">
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
@@ -97,20 +135,19 @@
     </div>
     <div class="relogio">
       <span class="t" id="relogio">0,0 s</span>
-      <span class="status" id="status">Prenda o celular deitado sobre o carrinho, com a tela para cima, e toque em Iniciar.</span>
+      <span class="status" id="status">Com o celular preso sobre o carrinho, toque em Iniciar.</span>
     </div>
-    <div class="dica">
-      <p>Depois de iniciar, mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista. Em seguida, ponha o carrinho em movimento:</p>
-      <ul>
-        <li><b>Pista inclinada:</b> segure o carrinho sem tocar no celular e solte-o sem empurrar.</li>
-        <li><b>Pista horizontal:</b> empurre o carrinho na direção da pista, sem tocar no celular, e solte-o para que siga livre até parar. O registro mostra a aceleração durante o empurrão e a frenagem causada pelo atrito. O carrinho também pode ser puxado por um fio ligado a uma massa suspensa.</li>
-      </ul>
-      <p>Quando o carrinho parar, toque em Parar sem levantar o celular.</p>
-    </div>
+    <canvas id="cvVivo" hidden aria-label="Aceleração do carrinho durante o registro"></canvas>
+    <p class="dica">Mantenha o carrinho parado nos primeiros 5 s. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
     <p class="aviso" id="aviso" hidden></p>
   </div>
+  </section>
 
-  <!-- 2. aceleração, fases e trecho de análise -->
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma medida para analisar. Faça o registro na aba <b>Medida</b>.</div>
+  </div>
   <div class="panel" id="painelAnalise" hidden>
     <canvas id="cvA" width="1000" height="320" aria-label="Aceleração do carrinho em função do tempo, com as fases do movimento e o trecho de análise"></canvas>
     <div class="opcoes">
@@ -213,10 +250,12 @@
         <li>No modelo sem atrito, o carrinho solto na pista tem a = g·sen θ. Com atrito, a = g·sen θ − μ·g·cos θ quando o carrinho desce, e a = g·sen θ + μ·g·cos θ quando sobe (eixo x para baixo). O coeficiente de atrito equivalente μ reúne o atrito de rolamento, o atrito nos eixos e a resistência do ar; a inércia de rotação das rodas não é considerada.</li>
         <li>Para o carrinho de massa M (com o celular) puxado por um fio ligado a uma massa suspensa m, o modelo sem atrito, com fio e polia ideais, prevê a = (m·g + M·g·sen θ)/(M + m), em que g·sen θ é a pequena componente da gravidade ao longo da pista medida na calibração.</li>
         <li>No gráfico das medidas registradas, o modelo proporcional e o modelo afim são obtidos pelo método dos mínimos quadrados, com o mesmo peso para todas as medidas.</li>
+        <li>O gráfico ao vivo, na aba Medida, mostra o módulo da aceleração do carrinho sem suavização: a diferença entre cada leitura e a média dos primeiros segundos parados. Ele serve para acompanhar o registro; os valores da análise vêm do sinal completo, depois de tocar em Parar.</li>
         <li>O navegador fornece em geral cerca de 60 leituras por segundo. A tela precisa ficar ligada durante a medida. No iPhone, o acesso ao sensor exige autorização ao tocar em Iniciar.</li>
       </ul>
     </details>
   </div>
+  </section>
 </div>
 
 <script>
@@ -270,7 +309,7 @@ async function iniciar(){
   try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
   $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
   $('btnDescartar').disabled = false;
-  $('painelAnalise').hidden = true; $('aviso').hidden = true;
+  mostraPainel(false); $('aviso').hidden = true;
   status('Mantenha o carrinho parado: calibrando…', 'vivo');
   laco();
 }
@@ -278,6 +317,7 @@ function laco(){
   if(!medindo) return;
   const n = rec.t.length, t = n ? rec.t[n-1] : 0;
   $('relogio').textContent = fmt(t, 1) + ' s';
+  desenhaVivo();
   if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. O navegador pode não liberar o acelerômetro neste aparelho.', 'erro');
   else if(t < REP_FIM + 0.5) status('Mantenha o carrinho parado: calibrando…', 'vivo');
   else status('Pode soltar o carrinho. Quando ele parar, toque em Parar sem levantar o celular.', 'vivo');
@@ -293,15 +333,18 @@ function parar(msg){
   if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
   const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
   status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  desenhaVivo();
   novaAnalise();
+  if(atual) irParaAba('analise');
 }
 function descartar(){
   if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
   rec = null; atual = null; trechoManual = null;
   $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
-  $('painelAnalise').hidden = true; $('aviso').hidden = true; $('btnDescartar').disabled = true;
+  mostraPainel(false); $('aviso').hidden = true; $('btnDescartar').disabled = true;
   $('relogio').textContent = '0,0 s';
   status('Dados descartados. Pronto para uma nova medida.');
+  $('cvVivo').hidden = true;
 }
 
 // ================= análise =================
@@ -434,6 +477,26 @@ function modeloMassa(A){
 // ================= gráficos =================
 const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
 const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+// ================= gráfico durante o registro =================
+// Módulo da aceleração do carrinho, sem suavização: leitura menos a média dos primeiros segundos parados.
+function desenhaVivo(){
+  const cv = $('cvVivo');
+  if(!rec || !rec.t.length){ cv.hidden = true; return; }
+  cv.hidden = false;
+  if($('aba-medida').hidden) return;
+  const n = rec.t.length, t = rec.t;
+  let gx = 0, gy = 0, gz = 0, k = 0;
+  for(let i = 0; i < n && t[i] <= REP_FIM; i++){ if(t[i] >= Math.min(REP_INI, t[n-1]/2)){ gx += rec.x[i]; gy += rec.y[i]; gz += rec.z[i]; k++; } }
+  if(!k){ gx = rec.x[0]; gy = rec.y[0]; gz = rec.z[0]; k = 1; }
+  gx /= k; gy /= k; gz /= k;
+  const d = new Array(n);
+  for(let i = 0; i < n; i++) d[i] = Math.hypot(rec.x[i] - gx, rec.y[i] - gy, rec.z[i] - gz);
+  let hi = 1; for(let i = 0; i < n; i++) if(d[i] > hi) hi = d[i];
+  const tB = Math.max(10, t[n-1]);
+  grafico(cv, 'Aceleração ao vivo, |a| (m/s²)', t, [{d, cor: COR.suave, larg: 1.5}],
+          {tA: 0, tB, yLo: 0, yHi: hi, faixas: [{t0: REP_INI, t1: Math.min(REP_FIM, Math.max(REP_INI, t[n-1])), cor: 'rgba(21,101,192,.08)', corT: COR.suave, rot: 'repouso (g)'}]});
+}
+
 function preparar(cv, razao){
   // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
@@ -444,7 +507,7 @@ function preparar(cv, razao){
   return {ctx, W, H};
 }
 function grafico(cv, titulo, t, series, o){
-  const {ctx, W, H} = preparar(cv, cv.id === 'cvA' ? 0.34 : 0.55);
+  const {ctx, W, H} = preparar(cv, cv.id === 'cvA' || cv.id === 'cvVivo' ? 0.34 : 0.55);
   const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
   const tA = o.tA, tB = o.tB;
   let lo = o.yLo, hi = o.yHi;
@@ -560,9 +623,9 @@ function analisarEMostrar(){
   $('vSuav').textContent = fmt(+$('suav').value, 2) + ' s';
   $('vLim').textContent = fmt(+$('lim').value, 2) + ' m/s²';
   const A = analisar(rec, +$('suav').value, +$('lim').value);
-  if(A.erro){ $('painelAnalise').hidden = true; $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
+  if(A.erro){ mostraPainel(false); $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
   atual = A;
-  $('painelAnalise').hidden = false;
+  mostraPainel(true);
   const avisos = [];
   if(!A.deitado) avisos.push('O celular não parece estar deitado sobre o carrinho: a análise supõe a tela paralela à pista.');
   if(A.sdBruto > 0.3) avisos.push('O sinal oscilou muito durante a calibração: o carrinho parece ter se movido nos primeiros 4 s, e a inclinação medida fica comprometida.');
@@ -707,6 +770,18 @@ $('btnReiniciar').onclick = () => {
   status('Todas as medidas foram apagadas. Pronto para começar de novo.');
 };
 
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(atual) desenhar(); desenharMedidas(); }   // os gráficos precisam da largura visível
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
+
 $('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
 $('btnDescartar').onclick = descartar;
 $('suav').oninput = analisarEMostrar;
@@ -719,7 +794,7 @@ $('btnRegistrar').onclick = registrar;
 $('btnCSV').onclick = baixarCSV;
 listar();
 let tRes = null;
-window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(atual) desenhar(); desenharMedidas(); }, 150); });
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(atual) desenhar(); desenharMedidas(); } if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
 </script>
 </body>
 </html>

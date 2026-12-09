@@ -76,6 +76,9 @@
   .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
   .abas button:hover{background:#eef1f4}
   .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
   .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
 </style>
@@ -89,13 +92,31 @@
   </header>
 
   <nav class="abas" role="tablist" aria-label="Etapas">
-    <button data-aba="medida" class="on">1 · Medida</button>
-    <button data-aba="analise">2 · Análise</button>
-    <button data-aba="viagens">Viagens</button>
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
   </nav>
 
-  <!-- 1. MEDIDA -->
-  <section id="aba-medida" class="aba">
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <ol class="passos">
+      <li>Deite o celular no piso do elevador, com a tela para cima, num lugar onde ninguém vá pisar ou esbarrar.</li>
+      <li>Na aba <b>Medida</b>, toque em Iniciar e deixe o celular parado por 5 s: o aplicativo mede a gravidade e a direção vertical.</li>
+      <li>Faça a viagem sem tocar no celular. Ao chegar, espere mais 5 s parado e toque em Parar.</li>
+      <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
+    </ol>
+    <p class="dica">Para analisar no computador, registre a viagem no celular, baixe os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="analise_elevador_materiais.html">Materiais didáticos</a>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
   <div class="panel">
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
@@ -104,15 +125,15 @@
     </div>
     <div class="relogio">
       <span class="t" id="relogio">0,0 s</span>
-      <span class="status" id="status">Deite o celular no piso do elevador, com a tela para cima, e toque em Iniciar.</span>
+      <span class="status" id="status">Com o celular deitado no piso do elevador, toque em Iniciar.</span>
     </div>
     <canvas id="cvVivo" hidden aria-label="Aceleração do elevador durante o registro"></canvas>
-    <p class="dica">Depois de iniciar, deixe o celular parado por 5 s: o aplicativo mede a gravidade e a direção vertical. Faça a viagem sem tocar no celular, espere mais 5 s parado ao chegar e toque em Parar. Para analisar no computador, registre a viagem, baixe os dados (CSV) e use “Importar dados” lá.</p>
+    <p class="dica">Deixe o celular parado por 5 s no início e no fim da viagem. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
     <p class="aviso" id="aviso" hidden></p>
   </div>
   </section>
 
-  <!-- 2. ANÁLISE -->
+  <!-- 3. ANÁLISE -->
   <section id="aba-analise" class="aba" hidden>
   <div class="panel" id="semDados">
     <div class="msg">Ainda não há uma viagem para analisar. Na aba <b>Medida</b>, registre uma viagem com o celular ou importe um arquivo de dados.</div>
@@ -156,7 +177,19 @@
       <button id="btnRegistrar">Registrar dados</button>
       <button class="sec" id="btnCSV" disabled>⬇ Baixar dados desta viagem (CSV)</button>
     </div>
-    <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a viagem</b>, com o nome que ela vai levar no arquivo. A viagem registrada aparece na aba <b>Viagens</b>.</p>
+    <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a viagem</b>, com o nome que ela vai levar no arquivo. A viagem registrada aparece na tabela abaixo.</p>
+  </div>
+
+  <!-- viagens registradas -->
+  <div class="panel">
+    <h2>Viagens registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Viagem</th><th>Altura percorrida, Δy (m)</th><th>Velocidade máxima, v (m/s)</th><th>Aceleração média na arrancada, a (m/s²)</th><th>Aceleração média na frenagem, a (m/s²)</th><th></th></tr></thead>
+        <tbody id="tbViagens"></tbody>
+      </table>
+    </div>
+    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
   </div>
 
   <!-- modelo e limites -->
@@ -175,19 +208,6 @@
   </div>
   </section>
 
-  <!-- VIAGENS -->
-  <section id="aba-viagens" class="aba" hidden>
-  <div class="panel">
-    <h2>Viagens registradas</h2>
-    <div class="tbl">
-      <table>
-        <thead><tr><th class="esq">Viagem</th><th>Altura percorrida, Δy (m)</th><th>Velocidade máxima, v (m/s)</th><th>Aceleração média na arrancada, a (m/s²)</th><th>Aceleração média na frenagem, a (m/s²)</th><th></th></tr></thead>
-        <tbody id="tbViagens"></tbody>
-      </table>
-    </div>
-    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
-  </div>
-  </section>
 </div>
 
 <script>
@@ -538,7 +558,6 @@ function registrar(){
 function listar(){
   $('tbViagens').innerHTML = viagens.length ? viagens.map((v,i) => `<tr><td class="esq">${esc(v.nome)}</td><td>${fmt(v.dy,2)}</td><td>${fmt(v.vmax,2)}</td><td>${fmtInc(v.aArr, v.sigma)}</td><td>${fmtInc(v.aFre, v.sigma)}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`).join('')
     : `<tr><td colspan="6" class="vazio">Nenhuma viagem registrada.</td></tr>`;
-  document.querySelector('.abas [data-aba=viagens]').textContent = viagens.length ? `Viagens (${viagens.length})` : 'Viagens';
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { viagens.splice(+b.dataset.rm, 1); salvar(); listar(); });
 }
 // nome de arquivo a partir do nome da viagem (sem acentos nem espaços)
@@ -586,6 +605,7 @@ function irParaAba(nome){
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 
 $('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
 $('btnDescartar').onclick = descartar;

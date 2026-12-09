@@ -144,14 +144,13 @@
   </header>
 
   <nav class="abas" role="tablist" aria-label="Etapas">
-    <button data-aba="exp" class="on">1 · Experiência</button>
+    <button data-aba="montagem" class="on">1 · Montagem</button>
     <button data-aba="medida">2 · Medida</button>
     <button data-aba="analise">3 · Análise</button>
-    <button data-aba="dados">Dados</button>
   </nav>
 
   <!-- 1. EXPERIÊNCIA -->
-  <section id="aba-exp" class="aba">
+  <section id="aba-montagem" class="aba">
     <div class="panel">
       <h2>O que você vai medir?</h2>
       <div class="opcoes" id="opExp">
@@ -302,13 +301,11 @@
           <button id="btnSalvar">Salvar esta experiência</button>
           <button class="sec" id="btnCSVum">Baixar CSV desta experiência</button>
         </div>
-        <div class="dica" style="font-size:.85rem;color:var(--muted);margin-top:8px">A experiência fica guardada neste aparelho, na aba <b>Dados</b>.</div>
+        <div class="dica" style="font-size:.85rem;color:var(--muted);margin-top:8px">A experiência fica guardada neste aparelho, na lista “Experiências salvas”, no fim desta aba.</div>
       </div>
     </div>
-  </section>
 
-  <!-- DADOS -->
-  <section id="aba-dados" class="aba" hidden>
+    <!-- experiências salvas -->
     <div class="panel">
       <h2>Experiências salvas neste aparelho</h2>
       <div class="lista" id="lista"></div>
@@ -324,6 +321,7 @@
       <div class="aviso">Os dados ficam só neste navegador. Se você limpar os dados do navegador ou trocar de aparelho, eles se perdem: baixe os arquivos para guardar. “Apagar tudo” remove também a tabela e a identificação da medida atual.</div>
     </div>
   </section>
+
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true">
@@ -910,7 +908,7 @@ function baixar(nome, texto, tipo){
 const dataTxt = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
 function montaLista(){
   const l = lista(), box = $('lista');
-  if(!l.length){ box.innerHTML = '<div class="msg info">Nenhuma experiência salva ainda. Na aba <b>Análise</b>, use “Salvar esta experiência”.</div>'; return; }
+  if(!l.length){ box.innerHTML = '<div class="msg info">Nenhuma experiência salva ainda. Use “Salvar esta experiência”, acima.</div>'; return; }
   box.innerHTML = l.slice().reverse().map(r => {
     const g = geoReg(r), P = posicoesDe(g);
     const ult = r.tempos.map((t, i) => t === null ? null : i).filter(i => i !== null).pop();
@@ -990,7 +988,7 @@ function irParaAba(nome){
   document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
   document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
   if(nome === 'analise') analisar();
-  if(nome === 'dados') montaLista();
+  if(nome === 'analise') montaLista();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
@@ -1039,7 +1037,7 @@ $('btnNova').addEventListener('click', async () => {
   if(pontos().length > 1 && !(await confirmar('Começar uma nova experiência? Os tempos da tabela atual serão apagados (as experiências salvas continuam salvas).', 'Começar'))) return;
   est = Object.assign(novoRascunho(), {turma: est.turma, grupo: est.grupo, metodo: est.metodo, sigma: est.sigma, experiencia: est.experiencia,
     comprimento: est.comprimento, passo: est.passo, partida: est.partida, tempos: []});
-  cr.hist = []; cr.sel = 1; crZerar(); sincroniza(); salvaRascunho(); irParaAba('exp');
+  cr.hist = []; cr.sel = 1; crZerar(); sincroniza(); salvaRascunho(); irParaAba('montagem');
 });
 // apaga tudo o que o aplicativo guarda neste aparelho: experiências salvas, tabela e cronômetro da medida atual e a identificação
 $('btnApagarTudo').addEventListener('click', async () => {
