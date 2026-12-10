@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momento de Inércia de um Volante — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.num td{font-variant-numeric:tabular-nums}
+  .conteudo table.num td:last-child{color:var(--ink);font-size:.94rem}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .tabwrap{overflow-x:auto}
+  .montagem{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:start;margin:8px 0 6px}
+  .montagem svg{width:100%;max-width:210px;height:auto;display:block}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem svg{max-width:190px;margin:0 auto} }
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Momento de inércia de um volante — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, a montagem da medida, os roteiros de experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_volante.html">Abrir aplicativo →</a>
+  </header>
+
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>Um cilindro maciço, o <b>volante</b>, gira livre em torno de um eixo horizontal. Um fio enrolado nele sustenta um recipiente com o celular. Solto o cilindro, o recipiente cai, desenrola o fio e põe o cilindro a girar. O acelerômetro do celular mede a <b>aceleração da queda</b>; com a massa do recipiente e o raio do cilindro, o aplicativo calcula a <b>aceleração angular</b>, a <b>tração</b> e o <b>torque</b> do fio e o <b>momento de inércia</b> do cilindro, e compara com o valor teórico. Medidas com massas diferentes no recipiente formam o gráfico do torque em função da aceleração angular, cuja inclinação é o momento de inércia e cujo coeficiente linear é o torque de atrito no eixo. Os dados de cada medida podem ser baixados em CSV e importados de novo, no celular ou no computador.</p>
+
+      <h4>Modelo físico</h4>
+      <p>No recipiente de massa m atuam o peso e a tração T do fio; no cilindro, o torque da tração produz a aceleração angular α. Se o fio não escorrega, a aceleração do recipiente e a aceleração angular estão ligadas pelo raio R:</p>
+      <p class="eqp">m·g − T = m·a &nbsp;&nbsp;&nbsp; T·R = I·α &nbsp;&nbsp;&nbsp; a = α·R</p>
+      <p>Juntando as três relações:</p>
+      <p class="eqp">a = g / (1 + I/(m·R²)) &nbsp;&nbsp;⇒&nbsp;&nbsp; I = m·R²·(g/a − 1)</p>
+      <p>Para um cilindro maciço e homogêneo de massa M e raio R<sub>c</sub>, a teoria dá I = M·R<sub>c</sub>²/2. Quando o fio se enrola no próprio cilindro (R<sub>c</sub> = R), a aceleração prevista só depende da razão entre as massas:</p>
+      <p class="eqp">a = g / (1 + M/(2m))</p>
+      <p>Com atrito no eixo, um torque τ<sub>a</sub> se opõe à rotação, e a relação entre o torque do fio e a aceleração angular passa a ser uma reta que não passa pela origem:</p>
+      <p class="eqp">τ = T·R = I·α + τ<sub>a</sub></p>
+      <p>É o mesmo gráfico do roteiro com a simulação: lá, a força de tração é escolhida e a aceleração angular é lida; aqui, a massa do recipiente é variada e as duas grandezas são medidas.</p>
+
+      <h4>Como o acelerômetro mede a queda</h4>
+      <p>O acelerômetro indica a aceleração do celular somada ao efeito da gravidade. Com o recipiente parado, a leitura vale g, para cima; durante a queda com aceleração a, vale g − a. O aplicativo mede g e a vertical com o recipiente parado, nos primeiros segundos, e obtém a aceleração da queda pela diferença. Por isso a posição do celular dentro do recipiente não importa. Como a razão g/a usa o g medido pelo próprio sensor, um pequeno erro de escala do acelerômetro quase não afeta o momento de inércia.</p>
+
+      <h4>Parâmetros</h4>
+      <div class="tabwrap">
+      <table class="tab">
+        <tr><th>Grandeza</th><th>Faixa / valor</th><th>Observação</th></tr>
+        <tr><td>Repouso para medir g</td><td>de 1 s a 4 s após o início</td><td>cilindro seguro, recipiente pendurado e quieto</td></tr>
+        <tr><td>Suavização</td><td>0,02 a 0,5 s (padrão 0,10 s)</td><td>média móvel do sinal, para encontrar as fases</td></tr>
+        <tr><td>Limiar das fases</td><td>0,05 a 2 m/s² (padrão 0,30 m/s²)</td><td>acima dele, por mais de 0,2 s, há uma fase do movimento</td></tr>
+        <tr><td>Trecho de análise</td><td>sugerido na fase de descida</td><td>pode ser escolhido arrastando sobre o gráfico</td></tr>
+        <tr><td>m, R</td><td>digitados pelo estudante</td><td>necessários para α, T, τ e I</td></tr>
+        <tr><td>M, R<sub>c</sub></td><td>digitados pelo estudante (opcional)</td><td>só para o valor teórico</td></tr>
+      </table>
+      </div>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">O fio é inextensível, de massa desprezível, e sai do cilindro na vertical, sem voltas sobrepostas (cada volta sobreposta aumenta o raio efetivo). O recipiente cai sem balançar: um balanço acrescenta a aceleração centrípeta à leitura e faz a queda parecer mais lenta. Uma única medida atribui o atrito no eixo ao momento de inércia e dá um valor maior que o real; o gráfico com várias massas separa os dois efeitos. O eixo, os rolamentos e o fio também giram e somam um pouco ao momento de inércia. Quando a aceleração é próxima de g (cilindro leve, recipiente pesado), g/a − 1 é pequeno e o erro relativo de I cresce muito. A velocidade e a distância descida vêm da integração da aceleração, e os erros se acumulam com o tempo. O navegador fornece em geral cerca de 60 leituras por segundo; o sensor funciona quando a página é aberta em endereço seguro (https), e no iPhone o acesso é pedido ao tocar em Iniciar.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Montagem da medida</summary>
+    <div class="conteudo">
+      <div class="montagem">
+      <svg viewBox="0 18 290 386" role="img" aria-label="Vista lateral: o volante, um cilindro maciço de massa M, gira em torno de um eixo horizontal preso a um suporte; um fio enrolado no cilindro desce e sustenta um recipiente de massa m com o celular dentro; embaixo, uma almofada sobre o chão; R é o raio do cilindro e h a altura que o recipiente desce até a almofada" font-family="Segoe UI, Arial, sans-serif">
+        <defs><marker id="setaV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs>
+        <!-- parede e suporte -->
+        <line x1="24" y1="30" x2="24" y2="392" stroke="#9aa7b3" stroke-width="2"/>
+        <g stroke="#b8c2cc" stroke-width="1"><line x1="24" y1="40" x2="16" y2="48"/><line x1="24" y1="60" x2="16" y2="68"/><line x1="24" y1="80" x2="16" y2="88"/><line x1="24" y1="100" x2="16" y2="108"/><line x1="24" y1="120" x2="16" y2="128"/><line x1="24" y1="140" x2="16" y2="148"/><line x1="24" y1="160" x2="16" y2="168"/></g>
+        <rect x="24" y="95" width="126" height="10" fill="#c9d2da"/>
+        <!-- volante -->
+        <circle cx="150" cy="100" r="46" fill="#eef4fb" stroke="#4a6782" stroke-width="1.8"/>
+        <circle cx="150" cy="100" r="40" fill="none" stroke="#5c6b7a" stroke-width="1" stroke-dasharray="2 3"/>
+        <circle cx="150" cy="100" r="6" fill="#fff" stroke="#5c6b7a" stroke-width="1.6"/>
+        <circle cx="150" cy="100" r="2" fill="#5c6b7a"/>
+        <!-- fio -->
+        <line x1="196" y1="100" x2="196" y2="232" stroke="#5c6b7a" stroke-width="1.4"/>
+        <!-- recipiente com o celular -->
+        <path d="M196 232 L178 248 M196 232 L214 248" stroke="#5c6b7a" stroke-width="1.4" fill="none"/>
+        <rect x="172" y="248" width="48" height="54" rx="4" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+        <rect x="190" y="256" width="12" height="40" rx="2" fill="#1e2a36"/>
+        <!-- chão e almofada -->
+        <line x1="24" y1="392" x2="282" y2="392" stroke="#9aa7b3" stroke-width="2"/>
+        <rect x="160" y="372" width="72" height="20" rx="8" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/>
+        <!-- cotas -->
+        <line x1="157" y1="100" x2="195" y2="100" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaV)" marker-end="url(#setaV)"/>
+        <g stroke="#e65100" stroke-dasharray="3 3"><line x1="222" y1="302" x2="262" y2="302"/><line x1="234" y1="372" x2="262" y2="372"/></g>
+        <line x1="254" y1="303" x2="254" y2="371" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaV)" marker-end="url(#setaV)"/>
+        <g font-family="Cambria Math, Georgia, serif" font-size="17">
+          <text x="172" y="93" fill="#e65100" text-anchor="middle">R</text>
+          <text x="262" y="342" fill="#e65100">h</text>
+          <text x="128" y="130" fill="#1e2a36">M</text>
+          <text x="226" y="268" fill="#1e2a36">m</text>
+        </g>
+        <g font-size="11" fill="#5c6b7a">
+          <text x="150" y="40" text-anchor="middle">volante (cilindro maciço)</text>
+          <text x="32" y="122">eixo com</text><text x="32" y="135">rolamentos</text>
+          <text x="202" y="176">fio</text>
+          <text x="164" y="270" text-anchor="end">recipiente</text>
+          <text x="164" y="283" text-anchor="end">com o celular</text>
+          <text x="152" y="386" text-anchor="end">almofada</text>
+        </g>
+      </svg>
+        <div>
+          <h4>Material</h4>
+          <ul>
+            <li>Volante: cilindro maciço que gira em torno de um eixo horizontal, com rolamentos ou mancais de pouco atrito, preso a um suporte firme.</li>
+            <li>Fio de náilon ou barbante fino, de 1 a 1,5 m.</li>
+            <li>Recipiente leve com alça (um pote plástico ou um copo com furos para o fio), espuma ou papel para calçar o celular.</li>
+            <li>Moedas ou arruelas para variar a massa do recipiente.</li>
+            <li>Balança, paquímetro ou régua, trena e uma almofada para amortecer a chegada.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Sequência</h4>
+      <ol>
+        <li>Pese o recipiente com o celular (m) e meça o diâmetro do cilindro onde o fio se enrola (R é a metade). Se possível, pese o cilindro (M).</li>
+        <li>Prenda o fio ao cilindro, enrole-o em voltas lado a lado e ajuste o comprimento para que o recipiente chegue à almofada antes de o fio desenrolar todo.</li>
+        <li>Calce o celular no recipiente, toque em Iniciar e pendure o recipiente, segurando o cilindro. Espere 5 s com tudo parado.</li>
+        <li>Solte o cilindro sem empurrar. Quando o recipiente parar sobre a almofada, toque em Parar.</li>
+        <li>Na aba Análise, digite m e R, confira o trecho de análise, dê um nome à medida e registre. Acrescente moedas, pese de novo e repita.</li>
+      </ol>
+
+      <h4>Valores típicos</h4>
+      <div class="tabwrap">
+      <table class="tab num">
+        <tr><th>Volante (fio no próprio cilindro)</th><th>M (kg)</th><th>I = M·R²/2 (kg·m²)</th><th>a prevista com m = 250 g (m/s²)</th><th>tempo para descer 1 m (s)</th></tr>
+        <tr><td>Aço, R = 4 cm, 5 cm de comprimento</td><td>1,97</td><td>1,6 × 10⁻³</td><td>1,98</td><td>1,0</td></tr>
+        <tr><td>Aço, R = 5 cm, 4 cm de comprimento</td><td>2,47</td><td>3,1 × 10⁻³</td><td>1,65</td><td>1,1</td></tr>
+        <tr><td>Madeira, R = 10 cm, 2 cm de espessura</td><td>0,38</td><td>1,9 × 10⁻³</td><td>5,59</td><td>0,6</td></tr>
+      </table>
+      </div>
+      <p class="obs">Valores calculados sem atrito, com g = 9,8 m/s². O disco de madeira tem momento de inércia parecido com o do cilindro de aço, mas é leve demais para um recipiente de 250 g: a aceleração fica perto de g e o resultado, muito incerto. Nesse caso, enrole o fio num eixo de raio menor, preso ao disco, e informe os dois raios.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 1</span>
+        <h3>Uma medida e a teoria</h3>
+        <p>Medir M e R e calcular o momento de inércia teórico, M·R²/2. Prever a aceleração da queda para o recipiente com o celular, a = g/(1 + M/(2m)), antes de medir. Fazer cinco medidas com a mesma massa e comparar a média de I com o valor teórico. Discutir as razões da diferença e por que o valor medido tende a ficar acima do teórico.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>Torque em função da aceleração angular</h3>
+        <p>Como no roteiro com a simulação, variar a força que puxa o fio, agora acrescentando moedas ao recipiente: pelo menos cinco massas, de preferência numa faixa larga (por exemplo, de 150 g a 500 g). Com o modelo afim, obter o momento de inércia pela inclinação da reta τ × α e o torque de atrito pelo coeficiente linear. Comparar com o valor de uma medida isolada e com a teoria, e explicar o significado físico de cada coeficiente.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>Acelerômetro e cronômetro</h3>
+        <p>Medir a altura de queda h com a trena e cronometrar a descida, como no roteiro do caderno: supondo aceleração constante, h = a·t²/2, e então I = m·R²·(g·t²/(2h) − 1). Comparar o tempo cronometrado com o tempo de descida indicado pelo aplicativo e os dois valores de I. Calcular quanto um erro de 0,1 s no cronômetro altera I e discutir qual método é mais preciso.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>Para onde vai a energia</h3>
+        <p>Com a velocidade final v do recipiente (gráfico da velocidade, no fim da descida) e a altura descida h, calcular a energia potencial perdida, m·g·h, a energia cinética do recipiente, m·v²/2, e a energia de rotação do cilindro, I·ω²/2, com ω = v/R. Verificar a conservação da energia e discutir que fração dela fica no cilindro. O que muda se o recipiente for mais pesado?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 5</span>
+        <h3>A mesma massa, outra inércia</h3>
+        <p>Se houver dois volantes de mesma massa e raios diferentes, ou um disco onde se possam prender massas perto do eixo ou na borda, medir I nas duas situações. Responder, com os dados, como se pode aumentar o momento de inércia de um corpo sem variar a sua massa.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Ler o gráfico antes dos números</h3>
+        <p>No gráfico da aceleração, pedir aos estudantes que identifiquem o repouso (leitura zero), a soltura, o patamar da descida e o choque na almofada, e que estimem a aceleração do patamar com uma régua. Por que o patamar é plano? O que o tornaria inclinado?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>Onde o resultado é sensível</h3>
+        <p>Como I = m·R²·(g/a − 1), um erro relativo em a se amplia pelo fator (g/a)/(g/a − 1). Calcular esse fator para a = g/2, g/5 e 0,8·g e discutir por que o volante deve ser pesado em comparação com o recipiente. Comparar também o efeito de um erro de 0,1 mm no raio, que entra ao quadrado.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>Incerteza com um algarismo significativo</h3>
+        <p>O aplicativo escreve a aceleração e o momento de inércia com a incerteza (a flutuação do sinal no trecho) arredondada para um algarismo significativo e o valor na mesma casa decimal. Comparar essa incerteza com a dispersão de cinco medidas repetidas e com a diferença em relação à teoria: qual delas domina?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 4</span>
+        <h3>Uma medida ou uma reta?</h3>
+        <p>Comparar o momento de inércia de cada medida registrada com a inclinação da reta τ × α. Se os valores isolados diminuem quando a massa aumenta, o atrito no eixo é a causa provável: discutir por quê, usando τ = I·α + τ<sub>a</sub>. Observar também que, com massas numa faixa estreita, a inclinação da reta fica muito sensível a pequenos erros em cada ponto.</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>
