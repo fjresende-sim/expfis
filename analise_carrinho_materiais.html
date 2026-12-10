@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do Movimento de um Carrinho — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.grade th{text-align:center;font-size:.88rem}
+  .conteudo table.grade th:first-child{text-align:left}
+  .conteudo table.grade td{border:1px solid var(--line);height:2.3em}
+  .conteudo table.grade td:first-child{border-left:none;white-space:nowrap}
+  .conteudo table.grade td:last-child{border-right:none}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo h5{font-size:1.02rem;font-weight:600;margin:20px 0 8px;color:var(--exp);
+    padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .conteudo li{margin-bottom:4px}
+  .conteudo ol.itens{list-style:none;margin-left:4px}
+  .conteudo ol.itens li{padding-left:1.8em;text-indent:-1.8em}
+  .conteudo ol.itens li p{text-indent:0}
+  .conteudo ol.itens b.l{display:inline-block;width:1.8em;text-indent:0}
+  .tabwrap{overflow-x:auto}
+  .quadro{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0 12px;background:#f7fbfa}
+  .quadro p{margin-bottom:6px;font-size:.96rem}
+  .quadro p:last-child{margin-bottom:0}
+  .cuidado{border-left:3px solid #e65100;background:#fff6ef;border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0 12px;font-size:.95rem;line-height:1.6}
+  figure{margin:12px 0 14px}
+  figure svg{width:100%;height:auto;display:block;max-width:600px;margin:0 auto}
+  figcaption{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:6px}
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+  @media print{
+    body{padding:0;font-size:12pt} header .abrir,.crumbs{display:none}
+    details.topico{border:none;break-inside:auto} details.topico summary::before{content:''}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do movimento de um carrinho — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, o roteiro “O carrinho na rampa”, outros experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_carrinho.html">Abrir aplicativo →</a>
+  </header>
+
+  <!-- ===================== DESCRIÇÃO ===================== -->
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>O aplicativo lê o acelerômetro do celular, preso deitado sobre um carrinho, durante o movimento em uma pista horizontal ou inclinada. Com o carrinho parado nos primeiros segundos, ele mede a aceleração da gravidade e a inclinação da pista. Depois, obtém a aceleração do carrinho ao longo da pista e identifica as fases em que ele acelera ou freia.</p>
+      <p>O estudante escolhe um trecho de análise, arrastando sobre o gráfico da aceleração ou usando o botão “Analisar” de uma fase. Para esse trecho, o aplicativo informa a aceleração média, com incerteza, a variação da velocidade, a distância percorrida e a desaceleração devida às resistências ao movimento. Traça também os gráficos da velocidade e da posição em função do tempo e, se o estudante pedir, mostra no gráfico a aceleração prevista pelo modelo sem resistências.</p>
+      <p>Cada medida pode ser registrada. Com duas ou mais medidas, o aplicativo mostra o gráfico da aceleração em função do seno da inclinação, ao qual se pode associar um modelo proporcional ou afim. Depois de registrada, cada medida pode ser baixada ou enviada (por exemplo, por e-mail ou aplicativo de mensagens) como arquivo CSV. Em outro aparelho, “Importar dados” abre o arquivo e reproduz a mesma análise; importados de uma vez, vários arquivos entram direto nas medidas registradas, o que permite apresentar no computador as medidas feitas pelos grupos.</p>
+
+      <h4>Modelo físico</h4>
+      <p>O acelerômetro não mede a aceleração do celular, mas a força por unidade de massa que o apoio exerce sobre ele. Em uma pista de inclinação θ, com o eixo x ao longo da pista e apontando para baixo, a leitura nessa direção é</p>
+      <p class="eqp">f<sub>x</sub> = a − g·sen θ</p>
+      <p>Com o carrinho parado, a leitura vale −g·sen θ, embora ele não acelere. Com o carrinho descendo livremente e sem resistências, a leitura é nula, embora ele acelere a g·sen θ. A aceleração do carrinho é, portanto, a variação da leitura em relação ao repouso:</p>
+      <p class="eqp">a = f<sub>x</sub> − f<sub>x</sub>(repouso)</p>
+      <p>Por isso a calibração é feita com o carrinho parado na própria pista. O aplicativo calcula a média da leitura entre 1 s e 4 s após o início: o módulo dessa média é g, e a sua componente ao longo da direção do movimento, dividida por g, é sen θ. A direção do movimento é encontrada nos próprios dados, como a direção, no plano da tela, em que a leitura mais varia; assim, o celular pode ficar girado sobre o carrinho.</p>
+      <p>As rodas rolam sem escorregar: o atrito no contato com a pista não dissipa energia, e não há um coeficiente de atrito a medir. O que freia o carrinho são as resistências ao movimento (resistência ao rolamento, atrito nos eixos e resistência do ar), que o modelo reúne numa desaceleração a<sub>r</sub>, sempre contrária ao movimento. Para um carrinho solto na pista,</p>
+      <p class="eqp">a = g·sen θ − a<sub>r</sub> &nbsp;&nbsp;(descendo) &nbsp;&nbsp;&nbsp;&nbsp; a = g·sen θ + a<sub>r</sub> &nbsp;&nbsp;(subindo)</p>
+      <p>Em pista horizontal, a frenagem livre tem a = −a<sub>r</sub>. Num carrinho de boa qualidade, a<sub>r</sub> é de algumas centésimas a poucos décimos de m/s². Para o carrinho de massa M, com o celular, puxado por um fio que passa por uma polia e sustenta uma massa m, o modelo sem resistências prevê</p>
+      <p class="eqp">a = m·g/(M + m)</p>
+      <p>A velocidade e a posição vêm da integração numérica da aceleração:</p>
+      <p class="eqp">v(t) = ∫ a dt &nbsp;&nbsp;&nbsp;&nbsp; x(t) = ∫ v dt</p>
+
+      <h4>Parâmetros</h4>
+      <div class="tabwrap">
+      <table class="tab">
+        <tr><th>Grandeza</th><th>Faixa / valor</th><th>Observação</th></tr>
+        <tr><td>Calibração no repouso</td><td>de 1 s a 4 s</td><td>o carrinho precisa ficar parado na posição de partida; dela saem g e a inclinação da pista</td></tr>
+        <tr><td>Suavização</td><td>0,02 a 1 s (padrão 0,16 s)</td><td>largura da média móvel usada para traçar a curva e identificar as fases</td></tr>
+        <tr><td>Limiar das fases</td><td>0,05 a 2,00 m/s² (padrão 0,20 m/s²)</td><td>acelerações acima dele, por mais de 0,2 s, formam uma fase de aceleração ou de frenagem</td></tr>
+        <tr><td>Trecho de análise</td><td>escolhido pelo estudante</td><td>de início, é a primeira fase do movimento, sem as bordas</td></tr>
+        <tr><td>Massa do carrinho com o celular, M, e massa suspensa, m</td><td>digitadas pelo estudante</td><td>opcionais, em pista horizontal; com elas, o aplicativo mostra a aceleração do modelo sem resistências</td></tr>
+        <tr><td>Sentido do eixo x</td><td>para baixo, se θ &gt; 1,5°</td><td>em pista horizontal, aponta no sentido do primeiro movimento do carrinho</td></tr>
+        <tr><td>Duração máxima do registro</td><td>5 min</td><td>cerca de 60 leituras por segundo no navegador</td></tr>
+      </table>
+      </div>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">Supõe-se que a tela do celular esteja paralela à pista, que a pista seja reta e que o celular não se desloque sobre o carrinho. A aceleração média do trecho é calculada com o sinal sem suavização, e a incerteza indicada é a flutuação do sinal suavizado dentro do trecho; ela inclui a vibração das rodas e aumenta se o trecho abranger as bordas de uma fase. A velocidade e a posição são obtidas por integração, sem correções, e os erros se acumulam com o tempo. O choque no fim da pista dura menos que o intervalo entre leituras e não é bem registrado: depois dele, a velocidade e a posição indicadas não são confiáveis. O modelo não considera a inércia de rotação das rodas. O acesso ao sensor exige endereço seguro (https), e no iPhone o navegador pede autorização ao tocar em Iniciar.</p>
+    </div>
+  </details>
+
+  <!-- ===================== ROTEIRO ===================== -->
+  <details class="topico">
+    <summary>Roteiro: O carrinho na rampa</summary>
+    <div class="conteudo">
+      <p>Nesta atividade você vai medir a aceleração de um carrinho que desce uma rampa, para várias inclinações, usando o acelerômetro do celular. Com as medidas, vai testar o modelo a = g·sen θ, obter o valor de g e descobrir o que o acelerômetro realmente mede.</p>
+
+      <h5>Objetivos e material</h5>
+      <div class="quadro">
+        <p><b>Objetivo:</b> medir a aceleração do carrinho em rampas de inclinações diferentes, comparar com o modelo sem resistências, obter g e estimar a desaceleração devida às resistências.</p>
+        <p><b>Material (grupo de 3):</b> celular com o aplicativo aberto (expfis.netlify.app); carrinho de rodas livres; prancha ou trilho reto, de 1 m ou mais; livros ou calços; elástico ou fita para prender o celular; almofada ou espuma como anteparo; trena; papel milimetrado.</p>
+        <p><b>Tarefas:</b> A cuida do aplicativo e anota; B segura e solta o carrinho; C mede o desnível e ampara o carrinho no fim da rampa.</p>
+      </div>
+      <p class="cuidado"><b>Cuidado:</b> prenda bem o celular ao carrinho e nunca solte o carrinho sem o anteparo macio no fim da rampa e sem alguém pronto para ampará-lo.</p>
+
+      <h5>Parte 1 — Predizer</h5>
+      <p>Responda individualmente, antes de medir.</p>
+      <ol class="itens">
+        <li><b class="l">a)</b> O carrinho fica parado no alto da rampa, é solto e desce até o anteparo. Esboce, nos eixos da Figura 1, a aceleração do carrinho e a leitura do acelerômetro ao longo da pista.</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 560 300" role="img" aria-label="Dois pares de eixos vazios em função do tempo, divididos nas fases parado, descendo e parado: no primeiro, a aceleração do carrinho; no segundo, a leitura do acelerômetro ao longo da pista">
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="120" y="14">Parado no alto</text><text x="290" y="14">Descendo</text><text x="465" y="14">Parado no anteparo</text>
+          </g>
+          <g stroke="#c5ced6" stroke-dasharray="3 4">
+            <line x1="190" y1="22" x2="190" y2="282"/><line x1="390" y1="22" x2="390" y2="282"/>
+          </g>
+          <g stroke="#5c6b7a" stroke-width="1.5" fill="none">
+            <line x1="50" y1="25" x2="50" y2="135"/><line x1="50" y1="80" x2="545" y2="80"/>
+            <line x1="50" y1="165" x2="50" y2="282"/><line x1="50" y1="222" x2="545" y2="222"/>
+          </g>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="30" y="36">a</text><text x="550" y="98">t</text>
+            <text x="26" y="176">f<tspan font-size="12" dy="4">x</tspan></text><text x="550" y="240">t</text>
+            <text x="22" y="85" font-size="14">0</text><text x="22" y="227" font-size="14">0</text>
+          </g>
+        </svg>
+        <figcaption>Figura 1 — Eixos para as previsões: acima, a aceleração do carrinho; abaixo, a leitura do acelerômetro ao longo da pista. Reproduza-os no papel e esboce as duas curvas.</figcaption>
+      </figure>
+      <ol class="itens">
+        <li><b class="l">b)</b> Um celular parado não acelera. Sobre uma mesa horizontal, o que o acelerômetro marca na vertical? E parado sobre a rampa, o que ele marca ao longo da pista? Escreva sua hipótese.</li>
+        <li><b class="l">c)</b> Uma rampa de 1,20 m de comprimento tem uma das extremidades 20 cm acima da outra. Estime a aceleração do carrinho e o tempo de descida.</li>
+        <li><b class="l">d)</b> Se o desnível dobrar, a aceleração dobra? E o tempo de descida, cai à metade?</li>
+        <li><b class="l">e)</b> A aceleração depende da massa do carrinho? O que mudaria com um celular mais pesado?</li>
+      </ol>
+
+      <h5>Parte 2 — Medir</h5>
+      <p>Monte a rampa como na Figura 2 e faça medidas com pelo menos quatro desníveis diferentes, entre 5 cm e 30 cm para cada metro de rampa.</p>
+      <figure>
+        <svg viewBox="0 0 560 230" role="img" aria-label="Rampa apoiada sobre calços em uma das extremidades, com o carrinho e o celular deitado sobre ele, e um anteparo macio na extremidade baixa; estão indicados o comprimento L da rampa, o desnível h e o ângulo teta">
+          <line x1="20" y1="200" x2="545" y2="200" stroke="#9aa7b3" stroke-width="2"/>
+          <rect x="60" y="104" width="50" height="96" fill="#eef4fb" stroke="#9aa7b3" stroke-width="1.5"/>
+          <g stroke="#9aa7b3" stroke-width="1"><line x1="60" y1="128" x2="110" y2="128"/><line x1="60" y1="152" x2="110" y2="152"/><line x1="60" y1="176" x2="110" y2="176"/></g>
+          <line x1="60" y1="90" x2="500" y2="200" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(215,128.6) rotate(14.04)">
+            <rect x="-36" y="-27" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="-22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <rect x="-28" y="-34" width="56" height="6" rx="2" fill="#1e2a36"/>
+          </g>
+          <rect x="497" y="168" width="30" height="32" rx="9" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/>
+          <g stroke="#5c6b7a" stroke-width="1" stroke-dasharray="4 3"><line x1="36" y1="90" x2="36" y2="200"/><line x1="30" y1="90" x2="60" y2="90"/></g>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="20" y="150">h</text><text x="330" y="146">L</text><text x="395" y="195">θ</text>
+          </g>
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="232" y="72">celular deitado</text><text x="85" y="218">calços</text><text x="512" y="160">anteparo</text>
+          </g>
+        </svg>
+        <figcaption>Figura 2 — Montagem: a rampa de comprimento L, apoiada em calços que produzem o desnível h, o carrinho com o celular e o anteparo macio.</figcaption>
+      </figure>
+      <ol>
+        <li>Meça o comprimento L da rampa, entre os dois pontos de apoio, e o desnível h entre eles.</li>
+        <li>Prenda o celular deitado sobre o carrinho, com a tela para cima. Ponha o carrinho no alto da rampa e segure-o pelo corpo, sem tocar no celular.</li>
+        <li>Toque em <b>Iniciar medida</b> (no iPhone, autorize o acesso ao sensor de movimento) e mantenha o carrinho parado por 5 s.</li>
+        <li>Solte o carrinho sem empurrar. Quando ele parar no anteparo, toque em <b>Parar</b> sem levantar o celular.</li>
+        <li>Confira no gráfico se o trecho de análise cobre apenas a descida, sem as bordas e sem o choque; se for preciso, arraste sobre o gráfico para escolher outro trecho.</li>
+        <li>Anote a inclinação, a aceleração média e a desaceleração devida às resistências. Dê um nome à medida (por exemplo, “h = 20 cm”) e toque em <b>Registrar dados</b>.</li>
+        <li>Mude o desnível e repita. Em uma das inclinações, faça três medidas, para avaliar a repetibilidade.</li>
+      </ol>
+      <div class="tabwrap">
+      <table class="tab grade">
+        <tr><th>Medida</th><th>Desnível, h (cm)</th><th>Inclinação pela trena, θ (°)</th><th>Inclinação pelo aplicativo, θ (°)</th><th>Aceleração, a (m/s²)</th><th>Desaceleração devida às resistências, a<sub>r</sub> (m/s²)</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      </div>
+      <p>A inclinação pela trena vem de sen θ = h/L. Anote também o valor de g medido no repouso e, em uma das medidas, a distância percorrida, Δx, com o trecho de análise indo da largada até pouco antes do choque.</p>
+
+      <h5>Parte 3 — Analisar</h5>
+      <ol class="itens">
+        <li><b class="l">a)</b> <b>Inclinação.</b> A inclinação medida pelo aplicativo concorda com a obtida pela trena? Qual das duas você considera mais confiável, e por quê?</li>
+        <li><b class="l">b)</b> <b>Modelo sem resistências.</b> Para cada medida, calcule g·sen θ e compare com a aceleração medida. Marque “Mostrar o modelo sem resistências” no aplicativo. A aceleração medida fica acima ou abaixo do modelo? A diferença é maior que a incerteza?</li>
+        <li><b class="l">c)</b> <b>Gráfico em papel milimetrado.</b> Faça o gráfico da aceleração, a, em função de sen θ, com as barras de incerteza. Trace a reta que melhor representa os pontos e obtenha a sua inclinação e o ponto em que ela corta o eixo vertical.</li>
+        <li><b class="l">d)</b> <b>Modelos no aplicativo.</b> No gráfico das medidas registradas, escolha o modelo proporcional e depois o modelo afim. Compare os coeficientes com os que você obteve no papel. Qual dos dois modelos representa melhor os pontos?</li>
+        <li><b class="l">e)</b> <b>O valor de g.</b> O coeficiente que multiplica sen θ concorda, dentro da incerteza, com g = 9,78 m/s² e com o valor medido pelo celular no repouso?</li>
+        <li><b class="l">f)</b> <b>As resistências.</b> Se a<sub>r</sub> não depende da inclinação, o modelo com resistências é a = g·sen θ − a<sub>r</sub>. O que o termo constante do modelo afim informa? Compare-o com os valores de a<sub>r</sub> da tabela.</li>
+        <li><b class="l">g)</b> <b>A distância percorrida.</b> Compare Δx, obtida pelo aplicativo, com a distância medida pela trena entre a largada e o anteparo.</li>
+        <li><b class="l">h)</b> Descreva a forma dos gráficos de v(t) e de x(t) durante a descida. Elas são as esperadas para um movimento com aceleração constante?</li>
+      </ol>
+
+      <h5>Parte 4 — Refletir</h5>
+      <ol class="itens">
+        <li><b class="l">a)</b> Volte à sua hipótese do item 1b: o que um acelerômetro realmente mede? Por que a calibração precisa ser feita com o carrinho parado na própria rampa?</li>
+        <li><b class="l">b)</b> O aplicativo dá o mesmo resultado com o celular girado sobre o carrinho. Como ele encontra a direção do movimento?</li>
+        <li><b class="l">c)</b> As três medidas feitas na mesma inclinação concordam dentro da incerteza indicada? O que essa incerteza representa?</li>
+        <li><b class="l">d)</b> O modelo não considera a rotação das rodas. Esse efeito faria a aceleração medida ficar acima ou abaixo de g·sen θ? Ele poderia ser confundido com as resistências?</li>
+        <li><b class="l">e)</b> Como você levaria esta atividade a uma turma de 40 alunos do Ensino Médio, com um único carrinho?</li>
+      </ol>
+
+      <h5>Entrega</h5>
+      <p>Cada grupo entrega:</p>
+      <ul>
+        <li>as previsões da Parte 1, feitas antes da medida;</li>
+        <li>a tabela da Parte 2 e o gráfico em papel milimetrado;</li>
+        <li>as capturas de tela do aplicativo (gráfico da aceleração de uma das medidas e gráfico das medidas registradas, com o modelo escolhido);</li>
+        <li>as respostas das Partes 3 e 4.</li>
+      </ul>
+      <p><b>Pergunta final</b>, em um parágrafo: as medidas sustentam o modelo a = g·sen θ? Que valor de g vocês obtiveram, com que incerteza, e o que limita a qualidade desse resultado?</p>
+    </div>
+  </details>
+
+  <!-- ===================== OUTROS EXPERIMENTOS ===================== -->
+  <details class="topico">
+    <summary>Outros experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>O empurrão e a frenagem na pista horizontal</h3>
+        <p>Com o carrinho parado sobre uma mesa ou um piso horizontal, esperar a calibração, empurrá-lo na direção da pista, sem tocar no celular, e soltá-lo para que siga livre até parar. O gráfico mostra duas fases: a aceleração durante o empurrão e a frenagem causada pelas resistências ao movimento. Usar o botão “Analisar” da frenagem e anotar a desaceleração devida às resistências, a<sub>r</sub> = −a. Repetir com empurrões mais fortes e mais fracos e verificar se a desaceleração depende da velocidade atingida. Repetir sobre outra superfície, como um tapete, e com uma carga sobre o carrinho, e discutir de que as resistências dependem. Comparar com a placa que desliza, na Experiência “Análise do deslizamento”: por que a desaceleração do carrinho é tão menor?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>A segunda lei de Newton com a massa suspensa</h3>
+        <p>Em pista horizontal, prender ao carrinho um fio que passa por uma polia na borda da mesa e sustenta uma massa suspensa. Medir a massa do carrinho com o celular, M, e a massa suspensa, m, e digitá-las no aplicativo, que mostra a aceleração do modelo sem resistências, m·g/(M + m). Soltar o carrinho depois da calibração e analisar o trecho anterior à chegada da massa ao chão. Repetir para vários valores de m e fazer o gráfico da aceleração em função de m/(M + m). Discutir por que a aceleração medida fica um pouco abaixo da prevista e o que a diferença revela sobre as resistências.</p>
+        <figure>
+          <svg viewBox="0 50 560 190" role="img" aria-label="Carrinho com o celular deitado sobre uma mesa horizontal, puxado por um fio que passa por uma polia na borda da mesa e sustenta uma massa suspensa; um anteparo macio antes da polia; M é a massa do carrinho com o celular, m a massa suspensa e d a distância que a massa suspensa pode descer até o chão" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="226" x2="545" y2="226" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="226" x2="20" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="226" x2="36" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="226" x2="52" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="226" x2="68" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="226" x2="84" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="226" x2="100" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="226" x2="116" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="226" x2="132" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="226" x2="148" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="226" x2="164" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="226" x2="180" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="226" x2="196" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="226" x2="212" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="226" x2="228" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="226" x2="244" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="226" x2="260" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="226" x2="276" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="226" x2="292" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="226" x2="308" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="226" x2="324" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="348" y1="226" x2="340" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="364" y1="226" x2="356" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="380" y1="226" x2="372" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="396" y1="226" x2="388" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="412" y1="226" x2="404" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="428" y1="226" x2="420" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="444" y1="226" x2="436" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="460" y1="226" x2="452" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="476" y1="226" x2="468" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="492" y1="226" x2="484" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="508" y1="226" x2="500" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="524" y1="226" x2="516" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="540" y1="226" x2="532" y2="234" stroke="#b8c2cc" stroke-width="1"/><rect x="40" y="110" width="420" height="8" fill="#c9d2da"/><rect x="62" y="118" width="8" height="108" fill="#c9d2da"/><rect x="420" y="118" width="8" height="108" fill="#c9d2da"/><rect x="452" y="104" width="8" height="18" fill="#9aa7b3"/><circle cx="470" cy="103" r="12" fill="#fff" stroke="#5c6b7a" stroke-width="1.6"/><circle cx="470" cy="103" r="2.5" fill="#5c6b7a"/><rect x="120" y="84" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="134" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="178" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="128" y="77" width="56" height="6" rx="2" fill="#1e2a36"/><line x1="192" y1="91" x2="470" y2="91" stroke="#5c6b7a" stroke-width="1.4"/><line x1="482" y1="103" x2="482" y2="150" stroke="#5c6b7a" stroke-width="1.4"/><rect x="470" y="150" width="24" height="30" rx="2" fill="#8a99a8"/><rect x="404" y="96" width="22" height="14" rx="5" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/><text x="156" y="66" text-anchor="middle" font-size="11" fill="#5c6b7a">carrinho com o celular deitado</text><text x="415" y="88" text-anchor="middle" font-size="11" fill="#5c6b7a">anteparo</text><text x="470" y="78" text-anchor="middle" font-size="11" fill="#5c6b7a">polia</text><text x="156" y="128" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">M</text><text x="504" y="170" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">m</text><line x1="496" y1="180" x2="530" y2="180" stroke="#e65100" stroke-dasharray="3 3"/><line x1="524" y1="181" x2="524" y2="225" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCF)" marker-end="url(#setaCF)"/><text x="530" y="208" text-anchor="start" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">d</text></svg>
+          <figcaption>Figura 3 — Montagem com a massa suspensa: o carrinho de massa <i>M</i>, com o celular, puxado pelo fio que passa pela polia e sustenta a massa <i>m</i>; <i>d</i> é a distância que <i>m</i> desce até o chão.</figcaption>
+        </figure>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>Subir e descer a rampa</h3>
+        <p>Na rampa inclinada, depois da calibração com o carrinho parado na parte baixa, dar um empurrão rampa acima e deixá-lo subir, parar e descer. Escolher um trecho de análise na subida livre e outro na descida. Como o eixo x aponta para baixo, a aceleração é positiva nos dois trechos, mas maior na subida, em que as resistências e a gravidade agem no mesmo sentido. A média dos dois valores é g·sen θ, e a metade da diferença é a<sub>r</sub>: uma única medida separa o efeito da gravidade do efeito das resistências.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ===================== ESTRATÉGIAS ===================== -->
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Prever — medir — comparar</h3>
+        <p>As previsões da Parte 1 são feitas antes de qualquer medida, e cada estudante registra a sua. Muitos esperam que o acelerômetro marque zero com o carrinho parado na rampa e g·sen θ durante a descida. O sensor mostra o contrário: a leitura ao longo da pista é g·sen θ, em módulo, no repouso, e quase nula na descida. Esse confronto torna visível a ideia de que o acelerômetro mede a força do apoio, e não a aceleração.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>A escolha do trecho de análise</h3>
+        <p>O resultado depende do trecho escolhido. As bordas de uma fase, alargadas pela suavização, e o choque no fim da pista não pertencem ao movimento que o modelo descreve. Vale pedir aos estudantes que ampliem e reduzam o trecho e observem como mudam a aceleração média e a incerteza, e que justifiquem o critério adotado. A opção “Ampliar o trecho de análise” pode ser desmarcada para ver o registro inteiro.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>Áreas sob os gráficos</h3>
+        <p>A variação da velocidade no trecho é a área sob o gráfico de a(t), e a distância percorrida é a área sob o gráfico de v(t). Com a aceleração média e a duração do trecho, os estudantes podem calcular Δv = a·Δt e, para a partida do repouso, Δx = a·Δt²/2, e comparar com os valores que o aplicativo obtém por integração numérica e com a distância medida pela trena.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 4</span>
+        <h3>Modelo proporcional ou afim</h3>
+        <p>O modelo sem resistências prevê uma reta que passa pela origem, a = g·sen θ. Com resistências, a reta é deslocada para baixo, e o modelo afim a representa melhor. A escolha entre os dois é do estudante e deve ser justificada pelos dados: o termo constante do modelo afim é diferente de zero dentro da incerteza? Fazer primeiro o gráfico em papel milimetrado ajuda a perceber o que cada coeficiente significa antes de ler os valores na tela.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 5</span>
+        <h3>Incerteza com um algarismo significativo</h3>
+        <p>O aplicativo escreve cada resultado com a incerteza arredondada para um algarismo significativo e o valor arredondado na mesma casa decimal, por exemplo (1,5 ± 0,1) m/s². As medidas repetidas na mesma inclinação permitem comparar essa incerteza, que vem da flutuação do sinal dentro do trecho, com a dispersão entre medidas independentes.</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>

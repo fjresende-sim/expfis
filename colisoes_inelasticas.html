@@ -74,16 +74,69 @@
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
   details.limites p{margin-top:10px;font-size:.95rem;line-height:1.55;color:var(--muted)}
   .aviso{font-size:.88rem;color:var(--muted);margin-top:8px;line-height:1.5}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
+  .dica{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise de colisões inelásticas</h1>
     <p>Uma esfera solta sobre uma superfície rígida perde parte da energia a cada colisão. O microfone do celular registra o instante de cada impacto, e o intervalo entre dois impactos dá a altura do ressalto. Compare a altura de ressalto com a altura de queda e escolha um modelo.</p>
   </header>
 
-  <!-- 1. captura -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <div class="montagem">
+    <figure>
+      <svg class="fig-mont" viewBox="0 10 360 300" role="img" aria-label="Uma trena na vertical ao lado do ponto de impacto; a esfera é solta da altura h₀ e, depois do primeiro impacto, sobe até a altura h₁, menor; o celular está deitado na superfície, com o microfone perto do ponto de impacto; as alturas são medidas da superfície até a base da esfera" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="270" x2="345" y2="270" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="270" x2="20" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="270" x2="36" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="270" x2="52" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="270" x2="68" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="270" x2="84" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="270" x2="100" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="270" x2="116" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="270" x2="132" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="270" x2="148" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="270" x2="164" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="270" x2="180" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="270" x2="196" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="270" x2="212" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="270" x2="228" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="270" x2="244" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="270" x2="260" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="270" x2="276" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="270" x2="292" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="270" x2="308" y2="278" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="270" x2="324" y2="278" stroke="#b8c2cc" stroke-width="1"/><rect x="62" y="40" width="16" height="230" fill="#fff8e1" stroke="#b39b4a" stroke-width="1.2"/><line x1="62" y1="268" x2="74" y2="268" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="258" x2="70" y2="258" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="248" x2="70" y2="248" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="238" x2="70" y2="238" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="228" x2="70" y2="228" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="218" x2="74" y2="218" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="208" x2="70" y2="208" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="198" x2="70" y2="198" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="188" x2="70" y2="188" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="178" x2="70" y2="178" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="168" x2="74" y2="168" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="158" x2="70" y2="158" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="148" x2="70" y2="148" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="138" x2="70" y2="138" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="128" x2="70" y2="128" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="118" x2="74" y2="118" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="108" x2="70" y2="108" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="98" x2="70" y2="98" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="88" x2="70" y2="88" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="78" x2="70" y2="78" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="68" x2="74" y2="68" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="58" x2="70" y2="58" stroke="#b39b4a" stroke-width="0.8"/><line x1="62" y1="48" x2="70" y2="48" stroke="#b39b4a" stroke-width="0.8"/><text x="70" y="32" text-anchor="middle" font-size="11" fill="#5c6b7a">trena</text><path d="M140 92 L140 258 Q190 28 240 258 Q275 120 310 258" fill="none" stroke="#9aa7b3" stroke-dasharray="2 4"/><circle cx="140" cy="80" r="12" fill="#4a6782"/><rect x="114.5" y="69" width="13" height="22" rx="6" fill="#f3d9c4" stroke="#b0846a"/><rect x="152.5" y="69" width="13" height="22" rx="6" fill="#f3d9c4" stroke="#b0846a"/><circle cx="190" cy="131" r="12" fill="#4a6782" opacity="0.35"/><rect x="150" y="264" width="44" height="6" rx="2" fill="#1e2a36"/><text x="185" y="296" text-anchor="middle" font-size="11" fill="#5c6b7a">celular deitado, microfone perto do impacto</text><line x1="84" y1="92" x2="126" y2="92" stroke="#e65100" stroke-dasharray="3 3"/><line x1="100" y1="93" x2="100" y2="269" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCO)" marker-end="url(#setaCO)"/><text x="108" y="190" text-anchor="start" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">h₀</text><line x1="204" y1="143" x2="330" y2="143" stroke="#e65100" stroke-dasharray="3 3"/><line x1="324" y1="144" x2="324" y2="269" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCO)" marker-end="url(#setaCO)"/><text x="318" y="215" text-anchor="end" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">h₁</text></svg>
+      <figcaption>A esfera é solta da altura <i>h₀</i> e, depois do impacto, sobe até <i>h₁</i>. As alturas são medidas da superfície até a base da esfera. A trajetória aparece afastada na horizontal só para ficar visível: na prática, a esfera quica no mesmo lugar.</figcaption>
+    </figure>
+    <div>
+    <ol class="passos">
+      <li>Use uma superfície rígida, como uma bancada ou o piso, e uma trena fixada na vertical.</li>
+      <li>Deite o celular na superfície, com o microfone (em geral na borda inferior) perto do ponto onde a esfera vai cair.</li>
+      <li>Segure a esfera parada a uma altura entre 40 cm e 60 cm, medida a partir da base da esfera.</li>
+      <li>Na aba <b>Medida</b>, toque em <b>Ouvir pelo microfone</b> e solte a esfera, sem impulso. O registro termina sozinho depois de seis impactos ou quando a esfera para de quicar.</li>
+      <li>Faça silêncio durante o registro. Repita com outras esferas sobre a mesma superfície para comparar.</li>
+    </ol>
+    <p class="dica">Também é possível enviar uma gravação feita em outro aparelho, ou digitar alturas medidas com outro aplicativo, como o phyphox.</p>
+    </div>
+    </div>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="colisoes_inelasticas_materiais.html">Materiais didáticos</a>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
   <div class="panel">
     <div class="playbar">
       <button id="btnMic">● Ouvir pelo microfone</button>
@@ -121,7 +174,24 @@
       <input id="nome" placeholder="Nome da esfera (ex.: bola de golfe sobre a mesa)" aria-label="Nome da esfera">
       <button id="btnRegistrar" disabled>Registrar dados</button>
     </div>
+    <div class="acoes" style="margin-top:12px">
+      <button class="sec" id="btnManual">Digitar alturas</button>
+      <button class="sec" id="btnExemplo">Carregar exemplo</button>
+      <button class="sec" data-ir="analise">Ver a análise →</button>
+    </div>
+    <div class="manual" id="manual" hidden>
+      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
+      <div class="cells" id="cellsManual"></div>
+      <div class="registrar" style="margin-top:4px">
+        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
+        <button id="btnAddManual">Registrar</button>
+      </div>
+    </div>
   </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
 
   <!-- 3. gráfico e modelo -->
   <div class="panel">
@@ -136,18 +206,8 @@
         </select>
       </div>
       <div class="acoes">
-        <button class="sec" id="btnManual">Digitar alturas</button>
-        <button class="sec" id="btnExemplo">Carregar exemplo</button>
         <button class="sec" id="btnCSV">⬇ Baixar dados (CSV)</button>
         <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
-      </div>
-    </div>
-    <div class="manual" id="manual" hidden>
-      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
-      <div class="cells" id="cellsManual"></div>
-      <div class="registrar" style="margin-top:4px">
-        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
-        <button id="btnAddManual">Registrar</button>
       </div>
     </div>
     <div class="tbl" style="margin-top:14px">
@@ -172,6 +232,7 @@
       <p>No modelo proporcional, o coeficiente a é a fração de energia mecânica conservada em cada colisão, e o coeficiente de restituição é e = √a. O modelo afim admite um termo constante b, que a física do problema não prevê.</p>
     </details>
   </div>
+  </section>
 </div>
 
 <script>
@@ -541,9 +602,10 @@ $('btnAddManual').onclick = () => {
   if(h.filter(isFinite).length < 3){ status('Digite pelo menos três alturas consecutivas.', 'erro'); return; }
   adicionarSerie($('nomeManual').value.trim(), h, 'digitado');
   [0,1,2,3,4,5].forEach(k => $('hm'+k).value = ''); $('nomeManual').value = '';
+  irParaAba('analise');
 };
 // exemplo: bola de roll-on sobre madeira (Pinto e Saraiva, Gazeta de Física, 2023)
-$('btnExemplo').onclick = () => adicionarSerie('Exemplo: roll-on sobre madeira', [0.4325,0.3116,0.2245,0.1666,0.1248,0.0931], 'exemplo');
+$('btnExemplo').onclick = () => { adicionarSerie('Exemplo: roll-on sobre madeira', [0.4325,0.3116,0.2245,0.1666,0.1248,0.0931], 'exemplo'); irParaAba('analise'); };
 
 // exportação
 $('btnCSV').onclick = () => {
@@ -599,6 +661,15 @@ $('arquivo').onchange = e => lerArquivo(e.target.files[0]);
 $('limiar').oninput = atualizarCaptura;
 $('intervalo').oninput = atualizarCaptura;
 $('btnRegistrar').onclick = registrarCaptura;
+
+// ================= abas =================
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 $('modelo').onchange = atualizarGrafico;
 
 atualizarCaptura(); atualizarGrafico();

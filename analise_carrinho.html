@@ -79,43 +79,119 @@
   .resmodelo{font-size:.98rem;margin-top:10px;font-variant-numeric:tabular-nums}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  #cvVivo{margin:6px 0 4px}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .figs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 28px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
     <h1>Análise do movimento de um carrinho</h1>
     <p>O acelerômetro do celular, preso sobre o carrinho, registra o movimento em uma pista horizontal ou inclinada. O aplicativo mede a inclinação da pista e obtém a aceleração, a velocidade e a distância percorrida pelo carrinho.</p>
   </header>
 
-  <!-- 1. registro -->
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <div class="figs2">
+    <figure class="fig-larga">
+      <svg class="fig-mont" viewBox="0 55 560 175" role="img" aria-label="Rampa apoiada sobre calços em uma das extremidades, com o carrinho e o celular deitado sobre ele, e um anteparo macio na extremidade baixa; estão indicados o comprimento L da rampa, o desnível h e o ângulo teta">
+          <line x1="20" y1="200" x2="545" y2="200" stroke="#9aa7b3" stroke-width="2"/>
+          <rect x="60" y="104" width="50" height="96" fill="#eef4fb" stroke="#9aa7b3" stroke-width="1.5"/>
+          <g stroke="#9aa7b3" stroke-width="1"><line x1="60" y1="128" x2="110" y2="128"/><line x1="60" y1="152" x2="110" y2="152"/><line x1="60" y1="176" x2="110" y2="176"/></g>
+          <line x1="60" y1="90" x2="500" y2="200" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(215,128.6) rotate(14.04)">
+            <rect x="-36" y="-27" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="-22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <circle cx="22" cy="-10" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+            <rect x="-28" y="-34" width="56" height="6" rx="2" fill="#1e2a36"/>
+          </g>
+          <rect x="497" y="168" width="30" height="32" rx="9" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/>
+          <g stroke="#5c6b7a" stroke-width="1" stroke-dasharray="4 3"><line x1="36" y1="90" x2="36" y2="200"/><line x1="30" y1="90" x2="60" y2="90"/></g>
+          <g font-family="Cambria Math, Georgia, serif" font-size="17" fill="#1e2a36">
+            <text x="20" y="150">h</text><text x="330" y="146">L</text><text x="395" y="195">θ</text>
+          </g>
+          <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#5c6b7a" text-anchor="middle">
+            <text x="232" y="72">celular deitado</text><text x="85" y="218">calços</text><text x="512" y="160">anteparo</text>
+          </g>
+        </svg>
+      <figcaption>Pista inclinada: a rampa de comprimento <i>L</i>, apoiada em calços que produzem o desnível <i>h</i>, o carrinho com o celular deitado e um anteparo macio na extremidade baixa.</figcaption>
+    </figure>
+    <figure class="fig-larga">
+      <svg class="fig-mont" viewBox="0 50 560 190" role="img" aria-label="Carrinho com o celular deitado sobre uma mesa horizontal, puxado por um fio que passa por uma polia na borda da mesa e sustenta uma massa suspensa; um anteparo macio antes da polia; M é a massa do carrinho com o celular, m a massa suspensa e d a distância que a massa suspensa pode descer até o chão" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="226" x2="545" y2="226" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="226" x2="20" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="226" x2="36" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="226" x2="52" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="226" x2="68" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="226" x2="84" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="226" x2="100" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="226" x2="116" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="226" x2="132" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="226" x2="148" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="226" x2="164" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="226" x2="180" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="226" x2="196" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="226" x2="212" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="226" x2="228" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="226" x2="244" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="226" x2="260" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="226" x2="276" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="226" x2="292" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="226" x2="308" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="226" x2="324" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="348" y1="226" x2="340" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="364" y1="226" x2="356" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="380" y1="226" x2="372" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="396" y1="226" x2="388" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="412" y1="226" x2="404" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="428" y1="226" x2="420" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="444" y1="226" x2="436" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="460" y1="226" x2="452" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="476" y1="226" x2="468" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="492" y1="226" x2="484" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="508" y1="226" x2="500" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="524" y1="226" x2="516" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="540" y1="226" x2="532" y2="234" stroke="#b8c2cc" stroke-width="1"/><rect x="40" y="110" width="420" height="8" fill="#c9d2da"/><rect x="62" y="118" width="8" height="108" fill="#c9d2da"/><rect x="420" y="118" width="8" height="108" fill="#c9d2da"/><rect x="452" y="104" width="8" height="18" fill="#9aa7b3"/><circle cx="470" cy="103" r="12" fill="#fff" stroke="#5c6b7a" stroke-width="1.6"/><circle cx="470" cy="103" r="2.5" fill="#5c6b7a"/><rect x="120" y="84" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="134" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="178" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="128" y="77" width="56" height="6" rx="2" fill="#1e2a36"/><line x1="192" y1="91" x2="470" y2="91" stroke="#5c6b7a" stroke-width="1.4"/><line x1="482" y1="103" x2="482" y2="150" stroke="#5c6b7a" stroke-width="1.4"/><rect x="470" y="150" width="24" height="30" rx="2" fill="#8a99a8"/><rect x="404" y="96" width="22" height="14" rx="5" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/><text x="156" y="66" text-anchor="middle" font-size="11" fill="#5c6b7a">carrinho com o celular deitado</text><text x="415" y="88" text-anchor="middle" font-size="11" fill="#5c6b7a">anteparo</text><text x="470" y="78" text-anchor="middle" font-size="11" fill="#5c6b7a">polia</text><text x="156" y="128" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">M</text><text x="504" y="170" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">m</text><line x1="496" y1="180" x2="530" y2="180" stroke="#e65100" stroke-dasharray="3 3"/><line x1="524" y1="181" x2="524" y2="225" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCF)" marker-end="url(#setaCF)"/><text x="530" y="208" text-anchor="start" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">d</text></svg>
+      <figcaption>Pista horizontal, com o carrinho puxado por um fio que passa por uma polia e sustenta a massa suspensa <i>m</i>. <i>M</i> é a massa do carrinho com o celular. Só vale o trecho em que a massa ainda não chegou ao chão, depois de descer a distância <i>d</i>.</figcaption>
+    </figure>
+    </div>
+    <ol class="passos">
+      <li>Prenda o celular deitado sobre o carrinho, com a tela para cima. Ele pode ficar girado: o aplicativo descobre a direção do movimento.</li>
+      <li>Na aba <b>Medida</b>, toque em Iniciar e mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista.</li>
+      <li><b>Pista inclinada:</b> segure o carrinho sem tocar no celular e solte-o sem empurrar.<br><b>Pista horizontal:</b> empurre o carrinho na direção da pista, sem tocar no celular, e solte-o para que siga livre até parar. O registro mostra a aceleração durante o empurrão e a frenagem causada pelas resistências ao movimento. O carrinho também pode ser puxado por um fio ligado a uma massa suspensa.</li>
+      <li>Quando o carrinho parar, toque em Parar sem levantar o celular.</li>
+      <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
+    </ol>
+    <p class="dica">Para o carrinho puxado por um fio que passa por uma polia e sustenta uma massa suspensa, anote as duas massas: na aba <b>Análise</b>, o aplicativo mostra a aceleração prevista pelo modelo sem resistências.</p>
+    <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
   <div class="panel">
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
+      <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
       <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
     </div>
     <div class="relogio">
       <span class="t" id="relogio">0,0 s</span>
-      <span class="status" id="status">Prenda o celular deitado sobre o carrinho, com a tela para cima, e toque em Iniciar.</span>
+      <span class="status" id="status">Com o celular preso sobre o carrinho, toque em Iniciar.</span>
     </div>
-    <div class="dica">
-      <p>Depois de iniciar, mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista. Em seguida, ponha o carrinho em movimento:</p>
-      <ul>
-        <li><b>Pista inclinada:</b> segure o carrinho sem tocar no celular e solte-o sem empurrar.</li>
-        <li><b>Pista horizontal:</b> empurre o carrinho na direção da pista, sem tocar no celular, e solte-o para que siga livre até parar. O registro mostra a aceleração durante o empurrão e a frenagem causada pelo atrito. O carrinho também pode ser puxado por um fio ligado a uma massa suspensa.</li>
-      </ul>
-      <p>Quando o carrinho parar, toque em Parar sem levantar o celular.</p>
-    </div>
+    <canvas id="cvVivo" hidden aria-label="Aceleração do carrinho durante o registro"></canvas>
+    <p class="dica">Mantenha o carrinho parado nos primeiros 5 s. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
     <p class="aviso" id="aviso" hidden></p>
   </div>
+  </section>
 
-  <!-- 2. aceleração, fases e trecho de análise -->
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma medida para analisar. Faça o registro na aba <b>Medida</b> ou use “Importar dados”.</div>
+  </div>
   <div class="panel" id="painelAnalise" hidden>
     <canvas id="cvA" width="1000" height="320" aria-label="Aceleração do carrinho em função do tempo, com as fases do movimento e o trecho de análise"></canvas>
     <div class="opcoes">
       <label><input type="checkbox" id="zoom" checked> Ampliar o trecho de análise</label>
-      <label id="lblModelo"><input type="checkbox" id="verModelo"> Mostrar o modelo sem atrito</label>
+      <label id="lblModelo"><input type="checkbox" id="verModelo"> Mostrar o modelo sem resistências</label>
     </div>
     <p class="dica">Arraste sobre o gráfico para escolher o trecho de análise, ou use o botão “Analisar” de uma das fases.</p>
     <div class="controls">
@@ -145,23 +221,23 @@
       <div class="res"><div class="lbl">Duração do trecho, Δt</div><div class="val" id="rDt">—</div></div>
       <div class="res"><div class="lbl">Variação da velocidade, Δv</div><div class="val" id="rDv">—</div></div>
       <div class="res"><div class="lbl">Distância percorrida, Δx</div><div class="val" id="rDx">—</div></div>
-      <div class="res"><div class="lbl">Coeficiente de atrito equivalente, μ</div><div class="val" id="rMu">—</div></div>
+      <div class="res"><div class="lbl">Desaceleração devida às resistências, a<sub>r</sub></div><div class="val" id="rMu">—</div></div>
     </div>
-    <p class="dica">O coeficiente de atrito equivalente só tem significado se, no trecho, o carrinho se move livremente, sem empurrão nem fio.</p>
+    <p class="dica">A desaceleração devida às resistências só tem significado se, no trecho, o carrinho se move livremente, sem empurrão nem fio.</p>
 
     <h2 class="sub">Pista</h2>
     <div class="results">
       <div class="res"><div class="lbl">Inclinação da pista, θ</div><div class="val" id="rTheta">—</div></div>
       <div class="res"><div class="lbl">Gravidade medida no repouso, g</div><div class="val" id="rG">—</div></div>
       <div class="res"><div class="lbl">Componente da gravidade ao longo da pista, g·sen θ</div><div class="val" id="rGpar">—</div></div>
-      <div class="res" id="cardMassa" hidden><div class="lbl">Modelo sem atrito com massa suspensa, a</div><div class="val" id="rMassa">—</div></div>
+      <div class="res" id="cardMassa" hidden><div class="lbl">Modelo sem resistências com massa suspensa, a</div><div class="val" id="rMassa">—</div></div>
     </div>
     <p class="dica" id="infoEixo"></p>
     <div class="din" id="blocoMassas">
       <label class="campo" for="mCar">Massa do carrinho com o celular, M (g) <input id="mCar" inputmode="decimal" autocomplete="off" placeholder="ex.: 650"></label>
       <label class="campo" for="mSus">Massa suspensa, m (g) <input id="mSus" inputmode="decimal" autocomplete="off" placeholder="ex.: 50"></label>
     </div>
-    <p class="dica" id="dicaMassas">Para o carrinho puxado por um fio que passa por uma polia e sustenta uma massa suspensa: com as duas massas informadas, o aplicativo mostra a aceleração prevista pelo modelo sem atrito.</p>
+    <p class="dica" id="dicaMassas">Para o carrinho puxado por um fio que passa por uma polia e sustenta uma massa suspensa: com as duas massas informadas, o aplicativo mostra a aceleração prevista pelo modelo sem resistências.</p>
 
     <div class="graphs">
       <canvas id="cvV" width="490" height="260" aria-label="Velocidade do carrinho em função do tempo"></canvas>
@@ -171,8 +247,10 @@
     <div class="registrar">
       <input id="nome" placeholder="Nome da medida (ex.: rampa com 2 livros)" aria-label="Nome da medida">
       <button id="btnRegistrar">Registrar dados</button>
-      <button class="sec" id="btnCSV">⬇ Baixar dados desta medida (CSV)</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
     </div>
+    <p class="dica"><b>Para baixar ou enviar os dados, é preciso primeiro registrar a medida</b>, com o nome que ela vai levar no arquivo. Em outro aparelho, “Importar dados” abre o arquivo e reproduz a mesma análise; vários arquivos importados de uma vez entram direto nas medidas registradas.</p>
   </div>
 
   <!-- 3. medidas registradas -->
@@ -180,7 +258,7 @@
     <h2>Medidas registradas</h2>
     <div class="tbl">
       <table>
-        <thead><tr><th class="esq">Medida</th><th>Inclinação da pista, θ (°)</th><th>Aceleração no trecho, a (m/s²)</th><th>Coeficiente de atrito equivalente, μ</th><th></th></tr></thead>
+        <thead><tr><th class="esq">Medida</th><th>Inclinação da pista, θ (°)</th><th>Aceleração no trecho, a (m/s²)</th><th>Desaceleração devida às resistências, a<sub>r</sub> (m/s²)</th><th></th></tr></thead>
         <tbody id="tbMedidas"></tbody>
       </table>
     </div>
@@ -205,18 +283,22 @@
     <details class="limites">
       <summary>O modelo e seus limites</summary>
       <ul>
-        <li>O acelerômetro mede a aceleração do celular <b>somada ao efeito da gravidade</b>. Com o carrinho parado em uma pista inclinada, ele indica g·sen θ ao longo da pista, embora o carrinho não acelere; com o carrinho descendo livremente e sem atrito, indica zero, embora o carrinho acelere a g·sen θ. A aceleração do carrinho é a <b>variação</b> da leitura em relação ao repouso. Por isso a calibração é feita com o carrinho parado na própria pista (média das leituras de 1 s a 4 s após o início).</li>
+        <li>O acelerômetro mede a aceleração do celular <b>somada ao efeito da gravidade</b>. Com o carrinho parado em uma pista inclinada, ele indica g·sen θ ao longo da pista, embora o carrinho não acelere; com o carrinho descendo livremente e sem resistências, indica zero, embora o carrinho acelere a g·sen θ. A aceleração do carrinho é a <b>variação</b> da leitura em relação ao repouso. Por isso a calibração é feita com o carrinho parado na própria pista (média das leituras de 1 s a 4 s após o início).</li>
         <li>A direção do movimento é a direção, no plano da tela, em que a leitura mais varia enquanto o carrinho se move; assim, o celular pode ficar girado sobre o carrinho. A inclinação θ é a da pista ao longo dessa direção, obtida da leitura no repouso. Supõe-se que a tela esteja paralela à pista, que a pista seja reta e que o celular não se desloque sobre o carrinho.</li>
         <li>O eixo x acompanha a pista. Se a inclinação é maior que 1,5°, ele aponta para baixo; caso contrário, aponta no sentido do primeiro movimento do carrinho.</li>
         <li>As fases são os trechos em que a aceleração suavizada ultrapassa o limiar por mais de 0,2 s. No trecho de análise, a aceleração média é calculada com o sinal sem suavização, e a incerteza indicada é a flutuação do sinal suavizado dentro do trecho (desvio padrão).</li>
         <li>A velocidade e a posição vêm da integração numérica da aceleração a partir do fim da calibração, sem correções: os erros se acumulam com o tempo. O choque no fim da pista dura menos que o intervalo entre leituras e não é bem registrado; depois dele, a velocidade e a posição indicadas não são confiáveis.</li>
-        <li>No modelo sem atrito, o carrinho solto na pista tem a = g·sen θ. Com atrito, a = g·sen θ − μ·g·cos θ quando o carrinho desce, e a = g·sen θ + μ·g·cos θ quando sobe (eixo x para baixo). O coeficiente de atrito equivalente μ reúne o atrito de rolamento, o atrito nos eixos e a resistência do ar; a inércia de rotação das rodas não é considerada.</li>
-        <li>Para o carrinho de massa M (com o celular) puxado por um fio ligado a uma massa suspensa m, o modelo sem atrito, com fio e polia ideais, prevê a = (m·g + M·g·sen θ)/(M + m), em que g·sen θ é a pequena componente da gravidade ao longo da pista medida na calibração.</li>
+        <li>No modelo sem resistências, o carrinho solto na pista tem a = g·sen θ. Como as rodas rolam sem escorregar, o atrito no contato com a pista não dissipa energia, e não há coeficiente de atrito a medir. O que freia o carrinho são as resistências ao movimento (resistência ao rolamento, atrito nos eixos e resistência do ar), reunidas numa desaceleração a<sub>r</sub>, sempre contrária ao movimento: a = g·sen θ − a<sub>r</sub> quando o carrinho desce e a = g·sen θ + a<sub>r</sub> quando sobe (eixo x para baixo). O aplicativo calcula a<sub>r</sub> no trecho de análise, supondo que ela não dependa da velocidade.</li>
+        <li>A inércia de rotação das rodas não é considerada. Ela reduz a aceleração na rampa pelo fator 1/(1 + I/(M·r²)), em que I é o momento de inércia das rodas, r o seu raio e M a massa do conjunto; com rodas leves, o efeito é de poucos por cento e aparece somado a a<sub>r</sub>.</li>
+        <li>Para o carrinho de massa M (com o celular) puxado por um fio ligado a uma massa suspensa m, o modelo sem resistências, com fio e polia ideais, prevê a = (m·g + M·g·sen θ)/(M + m), em que g·sen θ é a pequena componente da gravidade ao longo da pista medida na calibração.</li>
         <li>No gráfico das medidas registradas, o modelo proporcional e o modelo afim são obtidos pelo método dos mínimos quadrados, com o mesmo peso para todas as medidas.</li>
+        <li>O arquivo de dados guarda as leituras originais do acelerômetro, o nome da medida, as massas informadas, a suavização, o limiar e o trecho de análise escolhidos. Importado em outro aparelho, ele reproduz a mesma análise, e os ajustes podem ser variados à vontade.</li>
+        <li>O gráfico ao vivo, na aba Medida, mostra o módulo da aceleração do carrinho sem suavização: a diferença entre cada leitura e a média dos primeiros segundos parados. Ele serve para acompanhar o registro; os valores da análise vêm do sinal completo, depois de tocar em Parar.</li>
         <li>O navegador fornece em geral cerca de 60 leituras por segundo. A tela precisa ficar ligada durante a medida. No iPhone, o acesso ao sensor exige autorização ao tocar em Iniciar.</li>
       </ul>
     </details>
   </div>
+  </section>
 </div>
 
 <script>
@@ -265,12 +347,12 @@ async function iniciar(){
       if(r !== 'granted'){ status('O acesso ao sensor de movimento foi negado. Autorize nas configurações do navegador.', 'erro'); return; }
     }catch(e){ status('Não foi possível pedir acesso ao sensor de movimento.', 'erro'); return; }
   }
-  rec = {t:[], x:[], y:[], z:[], origem:'celular'}; t0ms = null; medindo = true;
+  rec = {t:[], x:[], y:[], z:[], origem:'celular'}; t0ms = null; medindo = true; liberaArquivo(null);
   window.addEventListener('devicemotion', aoMovimento);
   try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
   $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
   $('btnDescartar').disabled = false;
-  $('painelAnalise').hidden = true; $('aviso').hidden = true;
+  mostraPainel(false); $('aviso').hidden = true;
   status('Mantenha o carrinho parado: calibrando…', 'vivo');
   laco();
 }
@@ -278,6 +360,7 @@ function laco(){
   if(!medindo) return;
   const n = rec.t.length, t = n ? rec.t[n-1] : 0;
   $('relogio').textContent = fmt(t, 1) + ' s';
+  desenhaVivo();
   if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. O navegador pode não liberar o acelerômetro neste aparelho.', 'erro');
   else if(t < REP_FIM + 0.5) status('Mantenha o carrinho parado: calibrando…', 'vivo');
   else status('Pode soltar o carrinho. Quando ele parar, toque em Parar sem levantar o celular.', 'vivo');
@@ -293,15 +376,18 @@ function parar(msg){
   if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
   const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
   status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  desenhaVivo();
   novaAnalise();
+  if(atual) irParaAba('analise');
 }
 function descartar(){
   if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
-  rec = null; atual = null; trechoManual = null;
+  rec = null; atual = null; trechoManual = null; liberaArquivo(null);
   $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
-  $('painelAnalise').hidden = true; $('aviso').hidden = true; $('btnDescartar').disabled = true;
+  mostraPainel(false); $('aviso').hidden = true; $('btnDescartar').disabled = true;
   $('relogio').textContent = '0,0 s';
   status('Dados descartados. Pronto para uma nova medida.');
+  $('cvVivo').hidden = true;
 }
 
 // ================= análise =================
@@ -422,9 +508,9 @@ function medirTrecho(A, tr){
   let q = 0; for(let i = i1; i <= i2; i++) q += (A.as[i] - sm)**2;
   const sa = Math.sqrt(q/(c - 1));
   const dt = t[i2] - t[i1], dv = A.v[i2] - A.v[i1], dxx = A.x[i2] - A.x[i1], vm = dxx/dt;
-  const den = A.g*A.cos;
-  const mu = Math.abs(vm) > 0.02 ? Math.sign(vm)*(A.gpar - am)/den : NaN;
-  return {t1: t[i1], t2: t[i2], a: am, sa, dt, dv, dx: dxx, mu, smu: sa/den};
+  // desaceleração devida às resistências, contrária ao movimento: a = g·sen θ − sinal(v)·ar
+  const mu = Math.abs(vm) > 0.02 ? Math.sign(vm)*(A.gpar - am) : NaN;
+  return {t1: t[i1], t2: t[i2], a: am, sa, dt, dv, dx: dxx, mu, smu: sa};
 }
 function modeloMassa(A){
   const M = num($('mCar').value), m = num($('mSus').value);
@@ -434,6 +520,26 @@ function modeloMassa(A){
 // ================= gráficos =================
 const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
 const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+// ================= gráfico durante o registro =================
+// Módulo da aceleração do carrinho, sem suavização: leitura menos a média dos primeiros segundos parados.
+function desenhaVivo(){
+  const cv = $('cvVivo');
+  if(!rec || !rec.t.length){ cv.hidden = true; return; }
+  cv.hidden = false;
+  if($('aba-medida').hidden) return;
+  const n = rec.t.length, t = rec.t;
+  let gx = 0, gy = 0, gz = 0, k = 0;
+  for(let i = 0; i < n && t[i] <= REP_FIM; i++){ if(t[i] >= Math.min(REP_INI, t[n-1]/2)){ gx += rec.x[i]; gy += rec.y[i]; gz += rec.z[i]; k++; } }
+  if(!k){ gx = rec.x[0]; gy = rec.y[0]; gz = rec.z[0]; k = 1; }
+  gx /= k; gy /= k; gz /= k;
+  const d = new Array(n);
+  for(let i = 0; i < n; i++) d[i] = Math.hypot(rec.x[i] - gx, rec.y[i] - gy, rec.z[i] - gz);
+  let hi = 1; for(let i = 0; i < n; i++) if(d[i] > hi) hi = d[i];
+  const tB = Math.max(10, t[n-1]);
+  grafico(cv, 'Aceleração ao vivo, |a| (m/s²)', t, [{d, cor: COR.suave, larg: 1.5}],
+          {tA: 0, tB, yLo: 0, yHi: hi, faixas: [{t0: REP_INI, t1: Math.min(REP_FIM, Math.max(REP_INI, t[n-1])), cor: 'rgba(21,101,192,.08)', corT: COR.suave, rot: 'repouso (g)'}]});
+}
+
 function preparar(cv, razao){
   // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
@@ -444,7 +550,7 @@ function preparar(cv, razao){
   return {ctx, W, H};
 }
 function grafico(cv, titulo, t, series, o){
-  const {ctx, W, H} = preparar(cv, cv.id === 'cvA' ? 0.34 : 0.55);
+  const {ctx, W, H} = preparar(cv, cv.id === 'cvA' || cv.id === 'cvVivo' ? 0.34 : 0.55);
   const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
   const tA = o.tA, tB = o.tB;
   let lo = o.yLo, hi = o.yHi;
@@ -548,7 +654,7 @@ function mostrarTrecho(){
   $('rDt').textContent = m ? fmt(m.dt, 2) + ' s' : '—';
   $('rDv').textContent = m ? fmt(m.dv, 2) + ' m/s' : '—';
   $('rDx').textContent = m ? fmt(m.dx, 2) + ' m' : '—';
-  $('rMu').textContent = m && isFinite(m.mu) && m.mu + m.smu >= 0 ? fmtInc(m.mu, m.smu) : '—';
+  $('rMu').textContent = m && isFinite(m.mu) && m.mu + m.smu >= 0 ? fmtInc(m.mu, m.smu) + ' m/s²' : '—';
   const am = modeloMassa(A);
   $('cardMassa').hidden = !isFinite(am);
   $('rMassa').textContent = fmt(am, 2) + ' m/s²';
@@ -560,9 +666,9 @@ function analisarEMostrar(){
   $('vSuav').textContent = fmt(+$('suav').value, 2) + ' s';
   $('vLim').textContent = fmt(+$('lim').value, 2) + ' m/s²';
   const A = analisar(rec, +$('suav').value, +$('lim').value);
-  if(A.erro){ $('painelAnalise').hidden = true; $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
+  if(A.erro){ mostraPainel(false); $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
   atual = A;
-  $('painelAnalise').hidden = false;
+  mostraPainel(true);
   const avisos = [];
   if(!A.deitado) avisos.push('O celular não parece estar deitado sobre o carrinho: a análise supõe a tela paralela à pista.');
   if(A.sdBruto > 0.3) avisos.push('O sinal oscilou muito durante a calibração: o carrinho parece ter se movido nos primeiros 4 s, e a inclinação medida fica comprometida.');
@@ -600,11 +706,13 @@ function registrar(){
   if(!atual) return;
   const m = medirTrecho(atual, trechoVigente());
   if(!m){ status('Escolha um trecho de análise antes de registrar.', 'erro'); return; }
-  medidas.push({nome: $('nome').value.trim() || ('Medida ' + (medidas.length + 1)), theta: atual.theta, sen: atual.sen, a: m.a, sa: m.sa,
+  const nome = $('nome').value.trim().replace(/[\r\n]+/g, ' ') || ('Medida ' + (medidas.length + 1));
+  medidas.push({nome, theta: atual.theta, sen: atual.sen, a: m.a, sa: m.sa,
                 mu: isFinite(m.mu) && m.mu + m.smu >= 0 ? m.mu : null, smu: m.smu});
   salvar(); listar();
   $('nome').value = '';
-  status('Medida registrada. Pronto para uma nova medida.', 'ok');
+  liberaArquivo(nome);
+  status('Medida registrada. Os dados já podem ser baixados ou enviados.', 'ok');
 }
 function ajustar(tipo){
   // mínimos quadrados sobre as medidas registradas: x = sen θ, y = a
@@ -679,21 +787,107 @@ function listar(){
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { medidas.splice(+b.dataset.rm, 1); salvar(); listar(); });
   desenharMedidas();
 }
-function baixarCSV(){
-  if(!rec) return;
+// ================= arquivo de dados: baixar, enviar e importar =================
+let registrado = null;    // medida atual depois de registrada (libera o arquivo)
+function liberaArquivo(nome){
+  registrado = nome === null ? null : {nome, trecho: atual ? trechoVigente() : null, suav: +$('suav').value, lim: +$('lim').value};
+  $('btnCSV').disabled = $('btnEnviar').disabled = registrado === null;
+}
+// nome de arquivo a partir do nome da medida (sem acentos nem espaços)
+const nomeArquivo = s => {
+  const base = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
+  return 'expfis_carrinho' + (base ? '_' + base : '') + '.csv';
+};
+function montarArquivo(){
   const vg = v => String(+v.toFixed(5)).replace('.', ',');
-  const A = atual;
-  const linhas = ['# Expfis — Análise do movimento de um carrinho', '# aceleração medida pelo celular (com g) e aceleração do carrinho ao longo da pista (eixo x)',
-                  'tempo_s;ax_ms2;ay_ms2;az_ms2' + (A ? ';a_carrinho_ms2;v_ms;x_m' : '')];
+  const A = atual, R = registrado;
+  const linhas = ['# Expfis — Análise do movimento de um carrinho', '# medida: ' + R.nome];
+  if($('mCar').value.trim()) linhas.push('# massa_carrinho_g: ' + $('mCar').value.trim());
+  if($('mSus').value.trim()) linhas.push('# massa_suspensa_g: ' + $('mSus').value.trim());
+  linhas.push('# suavizacao_s: ' + vg(R.suav), '# limiar_ms2: ' + vg(R.lim));
+  if(R.trecho) linhas.push('# trecho_s: ' + vg(R.trecho.t1) + '; ' + vg(R.trecho.t2));
+  linhas.push('# aceleração medida pelo celular (com g) e aceleração do carrinho ao longo da pista (eixo x)', 'tempo_s;ax_ms2;ay_ms2;az_ms2' + (A ? ';a_carrinho_ms2;v_ms;x_m' : ''));
   for(let i = 0; i < rec.t.length; i++){
     linhas.push([vg(rec.t[i]), vg(rec.x[i]), vg(rec.y[i]), vg(rec.z[i])].concat(A ? [vg(A.a[i]), vg(A.v[i]), vg(A.x[i])] : []).join(';'));
   }
-  const blob = new Blob(['﻿' + linhas.join('\n')], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'expfis_carrinho.csv';
+  return new File(['﻿' + linhas.join('\n')], nomeArquivo(R.nome), {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+async function enviarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+
+function lerCSV(texto){
+  const todas = texto.replace(/\r/g, '').replace(/^﻿/, '').split('\n');
+  const meta = {};
+  todas.forEach(l => { const m = l.match(/^\s*#\s*([a-z_]+)\s*:\s*(.*)$/i); if(m) meta[m[1].toLowerCase()] = m[2].trim(); });
+  const linhas = todas.filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 3) throw new Error('arquivo curto');
+  const cab = linhas[0];
+  const sep = cab.includes('\t') ? '\t' : (cab.split(';').length > cab.split(',').length ? ';' : ',');
+  const virgulaDecimal = sep !== ',';
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(cab).map(c => c.toLowerCase());
+  const acha = re => nomes.findIndex(n => re.test(n));
+  let it = acha(/^(tempo|time|t\b)/), ix = acha(/^ax/), iy = acha(/^ay/), iz = acha(/^az/);
+  if(it < 0) it = 0;
+  if(ix < 0 || iy < 0 || iz < 0){ ix = 1; iy = 2; iz = 3; }
+  const n = s => parseFloat(virgulaDecimal ? String(s).replace(',', '.') : s);
+  const nm = s => s === undefined ? NaN : parseFloat(String(s).replace(',', '.'));
+  const r = {t:[], x:[], y:[], z:[], nome: meta.medida || '', meta,
+             suav: nm(meta.suavizacao_s), lim: nm(meta.limiar_ms2), trecho: null};
+  if(meta.trecho_s){ const p = meta.trecho_s.split(';').map(nm); if(p.length === 2 && p.every(isFinite) && p[1] > p[0]) r.trecho = {t1: p[0], t2: p[1]}; }
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]);
+    const v = [n(c[it]), n(c[ix]), n(c[iy]), n(c[iz])];
+    if(v.every(isFinite)){ r.t.push(v[0]); r.x.push(v[1]); r.y.push(v[2]); r.z.push(v[3]); }
+  }
+  if(r.t.length < 50) throw new Error('poucos dados');
+  const t0 = r.t[0]; r.t = r.t.map(t => t - t0);
+  return r;
+}
+function carregar(r, nome){
+  rec = r; liberaArquivo(null);
+  if(isFinite(r.suav)) $('suav').value = r.suav;
+  if(isFinite(r.lim)) $('lim').value = r.lim;
+  $('mCar').value = r.meta.massa_carrinho_g || ''; $('mSus').value = r.meta.massa_suspensa_g || '';
+  trechoManual = r.trecho;
+  $('btnDescartar').disabled = false;
+  $('nome').value = nome;
+  $('relogio').textContent = fmt(r.t[r.t.length-1], 1) + ' s';
+  analisarEMostrar();
+}
+async function importar(lista){
+  const arqs = Array.from(lista || []);
+  if(!arqs.length) return;
+  if(medindo) parar('Medida encerrada.');
+  let reg = 0; const falhas = [];
+  for(const f of arqs){
+    let r;
+    try{ r = lerCSV(await f.text()); }catch(e){ falhas.push(f.name); continue; }
+    carregar(r, r.nome || f.name.replace(/\.[^.]+$/, ''));
+    if(arqs.length > 1){ if(atual){ registrar(); reg++; } else falhas.push(f.name); }
+  }
+  $('arquivo').value = '';
+  const msgFalha = falhas.length ? ` Não foi possível analisar: ${falhas.join(', ')}. Use os arquivos baixados por este aplicativo.` : '';
+  if(arqs.length > 1) status(`${reg} ${reg === 1 ? 'arquivo importado e registrado' : 'arquivos importados e registrados'}.` + msgFalha, falhas.length ? 'erro' : 'ok');
+  else if(falhas.length) status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo.', 'erro');
+  else status(`Arquivo lido: ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s. Toque em Registrar dados para incluí-lo nas medidas registradas.`, 'ok');
+  if(atual || reg) irParaAba('analise');
+}
+$('arquivo').onchange = e => importar(e.target.files);
+$('btnEnviar').onclick = enviarCSV;
 let confirma = null;
 $('btnReiniciar').onclick = () => {
   const b = $('btnReiniciar');
@@ -707,6 +901,18 @@ $('btnReiniciar').onclick = () => {
   status('Todas as medidas foram apagadas. Pronto para começar de novo.');
 };
 
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(atual) desenhar(); desenharMedidas(); }   // os gráficos precisam da largura visível
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
+
 $('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
 $('btnDescartar').onclick = descartar;
 $('suav').oninput = analisarEMostrar;
@@ -719,7 +925,7 @@ $('btnRegistrar').onclick = registrar;
 $('btnCSV').onclick = baixarCSV;
 listar();
 let tRes = null;
-window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(atual) desenhar(); desenharMedidas(); }, 150); });
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(atual) desenhar(); desenharMedidas(); } if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
 </script>
 </body>
 </html>
