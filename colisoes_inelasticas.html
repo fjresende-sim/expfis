@@ -125,7 +125,7 @@
       <li>Na aba <b>Medida</b>, toque em <b>Ouvir pelo microfone</b> e solte a esfera, sem impulso. O registro termina sozinho depois de seis impactos ou quando a esfera para de quicar.</li>
       <li>Faça silêncio durante o registro. Repita com outras esferas sobre a mesma superfície para comparar.</li>
     </ol>
-    <p class="dica">Também é possível enviar uma gravação feita em outro aparelho, ou digitar alturas medidas com outro aplicativo, como o phyphox.</p>
+    <p class="dica">Também é possível enviar uma gravação feita em outro aparelho, ou digitar alturas medidas com outro aplicativo, como o phyphox. Para analisar no computador ou comparar os lançamentos de vários grupos, baixe os dados (CSV) na aba <b>Análise</b> e use “Importar dados” na aba <b>Medida</b>.</p>
     </div>
     </div>
     <div class="linha" style="margin-top:14px">
@@ -141,6 +141,7 @@
     <div class="playbar">
       <button id="btnMic">● Ouvir pelo microfone</button>
       <label class="btnfile">Enviar gravação<input type="file" id="arquivo" accept="audio/*,video/*"></label>
+      <label class="btnfile">Importar dados<input type="file" id="arqCSV" accept=".csv,.txt,text/csv,text/plain" multiple></label>
       <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
       <span class="status" id="status">Pronto para registrar.</span>
     </div>
@@ -620,6 +621,48 @@ $('btnCSV').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
+// importação: o CSV baixado por este aplicativo (um ou vários arquivos, por exemplo os dos grupos de uma turma)
+function lerCSV(texto){
+  const linhas = texto.replace(/\r/g, '').replace(/^\uFEFF/, '').split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 2) throw new Error('arquivo curto');
+  const sep = linhas[0].includes('\t') ? '\t' : (linhas[0].split(';').length > linhas[0].split(',').length ? ';' : ',');
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(linhas[0]).map(c => c.toLowerCase());
+  const acha = re => nomes.findIndex(n => re.test(n));
+  const il = acha(/^lan/), io = acha(/^origem/), iN = acha(/^n$/), idt = acha(/^intervalo/), iq = acha(/^altura_queda/), ir = acha(/^altura_ressalto/);
+  if(iN < 0 || iq < 0 || ir < 0) throw new Error('sem colunas');
+  const n = s => parseFloat(String(s === undefined ? '' : s).replace(',', '.'));
+  const out = []; let s = null;
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]), N = parseInt(c[iN], 10), nome = il >= 0 ? c[il] : '';
+    if(!(N >= 1)) continue;
+    // um lançamento novo começa quando muda o nome ou quando a contagem dos impactos recomeça
+    if(!s || nome !== s.nome || N <= s.ult){ s = {nome, origem: io >= 0 && c[io] ? c[io] : 'arquivo', h: [], dt: [], ult: 0}; out.push(s); }
+    s.h[N-1] = n(c[iq]); s.h[N] = n(c[ir]); s.dt[N-1] = idt >= 0 ? n(c[idt]) : NaN; s.ult = N;
+  }
+  out.forEach(s => { for(let i = 0; i < s.h.length; i++) if(s.h[i] === undefined) s.h[i] = NaN; for(let i = 0; i < s.dt.length; i++) if(s.dt[i] === undefined) s.dt[i] = NaN; });
+  const validas = out.filter(s => pares(s).length);
+  if(!validas.length) throw new Error('sem dados');
+  return validas.map(s => ({nome: s.nome, origem: s.origem, h: s.h, dt: s.dt.some(isFinite) ? s.dt : null}));
+}
+async function importarCSV(lista){
+  const arqs = Array.from(lista || []);
+  if(!arqs.length) return;
+  const lidas = [], falhas = [];
+  for(const f of arqs){
+    try{ lerCSV(await f.text()).forEach(s => lidas.push(s)); }catch(e){ falhas.push(f.name); }
+  }
+  $('arqCSV').value = '';
+  if(!lidas.length){ status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo em “Baixar dados (CSV)”.', 'erro'); return; }
+  // o gráfico mostra no máximo 4 lançamentos: ficam os últimos
+  lidas.forEach(s => { if(series.length >= 4) series.shift(); series.push(s); });
+  salvar(); atualizarGrafico();
+  const fora = lidas.length > 4 ? ` O gráfico mostra no máximo 4 lançamentos; ficaram os quatro últimos.` : '';
+  const msgFalha = falhas.length ? ` Não foi possível ler: ${falhas.join(', ')}.` : '';
+  status(`${lidas.length} ${lidas.length === 1 ? 'lançamento importado' : 'lançamentos importados'}.` + fora + msgFalha, falhas.length ? 'erro' : '');
+  irParaAba('analise');
+}
+
 // Descarta o lançamento atual (por exemplo, quando o barulho atrapalhou) sem mexer no gráfico.
 function descartar(){
   if(ouvindo){
@@ -658,6 +701,7 @@ $('btnMic').onclick = ouvir;
 $('btnDescartar').onclick = descartar;
 $('btnReiniciar').onclick = reiniciarTudo;
 $('arquivo').onchange = e => lerArquivo(e.target.files[0]);
+$('arqCSV').onchange = e => importarCSV(e.target.files);
 $('limiar').oninput = atualizarCaptura;
 $('intervalo').oninput = atualizarCaptura;
 $('btnRegistrar').onclick = registrarCaptura;

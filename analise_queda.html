@@ -158,6 +158,7 @@
       </div>
     </div>
     <p class="dica" id="dicaModo"></p>
+    <p class="dica">Para analisar no computador ou reunir as medidas de vários grupos, baixe os dados (CSV) na aba <b>Análise</b> e use “Importar dados” na aba <b>Medida</b>. As medidas de todos os arquivos importados se somam às já registradas.</p>
     <div class="linha" style="margin-top:14px">
       <button data-ir="medida">Ir para a medida →</button>
       <a class="lnk" href="analise_queda_materiais.html">Materiais didáticos</a>
@@ -175,6 +176,7 @@
     <div class="linha">
       <button id="btnArmar">● Armar cronômetro</button>
       <label class="btnfile" id="lblArquivo">Enviar gravação<input type="file" id="arquivo" accept="audio/*,video/*"></label>
+      <label class="btnfile">Importar dados<input type="file" id="arqCSV" accept=".csv,.txt,text/csv,text/plain" multiple></label>
       <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
     </div>
     <div class="relogio">
@@ -945,6 +947,55 @@ $('btnCSV').onclick = () => {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+// importação: o CSV baixado por este aplicativo (um ou vários arquivos, por exemplo os dos grupos de uma turma)
+function lerCSV(texto){
+  const linhas = texto.replace(/\r/g, '').replace(/^\uFEFF/, '').split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 2) throw new Error('arquivo curto');
+  const sep = linhas[0].includes('\t') ? '\t' : (linhas[0].split(';').length > linhas[0].split(',').length ? ';' : ',');
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(linhas[0]).map(c => c.toLowerCase());
+  const im = nomes.findIndex(n => /^montagem/.test(n)), il = nomes.findIndex(n => /^lan/.test(n));
+  const ih = nomes.findIndex(n => /^altura/.test(n)), it = nomes.findIndex(n => /^tempo/.test(n));
+  if(ih < 0 || it < 0) throw new Error('sem colunas');
+  const n = s => parseFloat(String(s === undefined ? '' : s).replace(',', '.'));
+  const out = [];
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]), h = n(c[ih]), t = n(c[it]);
+    if(!isFinite(h) || !isFinite(t) || h <= 0) continue;
+    const m = im >= 0 && /^sinal/i.test(c[im]) ? 'sinal' : 'fio';
+    out.push({modo: m, lanc: il >= 0 ? c[il] : String(k), h: Math.round(h*1000)/1000, t});
+  }
+  if(!out.length) throw new Error('sem dados');
+  return out;
+}
+async function importarCSV(lista){
+  const arqs = Array.from(lista || []);
+  if(!arqs.length) return;
+  if(ouvindo) fecharAudio();
+  let nMed = 0, nArq = 0; const falhas = [], modos = new Set();
+  for(const f of arqs){
+    let ms;
+    try{ ms = lerCSV(await f.text()); }catch(e){ falhas.push(f.name); continue; }
+    // cada lançamento do arquivo recebe um número novo, para não se misturar com os já registrados
+    const novo = new Map();
+    ms.forEach(m => {
+      const chave = m.modo + '|' + m.lanc;
+      if(!novo.has(chave)) novo.set(chave, dados.prox++);
+      dados.medidas.push({modo: m.modo, lanc: novo.get(chave), h: m.h, t: m.t});
+      modos.add(m.modo);
+    });
+    nMed += ms.length; nArq++;
+  }
+  $('arqCSV').value = '';
+  if(!nArq){ status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo em “Baixar dados (CSV)”.', 'erro'); return; }
+  salvar();
+  if(!modos.has(modo)) setModo([...modos][0]);   // os dados importados são da outra montagem
+  else atualizar();
+  const msgFalha = falhas.length ? ` Não foi possível ler: ${falhas.join(', ')}. Use os arquivos CSV baixados por este aplicativo.` : '';
+  status(`${nMed} ${nMed === 1 ? 'medida importada' : 'medidas importadas'} de ${nArq} ${nArq === 1 ? 'arquivo' : 'arquivos'} e somadas às medidas registradas.` + msgFalha, falhas.length ? 'erro' : 'ok');
+  irParaAba('analise');
+}
+
 // reiniciar tudo: o primeiro toque pede confirmação
 let confirma = null;
 $('btnReiniciar').onclick = () => {
@@ -975,6 +1026,7 @@ $('btnArmar').onclick = armar;
 $('btnDescartar').onclick = () => descartar(false);
 $('btnRegistrar').onclick = registrar;
 $('arquivo').onchange = e => lerArquivo(e.target.files[0]);
+$('arqCSV').onchange = e => importarCSV(e.target.files);
 $('altura').oninput = atualizarCaptura;
 $('limiar').oninput = atualizarCaptura;
 $('intervalo').oninput = atualizarCaptura;
