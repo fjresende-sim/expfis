@@ -1,7 +1,7 @@
 # EXPFIS — Experiências de Física com aquisição de dados
 
 Aplicativos abertos, de acesso direto pelo navegador, que usam os sensores
-(microfone, acelerômetro, cronômetro) do celular ou do computador para medir e analisar experiências de Física.
+(microfone, acelerômetro, giroscópio, cronômetro) do celular ou do computador para medir e analisar experiências de Física.
 Projeto irmão do [SIMFIS](https://simfis.netlify.app), que reúne as simulações.
 
 Grupo de Pesquisa Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq),
@@ -18,6 +18,7 @@ Departamento de Física e Química, ICEI, PUC Minas.
 | Análise do deslizamento | acelerômetro | `analise_deslizamento.html` | `analise_deslizamento_materiais.html` |
 | Análise da corrida | acelerômetro | `analise_corrida.html` | `analise_corrida_materiais.html` |
 | Momento de inércia de um volante | acelerômetro | `analise_volante.html` | `analise_volante_materiais.html` |
+| Análise do pêndulo simples | giroscópio (ou acelerômetro) | `analise_pendulo.html` | `analise_pendulo_materiais.html` |
 | Análise de uma experiência de movimento | cronômetro (instalável, funciona sem internet) | `analise_movimento.html` | `analise_movimento_materiais.html` |
 
 Cada página é um arquivo HTML autônomo, sem bibliotecas externas. O aplicativo de

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do Pêndulo Simples — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.num td{font-variant-numeric:tabular-nums}
+  .conteudo table.num td:last-child{color:var(--ink);font-size:.94rem}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .tabwrap{overflow-x:auto}
+  .montagem{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px 24px;align-items:start;margin:8px 0 6px}
+  .montagem svg{width:100%;max-width:210px;height:auto;display:block}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem svg{max-width:190px;margin:0 auto} }
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do pêndulo simples — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, a montagem da medida, os roteiros de experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_pendulo.html">Abrir aplicativo →</a>
+  </header>
+
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>O celular, pendurado por dois fios em V, oscila como um <b>pêndulo</b>. O <b>giroscópio</b> mede a velocidade angular a cada instante. O aplicativo encontra cada oscilação completa e calcula o seu <b>período</b> e a sua <b>amplitude</b>; no trecho escolhido, dá o período médio, o período corrigido para pequenas amplitudes e a <b>aceleração da gravidade</b>. Com medidas para vários comprimentos do fio, traça o gráfico de T² em função de L e obtém g pela inclinação da reta. Com medidas de mesmo comprimento e amplitudes diferentes, traça o período em função da amplitude e compara com a teoria.</p>
+
+      <h4>Modelo físico</h4>
+      <p>Um corpo pequeno, preso a um fio de comprimento L e afastado de um ângulo θ da vertical, sofre o torque do peso em torno do ponto de suspensão. Para ângulos pequenos, sen θ ≈ θ, e o movimento é harmônico simples:</p>
+      <p class="eqp">θ″ = −(g/L)·sen θ ≈ −(g/L)·θ &nbsp;&nbsp;⇒&nbsp;&nbsp; T₀ = 2π·√(L/g)</p>
+      <p>O período não depende da massa nem da amplitude. Elevando ao quadrado, a relação entre T₀² e L é uma reta pela origem, cuja inclinação dá g:</p>
+      <p class="eqp">T₀² = (4π²/g)·L &nbsp;&nbsp;⇒&nbsp;&nbsp; g = 4π²/k</p>
+      <p>Para amplitudes maiores, o período cresce. A série da solução exata dá, com θ₀ em radianos:</p>
+      <p class="eqp">T = T₀·(1 + θ₀²/16 + 11θ₀⁴/3072 + …)</p>
+      <p>O celular não é uma massa pontual, mas um <b>pêndulo físico</b>. Se ele oscila perpendicularmente à tela, com altura c e o centro a uma distância L do eixo, o período é o de um pêndulo simples um pouco mais comprido:</p>
+      <p class="eqp">T₀ = 2π·√(L_ef/g), &nbsp;&nbsp; L_ef = L + c²/(12L)</p>
+
+      <h4>Como o giroscópio mede o período</h4>
+      <p>A velocidade angular ω do celular é a mesma do fio: zero nos extremos da oscilação e máxima no ponto mais baixo. O aplicativo projeta a leitura do giroscópio na direção em que a rotação mais varia, por isso a posição do celular não importa. Cada oscilação vai de um cruzamento de ω pelo zero, subindo, ao seguinte, e o instante do cruzamento é interpolado entre duas leituras. A amplitude vem da integral de |ω| ao longo da oscilação, que vale quatro vezes θ₀. Sem giroscópio, o aplicativo usa a intensidade da aceleração, que oscila com o dobro da frequência.</p>
+
+      <h4>Parâmetros</h4>
+      <div class="tabwrap">
+      <table class="tab">
+        <tr><th>Grandeza</th><th>Faixa / valor</th><th>Observação</th></tr>
+        <tr><td>Suavização</td><td>0 a 0,2 s (padrão 0,04 s)</td><td>média móvel do sinal, para encontrar os cruzamentos</td></tr>
+        <tr><td>Oscilações válidas</td><td>período a menos de 10 % da mediana</td><td>exclui o manuseio no início e no fim</td></tr>
+        <tr><td>Trecho de análise</td><td>sugerido: a sequência mais longa de oscilações válidas, sem a primeira e a última</td><td>pode ser escolhido arrastando sobre o gráfico</td></tr>
+        <tr><td>L</td><td>digitado pelo estudante</td><td>do eixo de rotação ao centro do celular; necessário para g</td></tr>
+        <tr><td>c</td><td>digitado pelo estudante (opcional)</td><td>altura do celular, para a correção do pêndulo físico</td></tr>
+      </table>
+      </div>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">Os fios são inextensíveis e de massa desprezível, e o celular oscila num só plano, sem girar em torno do fio (por isso os dois fios em V). A resistência do ar faz a amplitude diminuir aos poucos, mas quase não muda o período. A incerteza indicada para o período é o desvio padrão dos períodos das oscilações dividido por √N; as incertezas de L e de c somam-se a ela e, para comprimentos curtos, costumam dominar.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Montagem da medida</summary>
+    <div class="conteudo">
+      <div class="montagem">
+      <svg style="max-width:250px" viewBox="0 14 330 372" role="img" aria-label="À esquerda, vista de lado: o celular, visto de perfil, pende de um suporte por um fio e está afastado da vertical pelo ângulo theta; L é o comprimento do pêndulo, do suporte até o centro do celular. À direita, vista de frente: dois fios em V, presos em dois pontos do suporte, sustentam o celular pelos cantos de cima; a linha entre os dois pontos é o eixo de rotação, e L vai dessa linha até o centro do celular" font-family="Segoe UI, Arial, sans-serif">
+        <defs><marker id="setaP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs>
+        <!-- suporte (teto), vista de lado -->
+        <line x1="22" y1="40" x2="160" y2="40" stroke="#9aa7b3" stroke-width="2"/>
+        <g stroke="#b8c2cc" stroke-width="1"><line x1="30" y1="40" x2="38" y2="32"/><line x1="50" y1="40" x2="58" y2="32"/><line x1="70" y1="40" x2="78" y2="32"/><line x1="90" y1="40" x2="98" y2="32"/><line x1="110" y1="40" x2="118" y2="32"/><line x1="130" y1="40" x2="138" y2="32"/><line x1="150" y1="40" x2="158" y2="32"/></g>
+        <!-- vertical de referência -->
+        <line x1="72" y1="40" x2="72" y2="330" stroke="#9aa7b3" stroke-width="1" stroke-dasharray="4 4"/>
+        <!-- posição de equilíbrio (fantasma) -->
+        <rect x="68" y="262" width="8" height="60" rx="2" fill="none" stroke="#b8c2cc" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- fio e celular de perfil, afastado de 14° -->
+        <line x1="72" y1="40" x2="127.6" y2="263.2" stroke="#5c6b7a" stroke-width="1.4"/>
+        <circle cx="72" cy="40" r="3" fill="#5c6b7a"/>
+        <g transform="rotate(-14 135 292)">
+          <rect x="131" y="262" width="8" height="60" rx="2" fill="#1e2a36"/>
+        </g>
+        <circle cx="135" cy="292" r="2.6" fill="#fff" stroke="#e65100" stroke-width="1.2"/>
+        <!-- ângulo -->
+        <path d="M72 118 A78 78 0 0 0 90.9 115.7" fill="none" stroke="#e65100" stroke-width="1.3"/>
+        <!-- cota L ao longo do fio -->
+        <line x1="85.6" y1="36.6" x2="148.6" y2="288.6" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaP)" marker-end="url(#setaP)"/>
+        <line x1="137" y1="291.5" x2="152" y2="288" stroke="#e65100" stroke-dasharray="3 3"/>
+        <!-- suporte, vista de frente -->
+        <line x1="190" y1="40" x2="322" y2="40" stroke="#9aa7b3" stroke-width="2"/>
+        <g stroke="#b8c2cc" stroke-width="1"><line x1="196" y1="40" x2="204" y2="32"/><line x1="216" y1="40" x2="224" y2="32"/><line x1="236" y1="40" x2="244" y2="32"/><line x1="256" y1="40" x2="264" y2="32"/><line x1="276" y1="40" x2="284" y2="32"/><line x1="296" y1="40" x2="304" y2="32"/><line x1="316" y1="40" x2="322" y2="34"/></g>
+        <line x1="204" y1="44" x2="290" y2="44" stroke="#5c6b7a" stroke-width="1" stroke-dasharray="2 3"/>
+        <!-- fios em V e celular de frente -->
+        <path d="M204 40 L234 262 M290 40 L260 262" stroke="#5c6b7a" stroke-width="1.4" fill="none"/>
+        <circle cx="204" cy="40" r="3" fill="#5c6b7a"/><circle cx="290" cy="40" r="3" fill="#5c6b7a"/>
+        <rect x="232" y="260" width="30" height="62" rx="5" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+        <rect x="236" y="266" width="22" height="48" rx="2" fill="#eef4fb" stroke="#4a6782" stroke-width="1"/>
+        <circle cx="247" cy="291" r="2.6" fill="#fff" stroke="#e65100" stroke-width="1.2"/>
+        <!-- cota L, vista de frente -->
+        <g stroke="#e65100" stroke-dasharray="3 3"><line x1="290" y1="40" x2="318" y2="40"/><line x1="250" y1="291" x2="318" y2="291"/></g>
+        <line x1="312" y1="41" x2="312" y2="290" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaP)" marker-end="url(#setaP)"/>
+        <g font-family="Cambria Math, Georgia, serif" font-size="17">
+          <text x="80" y="138" fill="#e65100">θ</text>
+          <text x="124" y="160" fill="#e65100">L</text>
+          <text x="317" y="172" fill="#e65100">L</text>
+        </g>
+        <g font-size="11" fill="#5c6b7a">
+          <text x="91" y="26" text-anchor="middle">vista de lado</text>
+          <text x="256" y="26" text-anchor="middle">vista de frente</text>
+          <text x="22" y="200">vertical</text>
+          <text x="88" y="214">fio</text>
+          <text x="150" y="338" text-anchor="middle">celular</text>
+          <text x="150" y="351" text-anchor="middle">de perfil</text>
+          <text x="247" y="62" text-anchor="middle">eixo de rotação</text>
+          <text x="209" y="170" text-anchor="end">fios</text>
+          <text x="209" y="183" text-anchor="end">em V</text>
+          <text x="247" y="338" text-anchor="middle">celular</text>
+          <text x="247" y="351" text-anchor="middle">de frente</text>
+          <text x="165" y="372" text-anchor="middle">○ centro do celular</text>
+        </g>
+      </svg>
+        <div>
+          <h4>Material</h4>
+          <ul>
+            <li>Celular com giroscópio (quase todos têm) numa capinha ou num saquinho de tecido leve.</li>
+            <li>Dois fios de náilon ou barbante fino, de até 1,5 m cada.</li>
+            <li>Suporte firme com dois pontos de apoio afastados de 20 a 40 cm: um batente de porta, uma barra, dois ganchos.</li>
+            <li>Trena e fita adesiva; régua para medir a altura do celular.</li>
+            <li>Opcional: transferidor de papel colado atrás, para estimar o ângulo de soltura.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Sequência</h4>
+      <ol>
+        <li>Prenda os dois fios nos cantos de cima do celular e as outras pontas nos dois pontos do suporte, em V, de modo que o celular fique na vertical e oscile perpendicularmente à tela.</li>
+        <li>Meça L, da linha entre os dois pontos de apoio até o centro do celular, na vertical (não ao longo do fio). Meça a altura c do celular.</li>
+        <li>Toque em Iniciar, afaste o celular cerca de 10° com os fios esticados e solte sem empurrar.</li>
+        <li>Deixe oscilar 20 vezes ou mais, segure o celular e toque em Parar.</li>
+        <li>Na aba Análise, digite L e c, confira o trecho de análise, dê um nome à medida e registre. Mude o comprimento dos dois fios por igual e repita.</li>
+      </ol>
+
+      <h4>Valores típicos</h4>
+      <div class="tabwrap">
+      <table class="tab num">
+        <tr><th>L (cm)</th><th>T₀ = 2π√(L/g) (s)</th><th>T₀² (s²)</th><th>T₀ com celular de 15 cm (s)</th><th>efeito no g calculado como pêndulo simples</th></tr>
+        <tr><td>30</td><td>1,100</td><td>1,21</td><td>1,112</td><td>−2,0 %</td></tr>
+        <tr><td>50</td><td>1,421</td><td>2,02</td><td>1,426</td><td>−0,7 %</td></tr>
+        <tr><td>70</td><td>1,681</td><td>2,83</td><td>1,684</td><td>−0,4 %</td></tr>
+        <tr><td>100</td><td>2,009</td><td>4,04</td><td>2,011</td><td>−0,2 %</td></tr>
+        <tr><td>150</td><td>2,461</td><td>6,06</td><td>2,462</td><td>−0,1 %</td></tr>
+      </table>
+      </div>
+      <p class="obs">Valores calculados com g = 9,78 m/s², para pequenas amplitudes. Com 20 oscilações, um pêndulo de 1 m oscila por cerca de 40 s. Um erro de 1 cm na medida de L muda g em 3 % para L = 30 cm e em 1 % para L = 1 m: os comprimentos longos dão resultados mais precisos.</p>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 1</span>
+        <h3>O período e o comprimento</h3>
+        <p>Medir o período para pelo menos cinco comprimentos, de 30 cm a mais de 1 m, sempre com amplitude perto de 10°. Antes, prever como T deve variar quando L é multiplicado por 4. Traçar T₀² em função de L e, com o modelo proporcional, obter g pela inclinação. Comparar com o valor de referência do local (cerca de 9,78 m/s² em Belo Horizonte).</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>O celular não é uma bolinha</h3>
+        <p>Comparar o g de cada medida, na coluna “g”, com o comprimento: por que os comprimentos curtos dão g menor? Informar a altura c do celular e ver a coluna “g corrigido”. No gráfico, comparar o modelo afim com L e com o comprimento corrigido L + c²/(12L), e discutir o que representa o coeficiente linear.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>Ângulos pequenos e ângulos grandes</h3>
+        <p>Com o mesmo comprimento, soltar o celular de 10°, 25° e 45° (ou mais) e registrar as três medidas. No gráfico do período em função da amplitude, comparar os pontos com a curva da teoria. Até que amplitude o período fica igual a T₀ dentro da incerteza? Observar também, numa só medida de 45°, o gráfico do período de cada oscilação à medida que a amplitude diminui.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>Celular e cronômetro</h3>
+        <p>Enquanto o aplicativo registra, outro estudante cronometra 10 oscilações com o cronômetro do relógio. Comparar o período cronometrado com o do aplicativo e as incertezas. Por que se cronometram 10 oscilações, e não uma? Quanto um tempo de reação de 0,2 s altera o g obtido com 10 oscilações de um pêndulo de 1 m?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 5</span>
+        <h3>A massa importa?</h3>
+        <p>Acrescentar massa ao celular (moedas presas atrás da capinha, sem mudar a posição do centro) e repetir a medida com o mesmo L. O período muda? Depois, colar um cartão grande ao celular, como uma vela: o que acontece com o período e com a queda da amplitude ao longo do tempo?</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Ler o gráfico antes dos números</h3>
+        <p>No gráfico da velocidade angular, pedir aos estudantes que indiquem onde o celular está no ponto mais baixo e onde está num extremo. Por que uma oscilação completa tem dois cruzamentos pelo zero? Como a amplitude do gráfico se relaciona com o ângulo de soltura e com o comprimento?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>Por que T² e não T</h3>
+        <p>Traçar, à mão, T em função de L e T² em função de L com os dados da tabela. Discutir por que o segundo gráfico é uma reta e o que significam a inclinação e o coeficiente linear. Que gráfico seria uma reta se T dependesse de L³?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>De onde vem a incerteza</h3>
+        <p>Comparar a incerteza do período, dada pelo aplicativo, com o efeito de um erro de 0,5 cm na medida de L. Qual domina no valor de g? Por que, então, os comprimentos longos dão resultados melhores? Comparar a dispersão de três medidas repetidas com a incerteza de cada uma.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 4</span>
+        <h3>Um modelo e seus limites</h3>
+        <p>Listar as idealizações do pêndulo simples (massa pontual, fio sem massa, ângulos pequenos, sem atrito) e, para cada uma, apontar nos dados uma evidência de que ela vale ou falha. Qual delas produz o maior efeito no g obtido com os comprimentos mais curtos?</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>
