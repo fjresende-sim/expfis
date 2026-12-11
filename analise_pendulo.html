@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do pêndulo simples</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea;
+    --azul:#1565c0; --laranja:#e65100; --modelo:#2e7d32;
+    --warn:#b71c1c; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:1050px;margin:0 auto}
+  header{margin-bottom:14px}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header p{color:var(--muted);font-size:.98rem;margin-top:4px;line-height:1.5}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .panel h2{font-size:1.05rem;font-weight:600;margin-bottom:10px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px}
+  #cvA{touch-action:pan-y;cursor:crosshair}
+  button, .btnfile{
+    font:inherit;font-size:.95rem;font-weight:600;padding:8px 20px;
+    border:1px solid #1565c0;background:#eef4fb;color:#1565c0;
+    border-radius:7px;cursor:pointer;display:inline-block;
+  }
+  button:hover, .btnfile:hover{background:#e0ecf9}
+  button.sec, .btnfile{font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  button.sec:hover, .btnfile:hover{background:#eef1f4}
+  button.rec{border-color:#b71c1c;color:#b71c1c;background:#fdecec}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btnfile input{display:none}
+  .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
+  .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
+  .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .status{font-size:.95rem;color:var(--muted)}
+  .status.vivo{color:#b71c1c;font-weight:600}
+  .status.erro{color:var(--warn)}
+  .status.ok{color:var(--ok);font-weight:600}
+  .dica{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .dica ul{margin:4px 0 4px 20px}
+  .aviso{font-size:.92rem;color:var(--warn);line-height:1.5;margin-top:8px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 26px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ctrl label{display:flex;justify-content:space-between;font-size:.95rem;color:var(--muted);margin-bottom:4px}
+  .ctrl label b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .ctrl small{display:block;font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:2px}
+  input[type=range]{width:100%;accent-color:#1565c0;height:26px}
+  .opcoes{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:10px;font-size:.95rem;color:var(--muted)}
+  .opcoes label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .opcoes input{width:18px;height:18px;accent-color:#1565c0}
+  .campo{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted)}
+  .campo input, .campo select{font:inherit;font-size:1rem;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+  .campo input{width:6.5em}
+  .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom;white-space:normal;min-width:6em}
+  td.esq,th.esq{text-align:left}
+  .vazio{color:var(--muted);font-size:.93rem;padding:10px 0;text-align:left}
+  td .rm{font-size:.8rem;padding:2px 10px;font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .registrar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .registrar input{flex:1;min-width:160px;font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+  .din{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .acoes{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .sub{margin-top:18px}
+  .resmodelo{font-size:.98rem;margin-top:10px;font-variant-numeric:tabular-nums}
+  details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+  details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  #cvVivo{margin:6px 0 4px}
+  @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .montagem figure, .fig-larga{margin:0}
+  .fig-larga{margin:4px 0 14px}
+  .figs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 28px}
+  .fig-larga .fig-mont{max-width:560px}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do pêndulo simples</h1>
+    <p>O celular, pendurado por dois fios em V, oscila como um pêndulo. O giroscópio mede a velocidade angular a cada instante, e o aplicativo encontra cada oscilação, o período, a amplitude e a gravidade. Com vários comprimentos do fio, o gráfico do período ao quadrado em função do comprimento dá g pela inclinação da reta.</p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Como montar</h2>
+    <div class="montagem">
+    <figure>
+      <svg class="fig-mont" viewBox="0 14 330 372" role="img" aria-label="À esquerda, vista de lado: o celular, visto de perfil, pende de um suporte por um fio e está afastado da vertical pelo ângulo theta; L é o comprimento do pêndulo, do suporte até o centro do celular. À direita, vista de frente: dois fios em V, presos em dois pontos do suporte, sustentam o celular pelos cantos de cima; a linha entre os dois pontos é o eixo de rotação, e L vai dessa linha até o centro do celular" font-family="Segoe UI, Arial, sans-serif">
+        <defs><marker id="setaP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs>
+        <!-- suporte (teto), vista de lado -->
+        <line x1="22" y1="40" x2="160" y2="40" stroke="#9aa7b3" stroke-width="2"/>
+        <g stroke="#b8c2cc" stroke-width="1"><line x1="30" y1="40" x2="38" y2="32"/><line x1="50" y1="40" x2="58" y2="32"/><line x1="70" y1="40" x2="78" y2="32"/><line x1="90" y1="40" x2="98" y2="32"/><line x1="110" y1="40" x2="118" y2="32"/><line x1="130" y1="40" x2="138" y2="32"/><line x1="150" y1="40" x2="158" y2="32"/></g>
+        <!-- vertical de referência -->
+        <line x1="72" y1="40" x2="72" y2="330" stroke="#9aa7b3" stroke-width="1" stroke-dasharray="4 4"/>
+        <!-- posição de equilíbrio (fantasma) -->
+        <rect x="68" y="262" width="8" height="60" rx="2" fill="none" stroke="#b8c2cc" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <!-- fio e celular de perfil, afastado de 14° -->
+        <line x1="72" y1="40" x2="127.6" y2="263.2" stroke="#5c6b7a" stroke-width="1.4"/>
+        <circle cx="72" cy="40" r="3" fill="#5c6b7a"/>
+        <g transform="rotate(-14 135 292)">
+          <rect x="131" y="262" width="8" height="60" rx="2" fill="#1e2a36"/>
+        </g>
+        <circle cx="135" cy="292" r="2.6" fill="#fff" stroke="#e65100" stroke-width="1.2"/>
+        <!-- ângulo -->
+        <path d="M72 118 A78 78 0 0 0 90.9 115.7" fill="none" stroke="#e65100" stroke-width="1.3"/>
+        <!-- cota L ao longo do fio -->
+        <line x1="85.6" y1="36.6" x2="148.6" y2="288.6" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaP)" marker-end="url(#setaP)"/>
+        <line x1="137" y1="291.5" x2="152" y2="288" stroke="#e65100" stroke-dasharray="3 3"/>
+        <!-- suporte, vista de frente -->
+        <line x1="190" y1="40" x2="322" y2="40" stroke="#9aa7b3" stroke-width="2"/>
+        <g stroke="#b8c2cc" stroke-width="1"><line x1="196" y1="40" x2="204" y2="32"/><line x1="216" y1="40" x2="224" y2="32"/><line x1="236" y1="40" x2="244" y2="32"/><line x1="256" y1="40" x2="264" y2="32"/><line x1="276" y1="40" x2="284" y2="32"/><line x1="296" y1="40" x2="304" y2="32"/><line x1="316" y1="40" x2="322" y2="34"/></g>
+        <line x1="204" y1="44" x2="290" y2="44" stroke="#5c6b7a" stroke-width="1" stroke-dasharray="2 3"/>
+        <!-- fios em V e celular de frente -->
+        <path d="M204 40 L234 262 M290 40 L260 262" stroke="#5c6b7a" stroke-width="1.4" fill="none"/>
+        <circle cx="204" cy="40" r="3" fill="#5c6b7a"/><circle cx="290" cy="40" r="3" fill="#5c6b7a"/>
+        <rect x="232" y="260" width="30" height="62" rx="5" fill="#fff" stroke="#1e2a36" stroke-width="2"/>
+        <rect x="236" y="266" width="22" height="48" rx="2" fill="#eef4fb" stroke="#4a6782" stroke-width="1"/>
+        <circle cx="247" cy="291" r="2.6" fill="#fff" stroke="#e65100" stroke-width="1.2"/>
+        <!-- cota L, vista de frente -->
+        <g stroke="#e65100" stroke-dasharray="3 3"><line x1="290" y1="40" x2="318" y2="40"/><line x1="250" y1="291" x2="318" y2="291"/></g>
+        <line x1="312" y1="41" x2="312" y2="290" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaP)" marker-end="url(#setaP)"/>
+        <g font-family="Cambria Math, Georgia, serif" font-size="17">
+          <text x="80" y="138" fill="#e65100">θ</text>
+          <text x="124" y="160" fill="#e65100">L</text>
+          <text x="317" y="172" fill="#e65100">L</text>
+        </g>
+        <g font-size="11" fill="#5c6b7a">
+          <text x="91" y="26" text-anchor="middle">vista de lado</text>
+          <text x="256" y="26" text-anchor="middle">vista de frente</text>
+          <text x="22" y="200">vertical</text>
+          <text x="88" y="214">fio</text>
+          <text x="150" y="338" text-anchor="middle">celular</text>
+          <text x="150" y="351" text-anchor="middle">de perfil</text>
+          <text x="247" y="62" text-anchor="middle">eixo de rotação</text>
+          <text x="209" y="170" text-anchor="end">fios</text>
+          <text x="209" y="183" text-anchor="end">em V</text>
+          <text x="247" y="338" text-anchor="middle">celular</text>
+          <text x="247" y="351" text-anchor="middle">de frente</text>
+          <text x="165" y="372" text-anchor="middle">○ centro do celular</text>
+        </g>
+      </svg>
+      <figcaption>O comprimento <i>L</i> vai do eixo de rotação, a linha entre os dois pontos de apoio dos fios, até o centro do celular. O celular oscila perpendicularmente à tela, com amplitude <i>θ</i> pequena.</figcaption>
+    </figure>
+    <ol class="passos">
+      <li>Prenda dois fios nos cantos de cima do celular (numa capinha ou num saquinho de tecido) e amarre as outras pontas em dois pontos afastados de um suporte firme, formando um V. Assim o celular oscila num só plano, sem girar.</li>
+      <li>Meça o comprimento <i>L</i>, da linha entre os dois pontos de apoio até o <b>centro do celular</b>, na vertical. Se quiser a correção do pêndulo físico, meça também a altura <i>c</i> do celular.</li>
+      <li>Na aba <b>Medida</b>, toque em Iniciar. Afaste o celular cerca de 10° da vertical, com os fios esticados, e solte sem empurrar.</li>
+      <li>Deixe oscilar pelo menos 20 vezes. Depois segure o celular e toque em Parar.</li>
+      <li>Repita com outros comprimentos <i>L</i>, de 30 cm a mais de 1 m, registrando cada medida na aba <b>Análise</b>.</li>
+      <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
+    </ol>
+    </div>
+    <p class="dica">Para ver o efeito da amplitude, repita a medida com o mesmo <i>L</i> soltando o celular de 10°, 25° e 45°: na aba <b>Análise</b>, o aplicativo traça o período em função da amplitude e compara com a teoria.</p>
+    <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
+    <div class="linha" style="margin-top:14px">
+      <button data-ir="medida">Ir para a medida →</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
+  <div class="panel">
+    <div class="linha">
+      <button id="btnIniciar">● Iniciar medida</button>
+      <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
+      <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
+    </div>
+    <div class="relogio">
+      <span class="t" id="relogio">0,0 s</span>
+      <span class="status" id="status">Com o celular preso aos fios, toque em Iniciar.</span>
+    </div>
+    <canvas id="cvVivo" hidden aria-label="Velocidade angular durante o registro"></canvas>
+    <p class="dica">Solte o celular sem empurrar, a cerca de 10° da vertical, e deixe oscilar pelo menos 20 vezes. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
+    <p class="aviso" id="aviso" hidden></p>
+  </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma medida para analisar. Faça o registro na aba <b>Medida</b> ou use “Importar dados”.</div>
+  </div>
+  <div class="panel" id="painelAnalise" hidden>
+    <canvas id="cvA" width="1000" height="320" aria-label="Velocidade angular em função do tempo, com as oscilações e o trecho de análise"></canvas>
+    <div class="opcoes">
+      <label><input type="checkbox" id="zoom"> Ampliar o trecho de análise</label>
+    </div>
+    <p class="dica">Arraste sobre o gráfico para escolher o trecho de análise. Só entram as oscilações completas dentro do trecho (faixas verdes).</p>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="suav">Suavização <b id="vSuav"></b></label>
+        <input type="range" id="suav" min="0" max="0.2" step="0.01" value="0.04">
+        <small>Largura da média móvel aplicada ao sinal (curva azul), usada para encontrar as oscilações.</small>
+      </div>
+    </div>
+
+    <h2 class="sub">Pêndulo</h2>
+    <div class="din" style="margin-top:6px;border-top:0;padding-top:0">
+      <label class="campo" for="cL">Comprimento, L (cm) <input id="cL" inputmode="decimal" autocomplete="off" placeholder="ex.: 70,0"></label>
+      <label class="campo" for="cC">Altura do celular, c (cm) <input id="cC" inputmode="decimal" autocomplete="off" placeholder="opcional"></label>
+    </div>
+    <p class="dica">L vai do eixo de rotação ao centro do celular. A altura do celular serve só para a correção do pêndulo físico.</p>
+
+    <h2 class="sub">Trecho de análise <span id="rIntervalo" style="font-weight:400;color:var(--muted);font-size:.95rem"></span></h2>
+    <div class="results">
+      <div class="res"><div class="lbl">Oscilações completas, N</div><div class="val" id="rN">—</div></div>
+      <div class="res"><div class="lbl">Tempo das N oscilações</div><div class="val" id="rTN">—</div></div>
+      <div class="res"><div class="lbl">Período médio, T</div><div class="val" id="rT">—</div></div>
+      <div class="res"><div class="lbl">Amplitude, θ₀ (início → fim)</div><div class="val" id="rTh">—</div></div>
+      <div class="res"><div class="lbl">Período para pequenas amplitudes, T₀</div><div class="val" id="rT0">—</div></div>
+      <div class="res"><div class="lbl">Gravidade, g = 4π²L/T₀²</div><div class="val" id="rG">—</div></div>
+      <div class="res" id="cardGc" hidden><div class="lbl">g com a correção do pêndulo físico</div><div class="val" id="rGc">—</div></div>
+    </div>
+    <p class="dica" id="infoComp"></p>
+
+    <div class="graphs">
+      <canvas id="cvTh" width="490" height="260" aria-label="Amplitude de cada oscilação em função do tempo"></canvas>
+      <canvas id="cvP" width="490" height="260" aria-label="Período de cada oscilação em função da amplitude, com a previsão da teoria"></canvas>
+    </div>
+    <p class="dica" id="infoSinal"></p>
+    <div class="registrar">
+      <input id="nome" placeholder="Nome da medida (ex.: L = 70 cm, 10°)" aria-label="Nome da medida">
+      <button id="btnRegistrar">Registrar dados</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
+    </div>
+    <p class="dica"><b>Para baixar ou enviar os dados, é preciso primeiro registrar a medida</b>, com o nome que ela vai levar no arquivo. Em outro aparelho, “Importar dados” abre o arquivo e reproduz a mesma análise; vários arquivos importados de uma vez entram direto nas medidas registradas.</p>
+  </div>
+
+  <!-- medidas registradas -->
+  <div class="panel">
+    <h2>Medidas registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Medida</th><th>L (cm)</th><th>Amplitude, θ₀ (°)</th><th>N</th><th>Período, T (s)</th><th>T₀ (s)</th><th>T₀² (s²)</th><th>g (m/s²)</th><th>g corrigido (m/s²)</th><th></th></tr></thead>
+        <tbody id="tbMedidas"></tbody>
+      </table>
+    </div>
+    <div id="blocoG" hidden>
+      <div class="acoes">
+        <label class="campo" for="grafG">Gráfico
+          <select id="grafG">
+            <option value="tl" selected>T₀² em função de L</option>
+            <option value="ta">T em função da amplitude θ₀</option>
+          </select>
+        </label>
+        <label class="campo" for="modelo" id="lblMod">Modelo
+          <select id="modelo">
+            <option value="">nenhum</option>
+            <option value="prop" selected>proporcional: T₀² = k·L</option>
+            <option value="afim">afim: T₀² = k·L + b</option>
+          </select>
+        </label>
+        <label class="campo" id="lblCorr"><input type="checkbox" id="corrL" style="width:18px;height:18px;accent-color:#1565c0"> Usar o comprimento corrigido, L + c²/(12L)</label>
+      </div>
+      <canvas id="cvG" width="1000" height="340" style="margin-top:10px" aria-label="Gráfico das medidas registradas"></canvas>
+      <p class="resmodelo" id="resModelo"></p>
+    </div>
+    <div class="acoes"><button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button></div>
+  </div>
+
+  <!-- modelo e limites -->
+  <div class="panel">
+    <details class="limites">
+      <summary>O modelo e seus limites</summary>
+      <ul>
+        <li>Para pequenas amplitudes, o pêndulo simples oscila com período T₀ = 2π√(L/g), que não depende da massa nem da amplitude. Elevando ao quadrado, T₀² = (4π²/g)·L: o gráfico de T₀² em função de L é uma reta pela origem, de inclinação k = 4π²/g, e daí g = 4π²/k.</li>
+        <li>Para amplitudes maiores, o período cresce: T = T₀·(1 + θ₀²/16 + 11θ₀⁴/3072 + …), com θ₀ em radianos. O aumento é de 0,2 % a 10°, 1,7 % a 30° e 4 % a 45°. O aplicativo calcula T₀ dividindo o período de cada oscilação por esse fator, com a amplitude da própria oscilação.</li>
+        <li>O giroscópio mede a velocidade angular ω do celular, que é a mesma do fio. Como o celular pode estar em qualquer posição, o aplicativo usa a direção em que a rotação mais varia (análise de componentes principais) e projeta a leitura nela. Uma oscilação completa vai de um cruzamento de ω pelo zero, subindo, ao cruzamento seguinte; o instante de cada cruzamento é interpolado entre duas leituras.</li>
+        <li>A amplitude de cada oscilação vem da integral de |ω| ao longo da oscilação: o celular percorre quatro vezes a amplitude θ₀ num período. Não depende do comprimento nem da calibração do acelerômetro.</li>
+        <li>O celular não é uma massa pontual: é um pêndulo físico. Girando em torno do eixo, com altura c, o período corresponde ao de um pêndulo simples de comprimento L + c²/(12L). Para L = 30 cm e c = 15 cm, isso aumenta o comprimento em 2 % e reduz o g calculado como pêndulo simples na mesma proporção; para L = 1 m, em 0,2 %. Informe c para ver o g corrigido; no gráfico das medidas registradas, a opção “Usar o comprimento corrigido” põe L + c²/(12L) no eixo horizontal. No gráfico de T₀² em função de L, esse efeito e um erro constante na medida de L aparecem no coeficiente linear do modelo afim.</li>
+        <li>Os dois fios em V impedem que o celular gire em torno do fio e que oscile fora do plano. Com um fio só, o celular torce e descreve elipses, e a leitura do giroscópio mistura os movimentos.</li>
+        <li>Só entram na análise as oscilações com período a menos de 10 % da mediana: o manuseio no início e no fim fica de fora. O período médio é a média dos períodos das oscilações do trecho, e a incerteza indicada é o desvio padrão dividido por √N. As incertezas de L e de c somam-se a ela.</li>
+        <li>A resistência do ar faz a amplitude diminuir aos poucos. O amortecimento fraco quase não muda o período, mas a amplitude que cai ao longo do trecho muda o fator de correção de cada oscilação.</li>
+        <li>Se o aparelho não tiver giroscópio, o aplicativo usa a intensidade da aceleração medida pelo acelerômetro, que oscila com o dobro da frequência do pêndulo (máxima no ponto mais baixo, dos dois lados). Cada oscilação junta então dois ciclos desse sinal, e a amplitude vem da variação da leitura: cos θ₀ = 1 − Δa/(3g).</li>
+        <li>No gráfico das medidas registradas, o modelo proporcional e o modelo afim são obtidos pelo método dos mínimos quadrados, com o mesmo peso para todas as medidas. O gráfico do período em função da amplitude usa as medidas com o mesmo L da última registrada, e ajusta só T₀ à curva da teoria.</li>
+        <li>O arquivo de dados guarda as leituras originais do giroscópio e do acelerômetro, o nome da medida, L e c informados, a suavização e o trecho de análise escolhidos. Importado em outro aparelho, ele reproduz a mesma análise.</li>
+        <li>O gráfico ao vivo, na aba Medida, mostra a componente do giroscópio que mais varia, sem suavização. Ele serve para acompanhar o registro; os valores da análise vêm do sinal completo, depois de tocar em Parar.</li>
+        <li>O navegador fornece em geral cerca de 60 leituras por segundo. A tela precisa ficar ligada durante a medida. No iPhone, o acesso ao sensor exige autorização ao tocar em Iniciar.</li>
+      </ul>
+    </details>
+  </div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v,d=1) => isFinite(v) ? v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-', '−') : '—';
+const num = s => { const v = parseFloat(String(s).replace(',','.')); return isFinite(v) && v > 0 ? v : NaN; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const COR = {bruto:'#c5ced6', suave:'#1565c0', v:'#e65100', x:'#1e2a36', ink:'#1e2a36', muted:'#5c6b7a', grade:'#e4eaf0', borda:'#9aa7b3', modelo:'#2e7d32',
+             ciclo:'rgba(46,125,50,.13)', ciclo2:'rgba(46,125,50,.06)', fora:'#b8c2cc'};
+const CHAVE = 'simfis_analise_pendulo_v1';
+const MAX_S = 300;
+const GRAU = 180/Math.PI;
+// fator da amplitude: T = T₀·f(θ₀), θ₀ em radianos
+const fatorAmp = th => 1 + th*th/16 + 11*Math.pow(th, 4)/3072;
+
+// valor com incerteza: incerteza com um algarismo significativo, valor arredondado na mesma casa
+function fmtInc(v, s){
+  if(!isFinite(v)) return '—';
+  if(!isFinite(s) || s <= 0) return fmt(v, 3);
+  let d = -Math.floor(Math.log10(s)), sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d);
+  if(sr*Math.pow(10,d) >= 9.5){ d -= 1; sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d); }
+  const c = Math.max(d, 0);
+  return '(' + fmt(Math.round(v*Math.pow(10,d))/Math.pow(10,d), c) + ' ± ' + fmt(sr, c) + ')';
+}
+function status(t, cls){ const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+// ================= registro pelo giroscópio e pelo acelerômetro =================
+let rec = null;          // {t:[], x:[], y:[], z:[], wa:[], wb:[], wg:[]}
+let medindo = false, t0ms = null, wake = null, lacoId = null, inicioLaco = 0;
+const novoRec = () => ({t:[], x:[], y:[], z:[], wa:[], wb:[], wg:[]});
+const fin = v => (v === null || v === undefined || !isFinite(v)) ? NaN : +v;
+
+function aoMovimento(ev){
+  if(!medindo) return;
+  const a = ev.accelerationIncludingGravity, w = ev.rotationRate;
+  const temA = a && fin(a.x) === fin(a.x), temW = w && isFinite(fin(w.alpha)) && isFinite(fin(w.beta));
+  if(!temA && !temW) return;
+  const ms = ev.timeStamp;
+  if(t0ms === null) t0ms = ms;
+  const t = (ms - t0ms)/1000;
+  if(t > MAX_S){ parar('Tempo máximo de 5 min atingido.'); return; }
+  rec.t.push(t);
+  rec.x.push(temA ? fin(a.x) : NaN); rec.y.push(temA ? fin(a.y) : NaN); rec.z.push(temA ? fin(a.z) : NaN);
+  rec.wa.push(temW ? fin(w.alpha) : NaN); rec.wb.push(temW ? fin(w.beta) : NaN); rec.wg.push(temW ? fin(w.gamma) : NaN);
+}
+const temGiro = r => { let k = 0; for(let i = 0; i < r.t.length; i++) if(isFinite(r.wb[i])) k++; return k > 0.8*r.t.length; };
+const temAcel = r => { let k = 0; for(let i = 0; i < r.t.length; i++) if(isFinite(r.x[i])) k++; return k > 0.8*r.t.length; };
+
+async function iniciar(){
+  if(medindo){ parar('Medida encerrada.'); return; }
+  if(typeof DeviceMotionEvent === 'undefined'){ status('Este navegador não dá acesso ao giroscópio. Abra o aplicativo no navegador do celular.', 'erro'); return; }
+  if(typeof DeviceMotionEvent.requestPermission === 'function'){
+    try{
+      const r = await DeviceMotionEvent.requestPermission();
+      if(r !== 'granted'){ status('O acesso ao sensor de movimento foi negado. Autorize nas configurações do navegador.', 'erro'); return; }
+    }catch(e){ status('Não foi possível pedir acesso ao sensor de movimento.', 'erro'); return; }
+  }
+  rec = novoRec(); t0ms = null; medindo = true; liberaArquivo(null);
+  window.addEventListener('devicemotion', aoMovimento);
+  try{ if(navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; }
+  $('btnIniciar').textContent = '■ Parar'; $('btnIniciar').classList.add('rec');
+  $('btnDescartar').disabled = false;
+  mostraPainel(false); $('aviso').hidden = true;
+  status('Afaste o celular cerca de 10° da vertical e solte sem empurrar.', 'vivo');
+  laco();
+}
+function laco(){
+  if(!medindo) return;
+  const n = rec.t.length, t = n ? rec.t[n-1] : 0;
+  $('relogio').textContent = fmt(t, 1) + ' s';
+  desenhaVivo();
+  if(n === 0 && performance.now() - inicioLaco > 2000) status('Nenhuma leitura do sensor. O navegador pode não liberar o giroscópio neste aparelho.', 'erro');
+  else if(n > 60 && !temGiro(rec)) status('Este aparelho não fornece o giroscópio: a análise usará o acelerômetro. Deixe oscilar e toque em Parar.', 'vivo');
+  else if(t < 25) status('Deixe oscilar pelo menos 20 vezes. Depois segure o celular e toque em Parar.', 'vivo');
+  else status('Já há oscilações suficientes. Segure o celular e toque em Parar.', 'vivo');
+  lacoId = setTimeout(laco, 200);
+}
+function parar(msg){
+  if(!medindo) return;
+  medindo = false;
+  window.removeEventListener('devicemotion', aoMovimento);
+  clearTimeout(lacoId);
+  if(wake){ try{ wake.release(); }catch(e){} wake = null; }
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  if(!rec.t.length){ status('Nenhuma leitura do sensor foi recebida.', 'erro'); return; }
+  const taxa = (rec.t.length - 1)/(rec.t[rec.t.length-1] - rec.t[0]);
+  status(`${msg} ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s (cerca de ${fmt(taxa,0)} por segundo).`, 'ok');
+  desenhaVivo();
+  novaAnalise();
+  if(atual) irParaAba('analise');
+}
+function descartar(){
+  if(medindo){ medindo = false; window.removeEventListener('devicemotion', aoMovimento); clearTimeout(lacoId); if(wake){ try{ wake.release(); }catch(e){} wake = null; } }
+  rec = null; atual = null; trechoManual = null; liberaArquivo(null);
+  $('btnIniciar').textContent = '● Iniciar medida'; $('btnIniciar').classList.remove('rec');
+  mostraPainel(false); $('aviso').hidden = true; $('btnDescartar').disabled = true;
+  $('relogio').textContent = '0,0 s';
+  status('Dados descartados. Pronto para uma nova medida.');
+  $('cvVivo').hidden = true;
+}
+
+// ================= análise =================
+let atual = null;            // resultado de analisar()
+let trechoManual = null;     // {t1,t2} escolhido pelo estudante; null = automático
+function mediaMovel(t, a, larg){
+  // média móvel centrada, com janela de largura "larg" (s), para amostras irregulares
+  const n = a.length, out = new Float64Array(n), h = larg/2;
+  if(larg <= 0){ for(let i = 0; i < n; i++) out[i] = a[i]; return out; }
+  let i0 = 0, i1 = 0, soma = 0;
+  for(let i = 0; i < n; i++){
+    while(i1 < n && t[i1] <= t[i] + h){ soma += a[i1]; i1++; }
+    while(t[i0] < t[i] - h){ soma -= a[i0]; i0++; }
+    out[i] = soma/(i1 - i0);
+  }
+  return out;
+}
+// preenche lacunas (leituras ausentes) com a última leitura válida
+function semLacunas(arr){
+  const out = new Float64Array(arr.length); let u = 0;
+  for(let i = 0; i < arr.length; i++){ if(isFinite(arr[i])) u = arr[i]; out[i] = u; }
+  const p = arr.findIndex(v => isFinite(v));
+  for(let i = 0; i < p; i++) out[i] = arr[p];
+  return out;
+}
+// direção em que a rotação mais varia (componente principal), para um conjunto de vetores 3D
+function direcaoPrincipal(cs){
+  const n = cs[0].length, m = cs.map(c => c.reduce((s,v) => s + v, 0)/n);
+  const C = [[0,0,0],[0,0,0],[0,0,0]];
+  for(let i = 0; i < n; i++){
+    const d = [cs[0][i]-m[0], cs[1][i]-m[1], cs[2][i]-m[2]];
+    for(let j = 0; j < 3; j++) for(let k = 0; k < 3; k++) C[j][k] += d[j]*d[k];
+  }
+  let k0 = 0; for(let j = 1; j < 3; j++) if(C[j][j] > C[k0][k0]) k0 = j;
+  let u = [0,0,0]; u[k0] = 1;
+  for(let it = 0; it < 60; it++){
+    const v = [0,1,2].map(j => C[j][0]*u[0] + C[j][1]*u[1] + C[j][2]*u[2]);
+    const nv = Math.hypot(v[0], v[1], v[2]) || 1; u = v.map(x => x/nv);
+  }
+  if(u[k0] < 0) u = u.map(x => -x);
+  return {u, m};
+}
+function analisar(r, larg){
+  const n = r.t.length, t = r.t;
+  if(n < 60 || t[n-1] < 4) return {erro:'O registro é curto demais: deixe o pêndulo oscilar pelo menos 20 vezes.'};
+  const giro = temGiro(r);
+  if(!giro && !temAcel(r)) return {erro:'O registro não tem leituras do giroscópio nem do acelerômetro.'};
+  const s = new Float64Array(n);
+  let gMed = NaN;
+  if(giro){
+    const cs = [semLacunas(r.wa), semLacunas(r.wb), semLacunas(r.wg)];
+    const {u, m} = direcaoPrincipal(cs);
+    for(let i = 0; i < n; i++) s[i] = (u[0]*(cs[0][i]-m[0]) + u[1]*(cs[1][i]-m[1]) + u[2]*(cs[2][i]-m[2]))/GRAU;   // rad/s
+  } else {
+    const x = semLacunas(r.x), y = semLacunas(r.y), z = semLacunas(r.z);
+    let soma = 0; for(let i = 0; i < n; i++){ s[i] = Math.hypot(x[i], y[i], z[i]); soma += s[i]; }
+    gMed = soma/n; for(let i = 0; i < n; i++) s[i] -= gMed;
+  }
+  const ss = mediaMovel(t, s, larg);
+  // histerese: o sinal precisa descer abaixo de −h antes de cada cruzamento de subida
+  const abs = Array.from(ss, Math.abs).sort((p, q) => p - q);
+  const p90 = abs[Math.floor(0.9*(n - 1))], h = 0.2*p90;
+  const cz = []; let armado = false;
+  for(let i = 1; i < n; i++){
+    if(ss[i] < -h) armado = true;
+    if(armado && ss[i-1] < 0 && ss[i] >= 0){
+      cz.push({tc: t[i-1] + (t[i] - t[i-1])*(-ss[i-1])/(ss[i] - ss[i-1]), i}); armado = false;
+    }
+  }
+  const passo = giro ? 1 : 2;      // sem giroscópio: |a| oscila com o dobro da frequência
+  const ciclos = [];
+  for(let k = 0; k + passo < cz.length; k += passo){
+    const a = cz[k], b = cz[k + passo];
+    let th;
+    if(giro){
+      let area = 0;
+      for(let i = a.i; i < b.i; i++) area += 0.5*(Math.abs(ss[i]) + Math.abs(ss[i+1]))*(t[i+1] - t[i]);
+      th = area/4;
+    } else {
+      let lo = Infinity, hi = -Infinity;
+      for(let i = a.i; i <= b.i; i++){ if(ss[i] < lo) lo = ss[i]; if(ss[i] > hi) hi = ss[i]; }
+      th = Math.acos(Math.max(-1, Math.min(1, 1 - (hi - lo)/(3*gMed))));
+    }
+    ciclos.push({t0: a.tc, t1: b.tc, P: b.tc - a.tc, th});
+  }
+  if(ciclos.length < 2) return {erro:'Não foi possível encontrar oscilações no registro. Confira se o celular oscilou livremente por vários segundos.'};
+  const med = ciclos.map(c => c.P).sort((p, q) => p - q)[Math.floor(ciclos.length/2)];
+  ciclos.forEach(c => c.ok = Math.abs(c.P/med - 1) < 0.1 && c.th > 0.3/GRAU);
+  // ruído: flutuação do sinal em relação à média móvel
+  let q = 0; for(let i = 0; i < n; i++) q += (s[i] - ss[i])**2;
+  return {t, s, ss, ciclos, giro, gMed, larg, ruido: Math.sqrt(q/n), tMax: t[n-1]};
+}
+// trecho automático: a sequência mais longa de oscilações válidas, sem a primeira (soltura) e a última (quando o celular é segurado)
+function trechoAutomatico(A){
+  let melhor = [], cur = [];
+  A.ciclos.forEach((c, k) => {
+    const contiguo = cur.length && Math.abs(c.t0 - cur[cur.length-1].t1) < 1e-6;
+    if(c.ok && (contiguo || !cur.length)) cur.push(c);
+    else { if(cur.length > melhor.length) melhor = cur; cur = c.ok ? [c] : []; }
+  });
+  if(cur.length > melhor.length) melhor = cur;
+  if(!melhor.length) return {t1: 0, t2: A.tMax};
+  if(melhor.length > 5) melhor = melhor.slice(1, -1);
+  return {t1: melhor[0].t0 - 0.02, t2: melhor[melhor.length-1].t1 + 0.02};
+}
+const noTrecho = (A, tr) => A.ciclos.filter(c => c.ok && c.t0 >= tr.t1 - 1e-6 && c.t1 <= tr.t2 + 1e-6);
+function medirTrecho(A, tr){
+  const cs = noTrecho(A, tr), N = cs.length;
+  if(!N) return null;
+  const media = arr => arr.reduce((s,v) => s + v, 0)/arr.length;
+  const dp = (arr, m) => arr.length > 1 ? Math.sqrt(arr.reduce((s,v) => s + (v - m)**2, 0)/(arr.length - 1)) : NaN;
+  const Ps = cs.map(c => c.P), P0s = cs.map(c => c.P/fatorAmp(c.th)), ths = cs.map(c => c.th);
+  const T = media(Ps), T0 = media(P0s);
+  return {N, cs, T, sT: dp(Ps, T)/Math.sqrt(N), T0, sT0: dp(P0s, T0)/Math.sqrt(N),
+          thIni: ths[0], thFim: ths[N-1], thMed: media(ths), tN: cs[N-1].t1 - cs[0].t0, t1: cs[0].t0, t2: cs[N-1].t1};
+}
+function parametros(){ return {L: num($('cL').value)/100, c: num($('cC').value)/100}; }
+function gravidade(m, p){
+  const g = 4*Math.PI*Math.PI*p.L/(m.T0*m.T0), sg = g*2*m.sT0/m.T0;
+  const Lef = p.L + (isFinite(p.c) ? p.c*p.c/(12*p.L) : NaN);
+  const gc = 4*Math.PI*Math.PI*Lef/(m.T0*m.T0);
+  return {g, sg, gc, sgc: gc*2*m.sT0/m.T0};
+}
+const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
+const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+
+// ================= gráfico durante o registro =================
+// A componente do giroscópio que mais varia (ou |a| − média, sem giroscópio), sem suavização.
+function desenhaVivo(){
+  const cv = $('cvVivo');
+  if(!rec || !rec.t.length){ cv.hidden = true; return; }
+  cv.hidden = false;
+  if($('aba-medida').hidden) return;
+  const n = rec.t.length, t = rec.t, giro = temGiro(rec);
+  let d, titulo;
+  if(giro){
+    const cs = [rec.wa, rec.wb, rec.wg].map(c => semLacunas(c));
+    let kM = 0, vM = -1;
+    cs.forEach((c, k) => { const m = c.reduce((s,v) => s + v, 0)/n; const v = c.reduce((s,x) => s + (x - m)**2, 0); if(v > vM){ vM = v; kM = k; } });
+    d = Array.from(cs[kM], v => v/GRAU); titulo = 'Velocidade angular ao vivo, ω (rad/s)';
+  } else {
+    const x = semLacunas(rec.x), y = semLacunas(rec.y), z = semLacunas(rec.z);
+    d = Array.from(x, (v, i) => Math.hypot(v, y[i], z[i]));
+    const m = d.reduce((s,v) => s + v, 0)/n; d = d.map(v => v - m); titulo = 'Variação da aceleração ao vivo, |a| − média (m/s²)';
+  }
+  let lo = -0.5, hi = 0.5;
+  d.forEach(v => { if(v > hi) hi = v; if(v < lo) lo = v; });
+  hi = Math.min(hi, 10); lo = Math.max(lo, -10);
+  grafico(cv, titulo, t, [{d, cor: COR.suave, larg: 1.5}], {tA: Math.max(0, t[n-1] - 30), tB: Math.max(10, t[n-1]), yLo: lo, yHi: hi});
+}
+
+let vista = null, arrasto = null;      // vista do gráfico principal; arrasto em curso
+function trechoVigente(){ return arrasto && arrasto.prov ? arrasto.prov : (trechoManual || trechoAutomatico(atual)); }
+function desenhar(){
+  const A = atual, tr = trechoVigente(), m = medirTrecho(A, tr);
+  let tA = 0, tB = A.tMax, yLo, yHi;
+  if(arrasto){ ({tA, tB, yLo, yHi} = vista); }
+  else{
+    if($('zoom').checked){ const pad = Math.max(1, 0.15*(tr.t2 - tr.t1)); tA = Math.max(0, tr.t1 - pad); tB = Math.min(A.tMax, tr.t2 + pad); }
+    // escala vertical pelo sinal suavizado dentro das oscilações válidas, para que o manuseio não achate o gráfico
+    let lo = 0, hi = 0;
+    A.ciclos.filter(c => c.ok).forEach(c => { for(let i = 0; i < A.t.length; i++) if(A.t[i] >= c.t0 && A.t[i] <= c.t1){ if(A.ss[i] < lo) lo = A.ss[i]; if(A.ss[i] > hi) hi = A.ss[i]; } });
+    const span = Math.max(hi - lo, 0.2);
+    yLo = lo - 0.15*span; yHi = hi + 0.15*span;
+  }
+  const dentro = new Set(m ? m.cs : []);
+  const faixas = A.ciclos.filter(c => dentro.has(c)).map((c, k) => ({t0: c.t0, t1: c.t1, cor: k % 2 ? COR.ciclo2 : COR.ciclo, rot: ''}));
+  const titulo = A.giro ? 'Velocidade angular, ω (rad/s)' : 'Variação da aceleração, |a| − média (m/s²)';
+  vista = grafico($('cvA'), titulo, A.t, [{d: A.s, cor: COR.bruto, larg: 1}, {d: A.ss, cor: COR.suave, larg: 2}], {tA, tB, yLo, yHi, faixas, trecho: tr});
+  // amplitude de cada oscilação em função do tempo
+  const ok = A.ciclos.filter(c => c.ok);
+  const tc = ok.map(c => (c.t0 + c.t1)/2), thg = ok.map(c => c.th*GRAU);
+  let hiT = 0; thg.forEach(v => { if(v > hiT) hiT = v; });
+  grafico($('cvTh'), 'Amplitude de cada oscilação, θ₀ (°)', tc, [{d: thg, cor: COR.v, larg: 2, pontos: true}], {tA, tB, yLo: 0, yHi: Math.max(1, hiT*1.15), trecho: tr});
+  // período de cada oscilação em função da amplitude, com a teoria
+  const pts = ok.map(c => ({x: c.th*GRAU, y: c.P, cor: dentro.has(c) ? COR.suave : COR.fora}));
+  const curvas = [];
+  if(m){
+    curvas.push({f: x => m.T0*fatorAmp(x/GRAU), cor: COR.modelo, rot: 'teoria'});
+    curvas.push({f: () => m.T0, cor: COR.muted, tracejado: true, rot: 'T₀'});
+  }
+  const ysP = pts.map(p => p.y), yM = ysP.length ? Math.min(...ysP) : 1, yX = ysP.length ? Math.max(...ysP) : 2;
+  const meio = (yM + yX)/2, faixa = Math.max(yX - yM, 0.01*meio);
+  dispersao($('cvP'), {titulo: 'Período de cada oscilação, T (s)', eixoX: 'Amplitude, θ₀ (°)', pontos: pts, curvas, xLo: 0, xHi: Math.max(5, hiT*1.1),
+                       yLo: Math.min(meio - 0.7*faixa, m ? m.T0 - 0.1*faixa : Infinity), yHi: meio + 0.7*faixa, razao: 0.55});
+}
+
+function mostrarTrecho(){
+  const A = atual, m = medirTrecho(A, trechoVigente()), p = parametros();
+  const r = m && isFinite(p.L) ? gravidade(m, p) : null;
+  $('rIntervalo').textContent = m ? `de ${fmt(m.t1,2)} s a ${fmt(m.t2,2)} s` : '';
+  $('rN').textContent = m ? String(m.N) : '—';
+  $('rTN').textContent = m ? fmt(m.tN, 3) + ' s' : '—';
+  $('rT').textContent = m ? fmtInc(m.T, m.sT) + ' s' : '—';
+  $('rTh').textContent = m ? `${fmt(m.thIni*GRAU, 1)}° → ${fmt(m.thFim*GRAU, 1)}°` : '—';
+  $('rT0').textContent = m ? fmtInc(m.T0, m.sT0) + ' s' : '—';
+  $('rG').textContent = r ? fmtInc(r.g, r.sg) + ' m/s²' : '—';
+  const temC = r && isFinite(r.gc);
+  $('cardGc').hidden = !temC;
+  $('rGc').textContent = temC ? fmtInc(r.gc, r.sgc) + ' m/s²' : '—';
+  let info = '';
+  if(!m) info = 'Nenhuma oscilação completa no trecho escolhido. Arraste sobre o gráfico para escolher outro trecho.';
+  else if(!isFinite(p.L)) info = 'Informe o comprimento L, do eixo ao centro do celular, para obter g.';
+  if(m){
+    const dif = 100*(m.T/m.T0 - 1);
+    if(m.thIni > 15/GRAU) info += ` A amplitude passa de 15°: o período medido é ${fmt(dif, 1)} % maior que o de pequenas amplitudes, e o aplicativo faz a correção.`;
+    else info += ` Nessa amplitude, o período medido é só ${fmt(dif, 2)} % maior que o de pequenas amplitudes.`;
+    if(m.N < 10) info += ' Com menos de 10 oscilações, a incerteza do período cresce: deixe oscilar por mais tempo.';
+  }
+  $('infoComp').textContent = info.trim();
+}
+
+function novaAnalise(){ trechoManual = null; analisarEMostrar(); }
+function analisarEMostrar(){
+  if(!rec) return;
+  $('vSuav').textContent = fmt(+$('suav').value, 2) + ' s';
+  const A = analisar(rec, +$('suav').value);
+  if(A.erro){ mostraPainel(false); $('aviso').hidden = false; $('aviso').textContent = A.erro; atual = null; return; }
+  atual = A;
+  mostraPainel(true);
+  const avisos = [];
+  if(!A.giro) avisos.push('Sem leituras do giroscópio: a análise usa a intensidade da aceleração, que oscila com o dobro da frequência do pêndulo.');
+  const nOk = A.ciclos.filter(c => c.ok).length;
+  if(nOk < 5) avisos.push('Poucas oscilações regulares foram encontradas. Confira se o celular oscilou sem girar e sem bater.');
+  $('aviso').hidden = !avisos.length; $('aviso').textContent = avisos.join(' ');
+  $('infoSinal').textContent = `${nOk} oscilações regulares no registro, de ${A.ciclos.length} encontradas. ` +
+    (A.giro ? `Flutuação do sinal em torno da curva suavizada (desvio padrão): ${fmt(A.ruido, 3)} rad/s.` : `Aceleração média: ${fmt(A.gMed, 2)} m/s².`);
+  mostrarTrecho(); desenhar();
+}
+
+// escolha do trecho arrastando sobre o gráfico principal
+(function(){
+  const cv = $('cvA');
+  const tDe = e => { const r = cv.getBoundingClientRect(); const f = Math.min(1, Math.max(0, (e.clientX - r.left - vista.L)/vista.pw)); return vista.tA + f*(vista.tB - vista.tA); };
+  cv.addEventListener('pointerdown', e => { if(!atual || !vista) return; arrasto = {t0: tDe(e), prov: null}; try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+  cv.addEventListener('pointermove', e => {
+    if(!arrasto) return;
+    const t = tDe(e);
+    if(Math.abs(t - arrasto.t0) >= 0.2){ arrasto.prov = {t1: Math.min(t, arrasto.t0), t2: Math.max(t, arrasto.t0)}; mostrarTrecho(); desenhar(); }
+  });
+  const fim = () => { if(!arrasto) return; if(arrasto.prov) trechoManual = arrasto.prov; arrasto = null; if(atual){ mostrarTrecho(); desenhar(); } };
+  cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim);
+})();
+
+// ================= medidas registradas =================
+let medidas = [];
+try{ medidas = JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ medidas = []; }
+const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(medidas)); }catch(e){} };
+// o comprimento e a altura do celular ficam guardados entre uma medida e outra
+const CAMPOS = ['cL', 'cC'];
+try{ const c = JSON.parse(localStorage.getItem(CHAVE + '_campos')) || {}; CAMPOS.forEach(k => { if(c[k]) $(k).value = c[k]; }); }catch(e){}
+const salvarCampos = () => { try{ const c = {}; CAMPOS.forEach(k => c[k] = $(k).value.trim()); localStorage.setItem(CHAVE + '_campos', JSON.stringify(c)); }catch(e){} };
+
+function registrar(){
+  if(!atual) return;
+  const m = medirTrecho(atual, trechoVigente()), p = parametros();
+  if(!m){ $('infoComp').textContent = 'Escolha um trecho com oscilações completas antes de registrar.'; return; }
+  if(!isFinite(p.L)){ $('infoComp').textContent = 'Para registrar, informe o comprimento L, do eixo ao centro do celular.'; $('cL').focus(); return; }
+  const r = gravidade(m, p);
+  const nome = $('nome').value.trim().replace(/[\r\n]+/g, ' ') || ('Medida ' + (medidas.length + 1));
+  medidas.push({nome, L: p.L, c: isFinite(p.c) ? p.c : null, N: m.N, T: m.T, sT: m.sT, T0: m.T0, sT0: m.sT0,
+                thIni: m.thIni, thFim: m.thFim, thMed: m.thMed, g: r.g, sg: r.sg, gc: isFinite(r.gc) ? r.gc : null, sgc: r.sgc});
+  salvar(); listar();
+  $('nome').value = '';
+  liberaArquivo(nome);
+  status('Medida registrada. Os dados já podem ser baixados ou enviados.', 'ok');
+  $('infoComp').textContent = 'Medida registrada. Os dados já podem ser baixados ou enviados.';
+}
+function ajustar(tipo, xs, ys){
+  // mínimos quadrados: y = A·x (+ B)
+  const n = xs.length;
+  if(tipo === 'prop'){
+    const sxx = xs.reduce((s,x) => s + x*x, 0);
+    if(n < 2 || sxx <= 0) return null;
+    const k = xs.reduce((s,x,i) => s + x*ys[i], 0)/sxx;
+    const ssr = xs.reduce((s,x,i) => s + (ys[i] - k*x)**2, 0);
+    return {A: k, B: 0, sA: Math.sqrt(ssr/(n - 1)/sxx)};
+  }
+  if(tipo === 'afim'){
+    if(n < 3) return null;
+    const xm = xs.reduce((s,x) => s + x, 0)/n, ym = ys.reduce((s,y) => s + y, 0)/n;
+    const sxx = xs.reduce((s,x) => s + (x - xm)**2, 0);
+    if(sxx < 1e-6*xm*xm || sxx <= 0) return null;
+    const A = xs.reduce((s,x,i) => s + (x - xm)*(ys[i] - ym), 0)/sxx, B = ym - A*xm;
+    const s2 = xs.reduce((s,x,i) => s + (ys[i] - A*x - B)**2, 0)/(n - 2);
+    return {A, B, sA: Math.sqrt(s2/sxx), sB: Math.sqrt(s2*(1/n + xm*xm/sxx))};
+  }
+  return null;
+}
+function desenharMedidas(){
+  $('blocoG').hidden = medidas.length < 2;
+  if(medidas.length < 2) return;
+  const graf = $('grafG').value, r = $('resModelo');
+  const podeCorr = medidas.every(m => m.c !== null);
+  $('lblMod').hidden = graf !== 'tl';
+  $('lblCorr').hidden = graf !== 'tl' || !podeCorr;
+  if(graf === 'tl'){
+    const tipo = $('modelo').value, corr = podeCorr && $('corrL').checked;
+    const Lx = m => 100*(corr ? m.L + m.c*m.c/(12*m.L) : m.L);
+    const xs = medidas.map(Lx), ys = medidas.map(m => m.T0*m.T0);
+    const mod = tipo ? ajustar(tipo, xs, ys) : null;
+    let xHi = 0, yHi = 0; medidas.forEach(m => { xHi = Math.max(xHi, Lx(m)); yHi = Math.max(yHi, m.T0*m.T0); });
+    const curvas = mod ? [{f: x => mod.A*x + mod.B, cor: COR.modelo}] : [];
+    dispersao($('cvG'), {titulo: 'Período ao quadrado, T₀² (s²)', eixoX: corr ? 'Comprimento corrigido, L + c²/(12L) (cm)' : 'Comprimento, L (cm)', razao: 0.4,
+      pontos: medidas.map(m => ({x: Lx(m), y: m.T0*m.T0, sy: 2*m.T0*m.sT0, cor: COR.suave})),
+      curvas, xLo: 0, xHi: xHi*1.08, yLo: 0, yHi: yHi*1.08});
+    const k2g = k => 4*Math.PI*Math.PI/(k*100);    // k em s²/cm → g em m/s²
+    if(!tipo) r.textContent = '';
+    else if(!mod) r.textContent = tipo === 'afim' ? 'O modelo afim exige pelo menos três medidas, com comprimentos diferentes.' : 'O modelo proporcional exige pelo menos duas medidas.';
+    else {
+      const g = k2g(mod.A), sg = g*mod.sA/mod.A, kM = mod.A*100;
+      if(tipo === 'prop') r.innerHTML = `Modelo proporcional: T₀² = k·L, com k = ${fmtInc(kM, mod.sA*100)} s²/m. Daí g = 4π²/k = <b>${fmtInc(g, sg)} m/s²</b>.`;
+      else r.innerHTML = `Modelo afim: T₀² = k·L + b, com k = ${fmtInc(kM, mod.sA*100)} s²/m e b = ${fmtInc(mod.B, mod.sB)} s². Daí g = 4π²/k = <b>${fmtInc(g, sg)} m/s²</b>. O coeficiente linear equivale a um acréscimo de b/k = ${fmt(Math.abs(mod.B/mod.A) < 0.05 ? 0 : mod.B/mod.A, 1)} cm no comprimento.`;
+      if(podeCorr && !corr) r.innerHTML += ' Para descontar o efeito do tamanho do celular, marque “Usar o comprimento corrigido”.';
+    }
+  } else {
+    // medidas com o mesmo L da última registrada
+    const Lu = medidas[medidas.length-1].L, ms = medidas.filter(m => Math.abs(m.L - Lu) < 0.005);
+    const fs = ms.map(m => fatorAmp(m.thMed)), Ts = ms.map(m => m.T);
+    const T0 = Ts.reduce((s,T,i) => s + T*fs[i], 0)/fs.reduce((s,f) => s + f*f, 0);
+    let xHi = 10; ms.forEach(m => { xHi = Math.max(xHi, m.thIni*GRAU); });
+    const yM = Math.min(T0, ...Ts), yX = Math.max(...Ts, T0*fatorAmp(xHi*1.1/GRAU)), pad = 0.15*(yX - yM) + 0.002*T0;
+    dispersao($('cvG'), {titulo: 'Período, T (s)', eixoX: 'Amplitude, θ₀ (°)', razao: 0.4,
+      pontos: ms.map(m => ({x: m.thMed*GRAU, y: m.T, sy: m.sT, sx: (m.thIni - m.thFim)/2*GRAU, cor: COR.suave})),
+      curvas: [{f: x => T0*fatorAmp(x/GRAU), cor: COR.modelo, rot: 'teoria'}, {f: () => T0, cor: COR.muted, tracejado: true, rot: 'T₀'}],
+      xLo: 0, xHi: xHi*1.1, yLo: yM - pad, yHi: yX + pad});
+    const outros = medidas.length - ms.length;
+    r.innerHTML = `Medidas com L = ${fmt(Lu*100, 1)} cm (${ms.length}). Com T₀ = ${fmt(T0, 3)} s, ajustado às medidas, a curva da teoria é T = T₀·(1 + θ₀²/16 + 11θ₀⁴/3072). ` +
+      `O período aumenta ${fmt(100*(fatorAmp(10/GRAU) - 1), 1)} % a 10°, ${fmt(100*(fatorAmp(30/GRAU) - 1), 1)} % a 30° e ${fmt(100*(fatorAmp(45/GRAU) - 1), 1)} % a 45°.` +
+      (outros ? ` As outras ${outros} medidas, com outros comprimentos, ficam fora deste gráfico.` : '');
+  }
+}
+function listar(){
+  $('tbMedidas').innerHTML = medidas.length ? medidas.map((m,i) => `<tr><td class="esq">${esc(m.nome)}</td><td>${fmt(m.L*100,1)}</td><td>${fmt(m.thIni*GRAU,1)} → ${fmt(m.thFim*GRAU,1)}</td><td>${m.N}</td><td>${fmtInc(m.T, m.sT)}</td><td>${fmtInc(m.T0, m.sT0)}</td><td>${fmt(m.T0*m.T0, 4)}</td><td>${fmtInc(m.g, m.sg)}</td><td>${m.gc === null ? '—' : fmtInc(m.gc, m.sgc)}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`).join('')
+    : `<tr><td colspan="10" class="vazio">Nenhuma medida registrada.</td></tr>`;
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { medidas.splice(+b.dataset.rm, 1); salvar(); listar(); });
+  desenharMedidas();
+}
+// ================= arquivo de dados: baixar, enviar e importar =================
+let registrado = null;    // medida atual depois de registrada (libera o arquivo)
+function liberaArquivo(nome){
+  registrado = nome === null ? null : {nome, trecho: atual ? trechoVigente() : null, suav: +$('suav').value};
+  $('btnCSV').disabled = $('btnEnviar').disabled = registrado === null;
+}
+// nome de arquivo a partir do nome da medida (sem acentos nem espaços)
+const nomeArquivo = s => {
+  const base = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
+  return 'expfis_pendulo' + (base ? '_' + base : '') + '.csv';
+};
+const META = [['cL', 'comprimento_cm'], ['cC', 'altura_celular_cm']];
+function montarArquivo(){
+  const vg = v => isFinite(v) ? String(+v.toFixed(5)).replace('.', ',') : '';
+  const A = atual, R = registrado;
+  const linhas = ['# Expfis — Análise do pêndulo simples', '# medida: ' + R.nome];
+  META.forEach(([id, chave]) => { if($(id).value.trim()) linhas.push('# ' + chave + ': ' + $(id).value.trim()); });
+  linhas.push('# suavizacao_s: ' + vg(R.suav));
+  if(R.trecho) linhas.push('# trecho_s: ' + vg(R.trecho.t1) + '; ' + vg(R.trecho.t2));
+  linhas.push('# aceleração medida pelo celular (com g), velocidade angular do giroscópio (graus/s) e sinal analisado', 'tempo_s;ax_ms2;ay_ms2;az_ms2;galfa_gs;gbeta_gs;ggama_gs' + (A ? ';sinal' : ''));
+  for(let i = 0; i < rec.t.length; i++){
+    linhas.push([vg(rec.t[i]), vg(rec.x[i]), vg(rec.y[i]), vg(rec.z[i]), vg(rec.wa[i]), vg(rec.wb[i]), vg(rec.wg[i])].concat(A ? [vg(A.s[i])] : []).join(';'));
+  }
+  return new File(['﻿' + linhas.join('\n')], nomeArquivo(R.nome), {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function enviarCSV(){
+  if(!rec || !registrado) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+function preparar(cv, razao){
+  // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
+  const H = Math.round(Math.max(230, Math.min(W*razao, 340)));
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+function grafico(cv, titulo, t, series, o){
+  const {ctx, W, H} = preparar(cv, cv.id === 'cvA' || cv.id === 'cvVivo' ? 0.34 : 0.55);
+  const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  const tA = o.tA, tB = o.tB;
+  let lo = o.yLo, hi = o.yHi;
+  if(lo === undefined){
+    lo = 0; hi = 0;
+    series.forEach(s => { for(let i = 0; i < s.d.length; i++) if(t[i] >= tA && t[i] <= tB){ if(s.d[i] < lo) lo = s.d[i]; if(s.d[i] > hi) hi = s.d[i]; } });
+  }
+  if(hi - lo < 1e-6){ hi += 1; lo -= 1; }
+  const py = passoR((hi - lo)/Math.max(3, Math.floor(ph/40))), yMin = Math.floor(lo/py + 1e-9)*py, yMax = Math.ceil(hi/py - 1e-9)*py;
+  const X = v => L + (v - tA)/(tB - tA)*pw, Y = v => T + ph*(yMax - v)/(yMax - yMin);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  (o.faixas || []).forEach(f => {
+    ctx.fillStyle = f.cor; ctx.fillRect(X(f.t0), T, X(f.t1) - X(f.t0), ph);
+  });
+  ctx.restore();
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = yMin; v <= yMax + 1e-9; v += py){
+    ctx.strokeStyle = Math.abs(v) < 1e-9 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W-Rm, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(v) < 1e-9 ? 0 : v, casas(py)), L-6, Y(v)+4);
+  }
+  const pt = passoR((tB - tA)/Math.max(3, Math.floor(pw/60)));
+  ctx.strokeStyle = COR.grade;
+  for(let v = Math.ceil(tA/pt - 1e-9)*pt; v <= tB + 1e-9; v += pt){
+    ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(v, casas(pt)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText(titulo, L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText('Tempo, t (s)', L + pw/2, H - 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  series.forEach(s => {
+    ctx.strokeStyle = s.cor; ctx.lineWidth = s.larg; ctx.beginPath();
+    // desenha no máximo um mínimo e um máximo por pixel
+    let px = null, mn = 0, mx = 0, prim = true;
+    const flush = () => { if(px === null) return; const xx = L + px + 0.5; if(prim){ ctx.moveTo(xx, Y(mn)); prim = false; } else ctx.lineTo(xx, Y(mn)); ctx.lineTo(xx, Y(mx)); };
+    for(let i = 0; i < s.d.length; i++){
+      if(t[i] < tA - 0.5 || t[i] > tB + 0.5) continue;
+      const p = Math.floor((t[i] - tA)/(tB - tA)*pw);
+      if(p !== px){ flush(); px = p; mn = mx = s.d[i]; } else { if(s.d[i] < mn) mn = s.d[i]; if(s.d[i] > mx) mx = s.d[i]; }
+    }
+    flush(); ctx.stroke();
+    if(s.pontos){ ctx.fillStyle = s.cor; for(let i = 0; i < s.d.length; i++) if(t[i] >= tA && t[i] <= tB){ ctx.beginPath(); ctx.arc(X(t[i]), Y(s.d[i]), 3, 0, 2*Math.PI); ctx.fill(); } }
+  });
+  // trecho de análise: duas linhas verticais e uma barra na base
+  if(o.trecho){
+    const xa = X(o.trecho.t1), xb = X(o.trecho.t2);
+    ctx.strokeStyle = COR.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xa, T); ctx.lineTo(xa, T+ph); ctx.moveTo(xb, T); ctx.lineTo(xb, T+ph); ctx.stroke();
+    ctx.fillStyle = COR.ink; ctx.fillRect(Math.min(xa, xb), T + ph - 5, Math.abs(xb - xa), 5);
+  }
+  ctx.restore();
+  return {L, pw, tA, tB, yLo: lo, yHi: hi};
+}
+// gráfico de pontos (com barras de incerteza) e curvas de modelo
+function dispersao(cv, o){
+  const {ctx, W, H} = preparar(cv, o.razao);
+  const L = 62, Rm = 14, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  const px = passoR((o.xHi - o.xLo)/Math.max(3, Math.floor(pw/70))), xMin = Math.floor(o.xLo/px + 1e-9)*px, xMax = Math.ceil(o.xHi/px - 1e-9)*px;
+  const py = passoR((o.yHi - o.yLo)/Math.max(3, Math.floor(ph/40))), yMin = Math.floor(o.yLo/py + 1e-9)*py, yMax = Math.ceil(o.yHi/py - 1e-9)*py;
+  const X = v => L + (v - xMin)/(xMax - xMin)*pw, Y = v => T + ph*(yMax - v)/(yMax - yMin);
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = yMin; v <= yMax + 1e-9*py; v += py){
+    ctx.strokeStyle = Math.abs(v) < 1e-12 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W-Rm, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, casas(py)), L-6, Y(v)+4);
+  }
+  for(let v = xMin; v <= xMax + 1e-9*px; v += px){
+    ctx.strokeStyle = Math.abs(v) < 1e-12 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, casas(px)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText(o.titulo, L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText(o.eixoX, L + pw/2, H - 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  (o.curvas || []).forEach(c => {
+    ctx.strokeStyle = c.cor; ctx.lineWidth = 2; ctx.setLineDash(c.tracejado ? [7, 5] : []);
+    ctx.beginPath();
+    for(let k = 0; k <= 100; k++){ const x = xMin + (xMax - xMin)*k/100; k ? ctx.lineTo(X(x), Y(c.f(x))) : ctx.moveTo(X(x), Y(c.f(x))); }
+    ctx.stroke(); ctx.setLineDash([]);
+    if(c.rot){ ctx.font = '600 12px "Segoe UI", Arial'; ctx.fillStyle = c.cor; ctx.textAlign = 'right'; ctx.fillText(c.rot, W - Rm - 6, Y(c.f(xMax)) - 6); }
+  });
+  o.pontos.forEach(p => {
+    const x = X(p.x), y = Y(p.y);
+    ctx.strokeStyle = p.cor; ctx.lineWidth = 1.5; ctx.beginPath();
+    if(isFinite(p.sy) && p.sy > 0){ const a = Y(p.y - p.sy), b = Y(p.y + p.sy); ctx.moveTo(x, a); ctx.lineTo(x, b); ctx.moveTo(x - 4, a); ctx.lineTo(x + 4, a); ctx.moveTo(x - 4, b); ctx.lineTo(x + 4, b); }
+    if(isFinite(p.sx) && p.sx > 0){ const a = X(p.x - p.sx), b = X(p.x + p.sx); ctx.moveTo(a, y); ctx.lineTo(b, y); }
+    ctx.stroke();
+    ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2*Math.PI); ctx.fill();
+  });
+  ctx.restore();
+}
+function lerCSV(texto){
+  const todas = texto.replace(/\r/g, '').replace(/^﻿/, '').split('\n');
+  const meta = {};
+  todas.forEach(l => { const m = l.match(/^\s*#\s*([a-z_]+)\s*:\s*(.*)$/i); if(m) meta[m[1].toLowerCase()] = m[2].trim(); });
+  const linhas = todas.filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 3) throw new Error('arquivo curto');
+  const cab = linhas[0];
+  const sep = cab.includes('\t') ? '\t' : (cab.split(';').length > cab.split(',').length ? ';' : ',');
+  const virgulaDecimal = sep !== ',';
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(cab).map(c => c.toLowerCase());
+  const acha = re => nomes.findIndex(n => re.test(n));
+  let it = acha(/^(tempo|time|t\b)/);
+  const ix = acha(/^ax|acceleration x/), iy = acha(/^ay|acceleration y/), iz = acha(/^az|acceleration z/);
+  const ia = acha(/^galfa|gyroscope z/), ib = acha(/^gbeta|gyroscope x/), ig = acha(/^ggama|gyroscope y/);
+  if(it < 0) it = 0;
+  if(ix < 0 && ib < 0) throw new Error('sem colunas');
+  // phyphox exporta o giroscópio em rad/s; este aplicativo grava em graus/s
+  const escW = nomes.some(n => /gyroscope.*rad/.test(n)) ? GRAU : 1;
+  const n = s => s === undefined || s === '' ? NaN : parseFloat(virgulaDecimal ? String(s).replace(',', '.') : s);
+  const nm = s => s === undefined ? NaN : parseFloat(String(s).replace(',', '.'));
+  const r = Object.assign(novoRec(), {nome: meta.medida || '', meta, suav: nm(meta.suavizacao_s), trecho: null});
+  if(meta.trecho_s){ const p = meta.trecho_s.split(';').map(nm); if(p.length === 2 && p.every(isFinite) && p[1] > p[0]) r.trecho = {t1: p[0], t2: p[1]}; }
+  const col = (c, i) => i < 0 ? NaN : n(c[i]);
+  for(let k = 1; k < linhas.length; k++){
+    const c = campos(linhas[k]), tt = n(c[it]);
+    if(!isFinite(tt)) continue;
+    r.t.push(tt); r.x.push(col(c, ix)); r.y.push(col(c, iy)); r.z.push(col(c, iz));
+    r.wa.push(col(c, ia)*escW); r.wb.push(col(c, ib)*escW); r.wg.push(col(c, ig)*escW);
+  }
+  if(r.t.length < 50) throw new Error('poucos dados');
+  const t0 = r.t[0]; r.t = r.t.map(t => t - t0);
+  return r;
+}
+function carregar(r, nome){
+  rec = r; liberaArquivo(null);
+  if(isFinite(r.suav)) $('suav').value = r.suav;
+  META.forEach(([id, chave]) => { if(r.meta[chave] !== undefined) $(id).value = r.meta[chave]; });
+  trechoManual = r.trecho;
+  $('btnDescartar').disabled = false;
+  $('nome').value = nome;
+  $('relogio').textContent = fmt(r.t[r.t.length-1], 1) + ' s';
+  analisarEMostrar();
+}
+async function importar(lista){
+  const arqs = Array.from(lista || []);
+  if(!arqs.length) return;
+  if(medindo) parar('Medida encerrada.');
+  let reg = 0; const falhas = [];
+  for(const f of arqs){
+    let r;
+    try{ r = lerCSV(await f.text()); }catch(e){ falhas.push(f.name); continue; }
+    carregar(r, r.nome || f.name.replace(/\.[^.]+$/, ''));
+    if(arqs.length > 1){ if(atual){ registrar(); reg++; } else falhas.push(f.name); }
+  }
+  $('arquivo').value = '';
+  const msgFalha = falhas.length ? ` Não foi possível analisar: ${falhas.join(', ')}. Use os arquivos baixados por este aplicativo.` : '';
+  if(arqs.length > 1) status(`${reg} ${reg === 1 ? 'arquivo importado e registrado' : 'arquivos importados e registrados'}.` + msgFalha, falhas.length ? 'erro' : 'ok');
+  else if(falhas.length) status('Não foi possível ler o arquivo. Use o arquivo CSV baixado por este aplicativo.', 'erro');
+  else status(`Arquivo lido: ${rec.t.length} leituras em ${fmt(rec.t[rec.t.length-1],1)} s. Toque em Registrar dados para incluí-lo nas medidas registradas.`, 'ok');
+  if(atual || reg) irParaAba('analise');
+}
+$('arquivo').onchange = e => importar(e.target.files);
+$('btnEnviar').onclick = enviarCSV;
+let confirma = null;
+$('btnReiniciar').onclick = () => {
+  const b = $('btnReiniciar');
+  if(!confirma){
+    b.textContent = 'Toque de novo para apagar tudo'; b.classList.add('rec');
+    confirma = setTimeout(() => { confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec'); }, 4000);
+    return;
+  }
+  clearTimeout(confirma); confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec');
+  medidas = []; salvar(); listar(); descartar();
+  status('Todas as medidas foram apagadas. Pronto para começar de novo.');
+};
+// ================= abas =================
+function mostraPainel(sim){ $('painelAnalise').hidden = !sim; $('semDados').hidden = sim; }
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(atual) desenhar(); desenharMedidas(); }   // os gráficos precisam da largura visível
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
+
+$('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
+$('btnDescartar').onclick = descartar;
+$('suav').oninput = analisarEMostrar;
+$('zoom').onchange = () => { if(atual) desenhar(); };
+CAMPOS.forEach(k => $(k).addEventListener('input', () => { salvarCampos(); if(atual){ mostrarTrecho(); desenhar(); } }));
+$('grafG').onchange = desenharMedidas;
+$('modelo').onchange = desenharMedidas;
+$('corrL').onchange = desenharMedidas;
+$('btnRegistrar').onclick = registrar;
+$('btnCSV').onclick = baixarCSV;
+listar();
+let tRes = null;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(atual) desenhar(); desenharMedidas(); } if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
+</script>
+</body>
+</html>
