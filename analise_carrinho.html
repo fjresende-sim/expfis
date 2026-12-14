@@ -289,6 +289,12 @@
         <tbody id="tbMedidas"></tbody>
       </table>
     </div>
+    <div id="blocoEst" hidden>
+      <div class="results" style="margin-top:14px">
+        <div class="res"><div class="lbl">Estimativa da desaceleração devida às resistências, a<sub>r</sub></div><div class="val" id="rEst">—</div></div>
+      </div>
+      <p class="dica" id="dicaEst"></p>
+    </div>
     <div id="blocoG" hidden>
       <canvas id="cvG" width="1000" height="340" style="margin-top:14px" aria-label="Aceleração no trecho em função do seno da inclinação da pista, para as medidas registradas"></canvas>
       <div class="acoes">
@@ -762,9 +768,32 @@ function ajustar(tipo){
   }
   return null;
 }
+// superfície horizontal: a × sen θ não faz sentido; mostra a estimativa de aᵣ pelas medidas registradas
+function estimativaHorizontal(){
+  const hs = medidas.filter(m => m.mu !== null && Math.abs(m.sen) < SEN_MIN);
+  $('blocoEst').hidden = !hs.length;
+  if(!hs.length) return;
+  const n = hs.length, md = hs.reduce((s,m) => s + m.mu, 0)/n;
+  let txt;
+  if(n === 1){
+    $('rEst').textContent = fmtInc(hs[0].mu, hs[0].smu) + ' m/s²';
+    txt = 'Com uma só medida, a incerteza é a do trecho analisado. Repita o lançamento algumas vezes e registre cada um: a estimativa passa a ser a média das medidas.';
+  } else {
+    const dp = Math.sqrt(hs.reduce((s,m) => s + (m.mu - md)**2, 0)/(n - 1));
+    $('rEst').textContent = fmtInc(md, dp/Math.sqrt(n)) + ' m/s²';
+    txt = `Média de ${n} medidas em superfície horizontal; a incerteza é o desvio padrão da média (desvio padrão das medidas: ${fmt(dp, 3)} m/s²).`;
+  }
+  const fora = medidas.length - n;
+  if(fora) txt += ` ${fora === 1 ? 'Uma medida registrada ficou de fora' : fora + ' medidas registradas ficaram de fora'}, por ter inclinação maior que 1,5° ou não ter a<sub>r</sub> definida.`;
+  $('dicaEst').innerHTML = txt;
+}
+function atividadeAtual(){ const r = document.querySelector('input[name="atividade"]:checked'); return r ? r.value : null; }
 function desenharMedidas(){
-  $('blocoG').hidden = medidas.length < 2;
-  if(medidas.length < 2) return;
+  const horizontal = atividadeAtual() === 'horizontal';
+  if(horizontal) estimativaHorizontal(); else $('blocoEst').hidden = true;
+  const semGrafico = horizontal || atividadeAtual() === 'polia';   // a × sen θ só faz sentido na pista inclinada
+  $('blocoG').hidden = semGrafico || medidas.length < 2;
+  if(semGrafico || medidas.length < 2) return;
   const cv = $('cvG'), {ctx, W, H} = preparar(cv, 0.34);
   const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
   const tipo = $('modelo').value, mod = ajustar(tipo);
@@ -962,11 +991,11 @@ function mostrarAtividade(v){
 }
 document.querySelectorAll('input[name="atividade"]').forEach(r => r.addEventListener('change', () => {
   try{ localStorage.setItem(CHAVE_ATIV, r.value); }catch(e){}
-  mostrarAtividade(r.value);
+  mostrarAtividade(r.value); listar();
 }));
 (() => { let v = null; try{ v = localStorage.getItem(CHAVE_ATIV); }catch(e){}
   const r = v && document.querySelector('input[name="atividade"][value="' + v + '"]');
-  if(r){ r.checked = true; mostrarAtividade(v); } else mostrarAtividade(null); })();
+  if(r){ r.checked = true; mostrarAtividade(v); listar(); } else mostrarAtividade(null); })();
 </script>
 </body>
 </html>
