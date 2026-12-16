@@ -327,6 +327,11 @@
         <button class="sec" id="btnJSON">Baixar JSON</button>
       </div>
       <div class="linha" style="margin-top:10px">
+        <button class="sec" id="btnImportar">Importar dados (CSV ou JSON)</button>
+        <input type="file" id="arquivo" accept=".csv,.txt,.json,text/csv,text/plain,application/json" multiple hidden>
+      </div>
+      <div class="dica" style="font-size:.85rem;color:var(--muted);margin-top:6px">Aceita os arquivos baixados por este aplicativo, em qualquer um dos três formatos, um ou vários de uma vez (por exemplo, os de todos os grupos da turma). As experiências importadas entram nesta lista; uma experiência com o mesmo código substitui a que já estava aqui.</div>
+      <div class="linha" style="margin-top:10px">
         <button class="sec" id="btnNova">Nova experiência</button>
         <button class="perigo" id="btnApagarTudo">Apagar tudo</button>
       </div>
@@ -937,17 +942,103 @@ function montaLista(){
   box.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
     const l2 = lista(), r = l2.find(x => x.id === b.dataset.id); if(!r) return;
     if(b.dataset.acao === 'abrir'){
-      const g = geoReg(r);
-      est = Object.assign(novoRascunho(), {id: r.id, criado: r.criado, turma: r.turma, grupo: r.grupo, participante: r.participante, experiencia: r.experiencia,
-        comprimento: r.experiencia === 'corrida' ? est.comprimento : g.L, passo: r.experiencia === 'corrida' ? est.passo : g.d, partida: r.partida || 'movimento',
-        metodo: r.metodo, sigma: r.sigma_t, notas: r.notas, tempos: r.tempos.slice(), estimativa: r.estimativa_aluno, modelo: r.modelo_escolhido});
-      cr.hist = []; cr.sel = 1; crZerar(); salvaRascunho(); sincroniza(); irParaAba('analise');
+      abrirRegistro(r);
     } else if(b.dataset.acao === 'csv'){
       baixar('expfis_experiencia_' + r.id + '.csv', csvLargo([r]), 'text/csv');
     } else if(await confirmar('Excluir esta experiência salva?', 'Excluir')){
       gravarLS(LS_LISTA, l2.filter(x => x.id !== r.id)); montaLista();
     }
   }));
+}
+
+function abrirRegistro(r){
+  const g = geoReg(r);
+  est = Object.assign(novoRascunho(), {id: r.id, criado: r.criado, turma: r.turma, grupo: r.grupo, participante: r.participante, experiencia: r.experiencia,
+    comprimento: r.experiencia === 'corrida' ? est.comprimento : g.L, passo: r.experiencia === 'corrida' ? est.passo : g.d, partida: r.partida || 'movimento',
+    metodo: r.metodo, sigma: r.sigma_t, notas: r.notas, tempos: r.tempos.slice(), estimativa: r.estimativa_aluno, modelo: r.modelo_escolhido});
+  cr.hist = []; cr.sel = 1; crZerar(); salvaRascunho(); sincroniza(); irParaAba('analise');
+}
+
+// ---------- importação dos arquivos baixados por este aplicativo ----------
+// CSV com uma linha por experiência, CSV com uma linha por medida ou JSON
+function lerArquivo(texto){
+  texto = texto.replace(/^\uFEFF/, '');
+  if(/^\s*[\[{]/.test(texto)){
+    const v = JSON.parse(texto), l = Array.isArray(v) ? v : [v];
+    return l.filter(r => r && Array.isArray(r.tempos)).map(r => normalizaReg(r, r.tempos));
+  }
+  const linhas = texto.replace(/\r/g, '').split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
+  if(linhas.length < 2) throw new Error('arquivo curto');
+  const sep = linhas[0].includes('\t') ? '\t' : (linhas[0].split(';').length > linhas[0].split(',').length ? ';' : ',');
+  const campos = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+  const nomes = campos(linhas[0]).map(c => c.toLowerCase());
+  const num = s => { if(s === undefined || s === '') return null; const v = parseFloat(String(s).replace(',', '.')); return isNaN(v) ? null : v; };
+  const obj = c => { const o = {}; nomes.forEach((n, i) => o[n] = c[i] === undefined ? '' : c[i]); return o; };
+  const base = o => ({id: o.id, criado: o.criado, turma: o.turma, grupo: o.grupo, participante: o.participante, experiencia: o.experiencia === 'corrida' ? 'corrida' : 'caminhada',
+    comprimento_m: num(o.comprimento_m), passo_m: num(o.passo_m), partida: o.partida, metodo: o.metodo, sigma_t: num(o.sigma_t_s), notas: o.notas || ''});
+  const out = [];
+  if(nomes.includes('x_m') && nomes.includes('t_s')){
+    // uma linha por medida: junta as linhas de cada experiência
+    const mapa = new Map();
+    linhas.slice(1).forEach(l => {
+      const o = obj(campos(l)), x = num(o.x_m), t = num(o.t_s);
+      if(x === null || t === null) return;
+      const k = o.id || '?';
+      if(!mapa.has(k)){ mapa.set(k, {r: base(o), porX: {}}); }
+      mapa.get(k).porX[x] = t;
+    });
+    mapa.forEach(({r, porX}) => out.push(normalizaReg(r, posicoesDe(geoReg(r)).map(x => x in porX ? porX[x] : null))));
+  } else {
+    const colT = nomes.map((n, i) => { const m = n.match(/^t_(\d+(?:[.,]\d+)?)m_s$/); return m ? {i, x: num(m[1])} : null; }).filter(Boolean);
+    if(!colT.length) throw new Error('sem colunas');
+    linhas.slice(1).forEach(l => {
+      const c = campos(l), o = obj(c), r = base(o), porX = {};
+      colT.forEach(({i, x}) => { const t = num(c[i]); if(t !== null) porX[x] = t; });
+      r.estimativa_aluno = num(o.estimativa_aluno_m_s); r.modelo_escolhido = o.modelo_escolhido;
+      out.push(normalizaReg(r, posicoesDe(geoReg(r)).map(x => x in porX ? porX[x] : null)));
+    });
+  }
+  return out;
+}
+// completa um registro importado: código, tempos no tamanho do percurso e ajustes recalculados
+function normalizaReg(r, tempos){
+  r = Object.assign({}, r);
+  if(r.experiencia !== 'corrida'){
+    r.experiencia = 'caminhada';
+    r.comprimento_m = COMPRIMENTOS.includes(+r.comprimento_m) ? +r.comprimento_m : 100;
+    r.passo_m = passosValidos(r.comprimento_m).includes(+r.passo_m) ? +r.passo_m : passoPadrao(r.comprimento_m);
+  } else { r.comprimento_m = GEO_CORRIDA.L; r.passo_m = GEO_CORRIDA.d; }
+  const P = posicoesDe(geoReg(r));
+  r.tempos = P.map((_, i) => i === 0 ? 0 : (tempos[i] === undefined || tempos[i] === null || isNaN(tempos[i]) ? null : +tempos[i]));
+  if(!r.id) r.id = 'AM-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  if(!r.criado || isNaN(new Date(r.criado))) r.criado = new Date().toISOString();
+  ['turma', 'grupo', 'participante', 'notas'].forEach(k => r[k] = r[k] ? String(r[k]) : '');
+  r.metodo = r.metodo || 'voltas';
+  r.sigma_t = isFinite(r.sigma_t) && r.sigma_t !== null ? +r.sigma_t : 0.2;
+  if(r.estimativa_aluno === undefined || r.estimativa_aluno === '' || isNaN(r.estimativa_aluno)) r.estimativa_aluno = null;
+  if(!['nenhum', 'mru', 'mruv', 'exp'].includes(r.modelo_escolhido)) r.modelo_escolhido = 'nenhum';
+  const pts = []; r.tempos.forEach((t, i) => { if(t !== null) pts.push({x: P[i], t}); });
+  if(pts.length < 2) return null;
+  r.ajustes = ajustesDe(pts);
+  return r;
+}
+async function importar(arqs){
+  arqs = Array.from(arqs || []);
+  if(!arqs.length) return;
+  const lidos = [], falhas = [];
+  for(const f of arqs){
+    try{ const l = lerArquivo(await f.text()).filter(Boolean); if(!l.length) throw new Error('vazio'); lidos.push(...l); }
+    catch(e){ falhas.push(f.name); }
+  }
+  $('arquivo').value = '';
+  if(!lidos.length){ aviso('Não foi possível ler o arquivo. Use os arquivos baixados por este aplicativo.'); return; }
+  const l = lista();
+  lidos.forEach(r => { const k = l.findIndex(x => x.id === r.id); if(k >= 0) l[k] = r; else l.push(r); });
+  if(!gravarLS(LS_LISTA, l)){ aviso('Não foi possível guardar: o navegador bloqueou o armazenamento'); return; }
+  montaLista();
+  if(lidos.length === 1) abrirRegistro(lidos[0]);
+  aviso((lidos.length === 1 ? 'Experiência importada e aberta' : lidos.length + ' experiências importadas para a lista') +
+        (falhas.length ? '. Não foi possível ler: ' + falhas.join(', ') : ''));
 }
 
 // ---------- interface ----------
@@ -1044,6 +1135,8 @@ $('btnSalvar').addEventListener('click', salvarExperiencia);
 $('btnCSVum').addEventListener('click', () => baixar('expfis_experiencia_' + (est.id || dataTxt()) + '.csv', csvLargo([registro()]), 'text/csv'));
 $('btnCSVlargo').addEventListener('click', () => { const l = lista(); if(!l.length){ aviso('Não há experiências salvas'); return; } baixar('expfis_experiencias_' + dataTxt() + '.csv', csvLargo(l), 'text/csv'); });
 $('btnCSVlongo').addEventListener('click', () => { const l = lista(); if(!l.length){ aviso('Não há experiências salvas'); return; } baixar('expfis_medidas_' + dataTxt() + '.csv', csvLongo(l), 'text/csv'); });
+$('btnImportar').addEventListener('click', () => $('arquivo').click());
+$('arquivo').addEventListener('change', e => importar(e.target.files));
 $('btnJSON').addEventListener('click', () => { const l = lista(); if(!l.length){ aviso('Não há experiências salvas'); return; } baixar('expfis_experiencias_' + dataTxt() + '.json', JSON.stringify(l, null, 1), 'application/json'); });
 $('btnNova').addEventListener('click', async () => {
   if(pontos().length > 1 && !(await confirmar('Começar uma nova experiência? Os tempos da tabela atual serão apagados (as experiências salvas continuam salvas).', 'Começar'))) return;
