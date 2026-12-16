@@ -93,6 +93,12 @@
   #cvVivo{margin:6px 0 4px}
   @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
   .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .ativs{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+  .ativs label{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#f6f8fa;cursor:pointer;font-size:.98rem}
+  .ativs label:has(input:checked){border-color:#1565c0;background:#eef4fb}
+  .ativs input{margin-top:4px;accent-color:#1565c0;width:17px;height:17px;flex:none}
+  .ativs small{display:block;color:var(--muted);font-size:.85rem;margin-top:2px;line-height:1.4}
+  #blocoMontagem{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .montagem figure, .fig-larga{margin:0}
   .fig-larga{margin:4px 0 14px}
   .figs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 28px}
@@ -119,9 +125,23 @@
   <!-- 1. MONTAGEM -->
   <section id="aba-montagem" class="aba">
   <div class="panel">
-    <h2>Como montar</h2>
-    <div class="figs2">
-    <figure class="fig-larga">
+    <h2>Qual atividade você vai fazer?</h2>
+    <div class="ativs" id="opAtiv" role="radiogroup" aria-label="Atividade">
+      <label><input type="radio" name="atividade" value="horizontal">
+        <span>Carrinho empurrado em superfície horizontal<small>O carrinho é empurrado, solto e segue livre até parar. Mede a desaceleração causada pelas resistências ao movimento.</small></span></label>
+      <label><input type="radio" name="atividade" value="inclinada">
+        <span>Carrinho descendo uma pista inclinada<small>O carrinho é solto do repouso na rampa. Compare a aceleração com g·sen θ e, com várias inclinações, faça o gráfico a × sen θ.</small></span></label>
+      <label><input type="radio" name="atividade" value="polia">
+        <span>Carrinho puxado por uma massa suspensa<small>Um fio passa por uma polia na borda da mesa e sustenta uma massa. Compare a aceleração com a prevista pelo modelo sem resistências.</small></span></label>
+    </div>
+    <p class="dica" id="dicaEscolha">Escolha a atividade para ver o esquema da montagem e as orientações.</p>
+
+    <div id="blocoMontagem" hidden>
+    <figure class="fig-larga" data-ativ="horizontal">
+      <svg class="fig-mont" viewBox="0 60 560 150" role="img" aria-label="Carrinho com o celular deitado sobre uma superfície horizontal; ele é empurrado na direção da pista e solto, segue livre e para mais adiante por causa das resistências ao movimento; d é a distância percorrida depois de solto" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker><marker id="setaCHg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5c6b7a"/></marker></defs><line x1="20" y1="170" x2="545" y2="170" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="170" x2="20" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="170" x2="36" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="170" x2="52" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="170" x2="68" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="170" x2="84" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="170" x2="100" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="170" x2="116" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="170" x2="132" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="170" x2="148" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="170" x2="164" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="170" x2="180" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="170" x2="196" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="170" x2="212" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="170" x2="228" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="170" x2="244" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="170" x2="260" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="170" x2="276" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="170" x2="292" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="170" x2="308" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="170" x2="324" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="348" y1="170" x2="340" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="364" y1="170" x2="356" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="380" y1="170" x2="372" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="396" y1="170" x2="388" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="412" y1="170" x2="404" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="428" y1="170" x2="420" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="444" y1="170" x2="436" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="460" y1="170" x2="452" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="476" y1="170" x2="468" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="492" y1="170" x2="484" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="508" y1="170" x2="500" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="524" y1="170" x2="516" y2="178" stroke="#b8c2cc" stroke-width="1"/><line x1="540" y1="170" x2="532" y2="178" stroke="#b8c2cc" stroke-width="1"/><rect x="94" y="142" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="108" cy="163" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="152" cy="163" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="102" y="135" width="56" height="6" rx="2" fill="#1e2a36"/><rect x="404" y="142" width="72" height="14" rx="3" fill="none" stroke="#9aa7b3" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="418" cy="163" r="7" fill="none" stroke="#9aa7b3" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="462" cy="163" r="7" fill="none" stroke="#9aa7b3" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="412" y="135" width="56" height="6" rx="2" fill="none" stroke="#9aa7b3" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="40" y1="149" x2="90" y2="149" stroke="#5c6b7a" stroke-width="3" marker-end="url(#setaCHg)"/><text x="62" y="136" text-anchor="middle" font-size="11" fill="#5c6b7a">empurrão</text><line x1="180" y1="120" x2="395" y2="120" stroke="#9aa7b3" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#setaCHg)"/><text x="288" y="110" text-anchor="middle" font-size="11" fill="#5c6b7a">solto, segue livre até parar</text><text x="130" y="122" text-anchor="middle" font-size="11" fill="#5c6b7a">celular deitado</text><text x="440" y="122" text-anchor="middle" font-size="11" fill="#5c6b7a">parado</text><line x1="130" y1="174" x2="130" y2="196" stroke="#e65100" stroke-dasharray="3 3"/><line x1="440" y1="174" x2="440" y2="196" stroke="#e65100" stroke-dasharray="3 3"/><line x1="131" y1="190" x2="439" y2="190" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCH)" marker-end="url(#setaCH)"/><text x="285" y="206" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">d</text></svg>
+      <figcaption>Superfície horizontal: o carrinho, com o celular deitado, é empurrado e solto. Depois de solto, segue livre e percorre a distância <i>d</i> até parar, freado pelas resistências ao movimento.</figcaption>
+    </figure>
+    <figure class="fig-larga" data-ativ="inclinada">
       <svg class="fig-mont" viewBox="0 55 560 175" role="img" aria-label="Rampa apoiada sobre calços em uma das extremidades, com o carrinho e o celular deitado sobre ele, e um anteparo macio na extremidade baixa; estão indicados o comprimento L da rampa, o desnível h e o ângulo teta">
           <line x1="20" y1="200" x2="545" y2="200" stroke="#9aa7b3" stroke-width="2"/>
           <rect x="60" y="104" width="50" height="96" fill="#eef4fb" stroke="#9aa7b3" stroke-width="1.5"/>
@@ -144,22 +164,29 @@
         </svg>
       <figcaption>Pista inclinada: a rampa de comprimento <i>L</i>, apoiada em calços que produzem o desnível <i>h</i>, o carrinho com o celular deitado e um anteparo macio na extremidade baixa.</figcaption>
     </figure>
-    <figure class="fig-larga">
+    <figure class="fig-larga" data-ativ="polia">
       <svg class="fig-mont" viewBox="0 50 560 190" role="img" aria-label="Carrinho com o celular deitado sobre uma mesa horizontal, puxado por um fio que passa por uma polia na borda da mesa e sustenta uma massa suspensa; um anteparo macio antes da polia; M é a massa do carrinho com o celular, m a massa suspensa e d a distância que a massa suspensa pode descer até o chão" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="setaCF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs><line x1="20" y1="226" x2="545" y2="226" stroke="#9aa7b3" stroke-width="2"/><line x1="28" y1="226" x2="20" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="44" y1="226" x2="36" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="60" y1="226" x2="52" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="76" y1="226" x2="68" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="92" y1="226" x2="84" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="108" y1="226" x2="100" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="124" y1="226" x2="116" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="140" y1="226" x2="132" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="156" y1="226" x2="148" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="172" y1="226" x2="164" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="188" y1="226" x2="180" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="204" y1="226" x2="196" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="220" y1="226" x2="212" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="236" y1="226" x2="228" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="252" y1="226" x2="244" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="268" y1="226" x2="260" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="284" y1="226" x2="276" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="300" y1="226" x2="292" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="316" y1="226" x2="308" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="332" y1="226" x2="324" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="348" y1="226" x2="340" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="364" y1="226" x2="356" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="380" y1="226" x2="372" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="396" y1="226" x2="388" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="412" y1="226" x2="404" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="428" y1="226" x2="420" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="444" y1="226" x2="436" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="460" y1="226" x2="452" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="476" y1="226" x2="468" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="492" y1="226" x2="484" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="508" y1="226" x2="500" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="524" y1="226" x2="516" y2="234" stroke="#b8c2cc" stroke-width="1"/><line x1="540" y1="226" x2="532" y2="234" stroke="#b8c2cc" stroke-width="1"/><rect x="40" y="110" width="420" height="8" fill="#c9d2da"/><rect x="62" y="118" width="8" height="108" fill="#c9d2da"/><rect x="420" y="118" width="8" height="108" fill="#c9d2da"/><rect x="452" y="104" width="8" height="18" fill="#9aa7b3"/><circle cx="470" cy="103" r="12" fill="#fff" stroke="#5c6b7a" stroke-width="1.6"/><circle cx="470" cy="103" r="2.5" fill="#5c6b7a"/><rect x="120" y="84" width="72" height="14" rx="3" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="134" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><circle cx="178" cy="103" r="7" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="128" y="77" width="56" height="6" rx="2" fill="#1e2a36"/><line x1="192" y1="91" x2="470" y2="91" stroke="#5c6b7a" stroke-width="1.4"/><line x1="482" y1="103" x2="482" y2="150" stroke="#5c6b7a" stroke-width="1.4"/><rect x="470" y="150" width="24" height="30" rx="2" fill="#8a99a8"/><rect x="404" y="96" width="22" height="14" rx="5" fill="#eef8f6" stroke="#00796b" stroke-width="1.5"/><text x="156" y="66" text-anchor="middle" font-size="11" fill="#5c6b7a">carrinho com o celular deitado</text><text x="415" y="88" text-anchor="middle" font-size="11" fill="#5c6b7a">anteparo</text><text x="470" y="78" text-anchor="middle" font-size="11" fill="#5c6b7a">polia</text><text x="156" y="128" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">M</text><text x="504" y="170" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#1e2a36">m</text><line x1="496" y1="180" x2="530" y2="180" stroke="#e65100" stroke-dasharray="3 3"/><line x1="524" y1="181" x2="524" y2="225" stroke="#e65100" stroke-width="1.3" marker-start="url(#setaCF)" marker-end="url(#setaCF)"/><text x="530" y="208" text-anchor="start" font-size="17" font-family="Cambria Math, Georgia, serif" fill="#e65100">d</text></svg>
       <figcaption>Pista horizontal, com o carrinho puxado por um fio que passa por uma polia e sustenta a massa suspensa <i>m</i>. <i>M</i> é a massa do carrinho com o celular. Só vale o trecho em que a massa ainda não chegou ao chão, depois de descer a distância <i>d</i>.</figcaption>
     </figure>
-    </div>
     <ol class="passos">
       <li>Prenda o celular deitado sobre o carrinho, com a tela para cima. Ele pode ficar girado: o aplicativo descobre a direção do movimento.</li>
+      <li data-ativ="horizontal">Escolha uma superfície lisa e plana (mesa, piso ou bancada), com espaço livre à frente para o carrinho correr até parar.</li>
+      <li data-ativ="inclinada">Apoie uma das extremidades da rampa sobre calços para obter o desnível <i>h</i> e coloque um anteparo macio na extremidade baixa. Posicione o carrinho no alto da rampa, segurando-o sem tocar no celular.</li>
+      <li data-ativ="polia">Prenda a polia na borda da mesa, amarre o fio no carrinho e pendure a massa <i>m</i> na outra ponta. Coloque um anteparo macio antes da polia e segure o carrinho afastado dela, com o fio esticado.</li>
       <li>Na aba <b>Medida</b>, toque em Iniciar e mantenha o carrinho parado por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da pista.</li>
-      <li><b>Pista inclinada:</b> segure o carrinho sem tocar no celular e solte-o sem empurrar.<br><b>Pista horizontal:</b> empurre o carrinho na direção da pista, sem tocar no celular, e solte-o para que siga livre até parar. O registro mostra a aceleração durante o empurrão e a frenagem causada pelas resistências ao movimento. O carrinho também pode ser puxado por um fio ligado a uma massa suspensa.</li>
+      <li data-ativ="horizontal">Empurre o carrinho na direção da pista, sem tocar no celular, e <b>solte-o</b> para que siga livre até parar. O registro mostra a aceleração durante o empurrão e, depois, a frenagem causada pelas resistências ao movimento: é esse trecho, depois de solto, que interessa.</li>
+      <li data-ativ="inclinada">Solte o carrinho <b>sem empurrar</b>. Ele desce a rampa e é detido pelo anteparo.</li>
+      <li data-ativ="polia">Solte o carrinho <b>sem empurrar</b>. Só vale o trecho em que a massa suspensa ainda não chegou ao chão, depois de descer a distância <i>d</i>.</li>
       <li>Quando o carrinho parar, toque em Parar sem levantar o celular.</li>
       <li>A tela precisa ficar ligada durante a medida. No iPhone, autorize o acesso ao sensor de movimento ao tocar em Iniciar.</li>
     </ol>
-    <p class="dica">Para o carrinho puxado por um fio que passa por uma polia e sustenta uma massa suspensa, anote as duas massas: na aba <b>Análise</b>, o aplicativo mostra a aceleração prevista pelo modelo sem resistências.</p>
+    <p class="dica" data-ativ="horizontal">Para comparar superfícies ou carrinhos diferentes, repita a medida em cada situação e registre todas: a desaceleração <i>a</i><sub>r</sub> mede o efeito das resistências.</p>
+    <p class="dica" data-ativ="inclinada">Repita com outras alturas dos calços: com medidas em várias inclinações, a aba <b>Análise</b> faz o gráfico da aceleração em função de sen θ.</p>
+    <p class="dica" data-ativ="polia">Anote as duas massas, <i>M</i> (carrinho com o celular) e <i>m</i> (massa suspensa): na aba <b>Análise</b>, o aplicativo mostra a aceleração prevista pelo modelo sem resistências.</p>
     <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
     <div class="linha" style="margin-top:14px">
       <button data-ir="medida">Ir para a medida →</button>
+    </div>
     </div>
   </div>
   </section>
@@ -261,6 +288,12 @@
         <thead><tr><th class="esq">Medida</th><th>Inclinação da pista, θ (°)</th><th>Aceleração no trecho, a (m/s²)</th><th>Desaceleração devida às resistências, a<sub>r</sub> (m/s²)</th><th></th></tr></thead>
         <tbody id="tbMedidas"></tbody>
       </table>
+    </div>
+    <div id="blocoEst" hidden>
+      <div class="results" style="margin-top:14px">
+        <div class="res"><div class="lbl">Estimativa da desaceleração devida às resistências, a<sub>r</sub></div><div class="val" id="rEst">—</div></div>
+      </div>
+      <p class="dica" id="dicaEst"></p>
     </div>
     <div id="blocoG" hidden>
       <canvas id="cvG" width="1000" height="340" style="margin-top:14px" aria-label="Aceleração no trecho em função do seno da inclinação da pista, para as medidas registradas"></canvas>
@@ -735,9 +768,32 @@ function ajustar(tipo){
   }
   return null;
 }
+// superfície horizontal: a × sen θ não faz sentido; mostra a estimativa de aᵣ pelas medidas registradas
+function estimativaHorizontal(){
+  const hs = medidas.filter(m => m.mu !== null && Math.abs(m.sen) < SEN_MIN);
+  $('blocoEst').hidden = !hs.length;
+  if(!hs.length) return;
+  const n = hs.length, md = hs.reduce((s,m) => s + m.mu, 0)/n;
+  let txt;
+  if(n === 1){
+    $('rEst').textContent = fmtInc(hs[0].mu, hs[0].smu) + ' m/s²';
+    txt = 'Com uma só medida, a incerteza é a do trecho analisado. Repita o lançamento algumas vezes e registre cada um: a estimativa passa a ser a média das medidas.';
+  } else {
+    const dp = Math.sqrt(hs.reduce((s,m) => s + (m.mu - md)**2, 0)/(n - 1));
+    $('rEst').textContent = fmtInc(md, dp/Math.sqrt(n)) + ' m/s²';
+    txt = `Média de ${n} medidas em superfície horizontal; a incerteza é o desvio padrão da média (desvio padrão das medidas: ${fmt(dp, 3)} m/s²).`;
+  }
+  const fora = medidas.length - n;
+  if(fora) txt += ` ${fora === 1 ? 'Uma medida registrada ficou de fora' : fora + ' medidas registradas ficaram de fora'}, por ter inclinação maior que 1,5° ou não ter a<sub>r</sub> definida.`;
+  $('dicaEst').innerHTML = txt;
+}
+function atividadeAtual(){ const r = document.querySelector('input[name="atividade"]:checked'); return r ? r.value : null; }
 function desenharMedidas(){
-  $('blocoG').hidden = medidas.length < 2;
-  if(medidas.length < 2) return;
+  const horizontal = atividadeAtual() === 'horizontal';
+  if(horizontal) estimativaHorizontal(); else $('blocoEst').hidden = true;
+  const semGrafico = horizontal || atividadeAtual() === 'polia';   // a × sen θ só faz sentido na pista inclinada
+  $('blocoG').hidden = semGrafico || medidas.length < 2;
+  if(semGrafico || medidas.length < 2) return;
   const cv = $('cvG'), {ctx, W, H} = preparar(cv, 0.34);
   const L = 52, Rm = 12, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
   const tipo = $('modelo').value, mod = ajustar(tipo);
@@ -926,6 +982,20 @@ $('btnCSV').onclick = baixarCSV;
 listar();
 let tRes = null;
 window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(atual) desenhar(); desenharMedidas(); } if(!$('aba-medida').hidden) desenhaVivo(); }, 150); });
+
+// Montagem: a atividade escolhida mostra o esquema e as orientações correspondentes (lembrada entre visitas)
+const CHAVE_ATIV = 'simfis_analise_carrinho_atividade';
+function mostrarAtividade(v){
+  $('blocoMontagem').hidden = !v; $('dicaEscolha').hidden = !!v;
+  document.querySelectorAll('#blocoMontagem [data-ativ]').forEach(el => { el.hidden = el.dataset.ativ !== v; });
+}
+document.querySelectorAll('input[name="atividade"]').forEach(r => r.addEventListener('change', () => {
+  try{ localStorage.setItem(CHAVE_ATIV, r.value); }catch(e){}
+  mostrarAtividade(r.value); listar();
+}));
+(() => { let v = null; try{ v = localStorage.getItem(CHAVE_ATIV); }catch(e){}
+  const r = v && document.querySelector('input[name="atividade"][value="' + v + '"]');
+  if(r){ r.checked = true; mostrarAtividade(v); listar(); } else mostrarAtividade(null); })();
 </script>
 </body>
 </html>

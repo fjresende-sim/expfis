@@ -37,6 +37,12 @@
   .btnfile input{display:none}
   .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
   .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .ativs{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+  .ativs label{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#f6f8fa;cursor:pointer;font-size:.98rem}
+  .ativs label:has(input:checked){border-color:#1565c0;background:#eef4fb}
+  .ativs input{margin-top:4px;accent-color:#1565c0;width:17px;height:17px;flex:none}
+  .ativs small{display:block;color:var(--muted);font-size:.85rem;margin-top:2px;line-height:1.4}
+  #blocoMontagem{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .seg button{border:0;border-radius:0;background:#fff;color:var(--muted);font-weight:500;padding:8px 16px}
   .seg button[aria-pressed="true"]{background:#1565c0;color:#fff;font-weight:600}
@@ -121,13 +127,15 @@
   <!-- 1. MONTAGEM -->
   <section id="aba-montagem" class="aba">
   <div class="panel">
-    <div class="linha">
-      <div class="seg" role="group" aria-label="Montagem">
-        <button id="mFio" aria-pressed="true">Fio com contas</button>
-        <button id="mSinal" aria-pressed="false">Início pelo sinal</button>
-      </div>
+    <h2>Qual atividade você vai fazer?</h2>
+    <div class="ativs" id="opAtiv" role="radiogroup" aria-label="Atividade">
+      <label><input type="radio" name="atividade" value="fio" id="mFio">
+        <span>Fio com contas<small>Um fio com contas presas a alturas conhecidas é solto na vertical; o microfone registra o impacto de cada conta no chão. Mede g sem depender do tempo de reação.</small></span></label>
+      <label><input type="radio" name="atividade" value="sinal" id="mSinal">
+        <span>Início pelo sinal<small>Um corpo é solto de uma altura h quando o celular emite um bipe; o som do impacto encerra a contagem. Mede o tempo de queda e, com várias alturas, o tempo de reação.</small></span></label>
     </div>
-
+    <p class="dica" id="dicaEscolha">Escolha a atividade para ver o esquema da montagem e as orientações.</p>
+    <div id="blocoMontagem" hidden>
     <div id="painelContas" class="fio-montagem">
       <svg id="figFio" viewBox="0 34 260 384" role="img" aria-label="Montagem do fio com contas: o fio pendurado na vertical, seguro por uma ponta livre acima da conta k, a mais alta, com a ponta de baixo no chão; as alturas h₁ e hₖ medidas do chão até a base das contas"></svg>
       <div class="fio-campos">
@@ -162,6 +170,7 @@
     <div class="linha" style="margin-top:14px">
       <button data-ir="medida">Ir para a medida →</button>
       <a class="lnk" href="analise_queda_materiais.html">Materiais didáticos</a>
+    </div>
     </div>
   </div>
   </section>
@@ -375,14 +384,14 @@ $('preencher').onchange = () => {
 
 // ================= modo =================
 let modo = 'fio';
+let atividadeEscolhida = false;
 function resumoMontagem(){
   $('resumoMontagem').innerHTML = 'Montagem: <b>' + (modo === 'fio' ? 'fio com ' + $('nContas').value + ' contas' : 'início pelo sinal') + '</b>. Para mudar, abra a aba <b>Montagem</b>.';
 }
 function setModo(m){
   if(ouvindo) fecharAudio();
   modo = m;
-  $('mFio').setAttribute('aria-pressed', m === 'fio');
-  $('mSinal').setAttribute('aria-pressed', m === 'sinal');
+  if(atividadeEscolhida){ $('mFio').checked = m === 'fio'; $('mSinal').checked = m === 'sinal'; }
   $('painelContas').hidden = m !== 'fio';
   $('painelSinal').hidden = m !== 'sinal';
   $('campoAltura').hidden = m !== 'sinal';
@@ -1020,8 +1029,16 @@ function irParaAba(nome){
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
 document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 
-$('mFio').onclick = () => setModo('fio');
-$('mSinal').onclick = () => setModo('sinal');
+// Montagem: a atividade escolhida mostra o esquema e as orientações (lembrada entre visitas)
+const CHAVE_ATIV = 'simfis_analise_queda_atividade';
+function escolherAtividade(m){
+  atividadeEscolhida = true;
+  $('blocoMontagem').hidden = false; $('dicaEscolha').hidden = true;
+  try{ localStorage.setItem(CHAVE_ATIV, m); }catch(e){}
+  setModo(m);
+}
+$('mFio').onchange = () => escolherAtividade('fio');
+$('mSinal').onchange = () => escolherAtividade('sinal');
 $('btnArmar').onclick = armar;
 $('btnDescartar').onclick = () => descartar(false);
 $('btnRegistrar').onclick = registrar;
@@ -1035,7 +1052,8 @@ $('modelo').onchange = atualizar;
 
 desenharFigura();
 desenharContas();
-setModo('fio');
+{ let v = null; try{ v = localStorage.getItem(CHAVE_ATIV); }catch(e){}
+  if(v === 'fio' || v === 'sinal') escolherAtividade(v); else setModo('fio'); }
 </script>
 </body>
 </html>
