@@ -36,7 +36,7 @@
   button:disabled{opacity:.45;cursor:not-allowed}
   .btnfile input{display:none}
   .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
-  .status{margin-left:auto;font-size:.95rem;color:var(--muted)}
+  .status{font-size:.95rem;color:var(--muted);margin:0 0 10px}
   .status.vivo{color:#b71c1c;font-weight:600}
   .status.erro{color:var(--warn)}
   .nivel{height:8px;border-radius:4px;background:#eef1f4;position:relative;overflow:hidden;margin-bottom:12px}
@@ -92,6 +92,13 @@
   .fig-mont{width:100%;height:auto;display:block}
   .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
   @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  .status.ok{color:var(--ok);font-weight:600}
+  h3{font-size:1rem;font-weight:600;margin:16px 0 8px}
 </style>
 </head>
 <body>
@@ -142,9 +149,19 @@
       <button id="btnMic">● Ouvir pelo microfone</button>
       <label class="btnfile">Enviar gravação<input type="file" id="arquivo" accept="audio/*,video/*"></label>
       <label class="btnfile">Importar dados<input type="file" id="arqCSV" accept=".csv,.txt,text/csv,text/plain" multiple></label>
+      <button class="sec" id="btnManual">Digitar alturas</button>
+      <button class="sec" id="btnExemplo">Carregar exemplo</button>
       <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
-      <span class="status" id="status">Pronto para registrar.</span>
     </div>
+    <div class="manual" id="manual" hidden>
+      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
+      <div class="cells" id="cellsManual"></div>
+      <div class="registrar" style="margin-top:4px">
+        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
+        <button id="btnAddManual">Registrar</button>
+      </div>
+    </div>
+    <p class="status" id="status">Toque em Ouvir pelo microfone e solte a esfera ao lado do celular.</p>
     <div class="nivel" aria-hidden="true"><i id="nivel"></i><b id="marcaLimiar"></b></div>
     <canvas id="cvSom" width="1000" height="220" aria-label="Som registrado, com o limiar e os impactos detectados"></canvas>
     <div class="controls">
@@ -161,9 +178,18 @@
     </div>
   </div>
 
-  <!-- 2. impactos -->
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+
+  <!-- 3.1 este lançamento -->
   <div class="panel">
-    <h2>Impactos do lançamento</h2>
+    <div class="msg" id="semLanc">Ainda não há um lançamento para analisar. Na aba <b>Medida</b>, toque em Ouvir pelo microfone ou envie uma gravação.</div>
+    <div id="blocoLanc" hidden>
+    <canvas id="cvSomA" width="1000" height="220" aria-label="Som registrado, com os impactos detectados"></canvas>
+    <div class="results" id="resLanc"></div>
+    <h3>Impactos do lançamento</h3>
     <div class="tbl">
       <table>
         <thead><tr><th>Impacto, n</th><th>Intervalo, Δtₙ (s)</th><th>Altura de ressalto, hₙ (cm)</th><th>Energia retida, hₙ/hₙ₋₁ (%)</th></tr></thead>
@@ -171,32 +197,27 @@
       </table>
     </div>
     <p class="h0" id="h0"></p>
+    <p class="dica">Para mudar o limiar ou o intervalo mínimo, abra a aba <b>Medida</b>.</p>
+    </div>
     <div class="registrar">
       <input id="nome" placeholder="Nome da esfera (ex.: bola de golfe sobre a mesa)" aria-label="Nome da esfera">
       <button id="btnRegistrar" disabled>Registrar dados</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
     </div>
-    <div class="acoes" style="margin-top:12px">
-      <button class="sec" id="btnManual">Digitar alturas</button>
-      <button class="sec" id="btnExemplo">Carregar exemplo</button>
-      <button class="sec" data-ir="analise">Ver a análise →</button>
-    </div>
-    <div class="manual" id="manual" hidden>
-      <div class="ctrl"><label>Alturas medidas, em centímetros (por exemplo, as do phyphox)</label></div>
-      <div class="cells" id="cellsManual"></div>
-      <div class="registrar" style="margin-top:4px">
-        <input id="nomeManual" placeholder="Nome da esfera" aria-label="Nome da esfera (dados digitados)">
-        <button id="btnAddManual">Registrar</button>
-      </div>
-    </div>
+    <p class="status ok" id="statusReg" style="margin-top:8px" hidden></p>
   </div>
-  </section>
 
-  <!-- 3. ANÁLISE -->
-  <section id="aba-analise" class="aba" hidden>
-
-  <!-- 3. gráfico e modelo -->
+  <!-- 3.2 medidas registradas -->
   <div class="panel">
-    <canvas id="cvH" width="1000" height="460" aria-label="Altura de ressalto em função da altura de queda"></canvas>
+    <h2>Medidas registradas</h2>
+    <div class="tbl" >
+      <table>
+        <thead id="thSeries"></thead>
+        <tbody id="tbSeries"></tbody>
+      </table>
+    </div>
+    <canvas id="cvH" style="margin-top:14px" width="1000" height="460" aria-label="Altura de ressalto em função da altura de queda"></canvas>
     <div class="toggles">
       <div class="speedrow">
         <label for="modelo">Modelo</label>
@@ -206,16 +227,9 @@
           <option value="afim">afim — hₙ = a·hₙ₋₁ + b</option>
         </select>
       </div>
-      <div class="acoes">
-        <button class="sec" id="btnCSV">⬇ Baixar dados (CSV)</button>
-        <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
-      </div>
     </div>
-    <div class="tbl" style="margin-top:14px">
-      <table>
-        <thead id="thSeries"></thead>
-        <tbody id="tbSeries"></tbody>
-      </table>
+    <div class="acoes">
+      <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
     </div>
   </div>
 
@@ -306,6 +320,15 @@ function atualizarCaptura(){
 
 function preencherImpactos(){
   const {dt, h, h0} = resultadoLancamento();
+  const tem = !ouvindo && !!amostras && impactos.length > 0;
+  $('blocoLanc').hidden = !tem; $('semLanc').hidden = tem;
+  if(ouvindo) $('semLanc').textContent = 'Ouvindo… o lançamento aparece aqui quando o registro terminar.';
+  else if(!tem) $('semLanc').innerHTML = 'Ainda não há um lançamento para analisar. Na aba <b>Medida</b>, toque em Ouvir pelo microfone ou envie uma gravação.';
+  const ret = h.slice(1).map((x,k) => x/h[k]), retM = ret.length ? ret.reduce((a,b) => a + b, 0)/ret.length : NaN;
+  const card = (lbl, val) => `<div class="res"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`;
+  $('resLanc').innerHTML = card('Impactos detectados', String(impactos.length))
+    + card('Altura de largada estimada, h₀', isFinite(h0) ? fmt(100*h0,1) + ' cm' : '—')
+    + card('Energia retida média, hₙ/hₙ₋₁', isFinite(retM) ? fmt(100*retM,0) + ' %' : '—');
   const tb = $('tbImpactos');
   if(!dt.length){
     tb.innerHTML = `<tr><td colspan="4" class="vazio">${impactos.length === 1 ? 'Apenas um impacto detectado.' : 'Nenhum lançamento registrado ainda.'}</td></tr>`;
@@ -320,8 +343,9 @@ function preencherImpactos(){
   $('btnRegistrar').disabled = ouvindo || dt.length < 2;
 }
 
-const cvS = $('cvSom'), ctxS = cvS.getContext('2d');
-function desenharSom(){
+const cvS = $('cvSom'), ctxS = cvS.getContext('2d'), cvSA = $('cvSomA');
+function desenharSom(){ desenharSom0(); const c = cvSA.getContext('2d'); c.clearRect(0, 0, cvSA.width, cvSA.height); c.drawImage(cvS, 0, 0); }
+function desenharSom0(){
   const W = cvS.width, H = cvS.height;
   ctxS.clearRect(0,0,W,H);
   const L = 10, R = 10, T = 22, B = 30, ph = H - T - B, mid = T + ph/2, amp = ph/2 - 4;
@@ -445,6 +469,7 @@ async function ouvir(){
   fonte.connect(no); no.connect(sumidouro);
   $('btnMic').textContent = '■ Parar'; $('btnMic').classList.add('rec');
   status('Ouvindo… solte a esfera ao lado do celular.', 'vivo');
+  $('statusReg').hidden = true;
   lacoVivo();
 }
 function lacoVivo(){
@@ -466,6 +491,7 @@ function parar(msg){
   $('nivel').style.width = '0';
   status(`${msg} ${impactos.length} impactos detectados.`);
   atualizarCaptura();
+  if(impactos.length) irParaAba('analise');
 }
 
 async function lerArquivo(f){
@@ -482,7 +508,9 @@ async function lerArquivo(f){
     impactos = detectar(amostras, preenchido, taxa, limiar(), intervaloMin());
     status(`Gravação lida (${fmt(n/taxa,1)} s): ${impactos.length} impactos detectados.`);
     if(!$('nome').value) $('nome').value = f.name.replace(/\.[^.]+$/,'');
+    $('statusReg').hidden = true;
     atualizarCaptura();
+    if(impactos.length) irParaAba('analise');
   }catch(e){
     status('Não foi possível ler o arquivo. Use uma gravação .m4a, .mp3, .wav ou .ogg.', 'erro');
   }
@@ -503,8 +531,10 @@ function registrarCaptura(){
   const {dt, h, h0} = resultadoLancamento();
   if(dt.length < 2) return;
   adicionarSerie($('nome').value.trim(), [h0, ...h.slice(0,5)], 'microfone', dt.slice(0,5));
+  const nome = series[series.length-1].nome;
   $('nome').value = '';
   status('Lançamento registrado no gráfico.');
+  $('statusReg').hidden = false; $('statusReg').textContent = `Lançamento “${nome}” registrado em Medidas registradas.`;
 }
 function pares(s){
   const out = [];
@@ -531,6 +561,7 @@ function eqTexto(M, tipo){
 
 const cvH = $('cvH'), ctxH = cvH.getContext('2d');
 function atualizarGrafico(){
+  $('btnCSV').disabled = $('btnEnviar').disabled = !series.length;
   const tipo = $('modelo').value;
   const dados = series.map((s,i) => { const p = pares(s); return {s, i, p, M: modeloSerie(p, tipo)}; });
   const W = cvH.width, H = cvH.height, L = 74, Rm = 20, T = 34, B = 56, pw = W-L-Rm, ph = H-T-B;
@@ -609,17 +640,29 @@ $('btnAddManual').onclick = () => {
 $('btnExemplo').onclick = () => { adicionarSerie('Exemplo: roll-on sobre madeira', [0.4325,0.3116,0.2245,0.1666,0.1248,0.0931], 'exemplo'); irParaAba('analise'); };
 
 // exportação
-$('btnCSV').onclick = () => {
-  if(!series.length){ status('Não há lançamentos para exportar.', 'erro'); return; }
+function montarArquivo(){
   const vg = v => isFinite(v) ? String(+v.toFixed(5)).replace('.', ',') : '';
   const linhas = ['# Expfis — Análise de colisões inelásticas', 'lancamento;origem;n;intervalo_s;altura_queda_m;altura_ressalto_m'];
   series.forEach(s => pares(s).forEach(q => linhas.push([s.nome, s.origem, q.n, s.dt ? vg(s.dt[q.n-1]) : '', vg(q.x), vg(q.y)].join(';'))));
-  const blob = new Blob(['﻿' + linhas.join('\n')], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'expfis_colisoes_inelasticas.csv';
+  return new File(['﻿' + linhas.join('\n')], 'expfis_colisoes_inelasticas.csv', {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!series.length) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+}
+async function enviarCSV(){
+  if(!series.length) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+$('btnEnviar').onclick = enviarCSV;
+$('btnCSV').onclick = baixarCSV;
 
 // importação: o CSV baixado por este aplicativo (um ou vários arquivos, por exemplo os dos grupos de uma turma)
 function lerCSV(texto){
@@ -675,7 +718,7 @@ function descartar(){
     $('nivel').style.width = '0';
   }
   amostras = null; preenchido = 0; impactos = [];
-  $('nome').value = '';
+  $('nome').value = ''; $('statusReg').hidden = true;
   atualizarCaptura();
   status('Lançamento descartado. Pronto para registrar de novo.');
 }
