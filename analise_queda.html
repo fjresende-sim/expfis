@@ -223,7 +223,7 @@
     <div id="blocoLanc" hidden>
     <canvas id="cvSomA" width="1000" height="200" aria-label="Som registrado, com os impactos marcados"></canvas>
     <div class="linha barra-marcas" id="barraMarcas">
-      <span>Clique numa marca para marcá-la como impacto (vermelho) ou descartá-la (cinza).</span>
+      <span>Clique numa marca para marcá-la como impacto (vermelho) ou descartá-la (cinza). Clique em outro ponto do som para acrescentar um impacto que não foi detectado.</span>
       <span class="linha" id="navTrechos" hidden>
         <button class="sec mini" id="trAnt" aria-label="Trecho anterior">◀</button>
         <span id="trInfo"></span>
@@ -434,6 +434,7 @@ let ctxAudio = null, fluxo = null, fonte = null, no = null, sumidouro = null, pi
 // eventos: todos os sons detectados; impactos: os sons usados na medida
 // (no fio, os sons marcados como impactos; no sinal, o bipe e o impacto)
 let eventos = [], impactos = [], trechos = [], trecho = 0, chaveDet = '', janelaSom = null;
+let manuais = [];   // impactos marcados à mão, clicando no gráfico do som (fio com contas)
 let busca = null, det = null, esperaSinal = null;
 const limiar = () => +$('limiar').value, intervaloMin = () => +$('intervalo').value;
 
@@ -477,6 +478,8 @@ function redetectar(){
   chaveDet = chave;
   eventos = alimentar(novoDet(), amostras, preenchido).slice();
   if(modo !== 'fio'){ impactos = eventos.slice(); return; }
+  manuais.forEach(i => { if(!eventos.includes(i)) eventos.push(i); });
+  eventos.sort((a,b) => a - b);
   // trechos: grupos de sons separados por mais de 0,6 s de silêncio (uma gravação enviada pode ter vários)
   trechos = [];
   eventos.forEach((i,k) => { if(!k || i - eventos[k-1] > 0.6*taxa) trechos.push([]); trechos[trechos.length-1].push(i); });
@@ -484,11 +487,33 @@ function redetectar(){
   sugerir();
 }
 // sugestão inicial: os n primeiros sons do trecho, pois cada quique vem depois do impacto da sua conta
-function sugerir(){ impactos = trechos.length ? trechos[trecho].slice(0, nEsperado()) : []; }
+function sugerir(){
+  const tr = trechos.length ? trechos[trecho] : [];
+  impactos = [...new Set(tr.slice(0, nEsperado()).concat(tr.filter(i => manuais.includes(i))))].sort((p,q) => p - q);
+}
 // clicar numa marca inclui o som entre os impactos ou o descarta
 function alternarMarca(i){
   const k = impactos.indexOf(i);
-  if(k >= 0) impactos.splice(k, 1); else { impactos.push(i); impactos.sort((a,b) => a - b); }
+  if(k >= 0){
+    impactos.splice(k, 1);
+    const m = manuais.indexOf(i);   // um impacto acrescentado à mão some de vez ao ser desmarcado
+    if(m >= 0){ manuais.splice(m, 1); eventos = eventos.filter(e => e !== i); trechos = trechos.map(tr => tr.filter(e => e !== i)); }
+  } else { impactos.push(i); impactos.sort((a,b) => a - b); }
+  atualizarCaptura();
+}
+// clique fora das marcas: acrescenta um impacto no pico do som mais próximo (até 5 ms do clique)
+function acrescentarMarca(e){
+  if(modo !== 'fio' || ouvindo || !amostras || !janelaSom) return;
+  const cv = e.currentTarget, rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left)*cv.width/rc.width;
+  const {a, n, L, pw} = janelaSom;
+  if(x < L || x > L + pw) return;
+  const c = Math.round(a + (x - L)/pw*n), r = Math.round(0.005*taxa);
+  let i = c, mx = -1;
+  for(let j = Math.max(0, c - r); j <= Math.min(preenchido - 1, c + r); j++){ const v = Math.abs(amostras[j]); if(v > mx){ mx = v; i = j; } }
+  if(eventos.includes(i)){ alternarMarca(i); return; }
+  manuais.push(i); eventos.push(i); eventos.sort((p,q) => p - q);
+  if(trechos.length){ const tr = trechos[trecho]; tr.push(i); tr.sort((p,q) => p - q); } else trechos = [[i]];
+  impactos.push(i); impactos.sort((p,q) => p - q);
   atualizarCaptura();
 }
 
@@ -547,7 +572,7 @@ function atualizarCaptura(){
 }
 
 function mostrarTrechos(){
-  const v = modo === 'fio' && !ouvindo && !!amostras && eventos.length > 0;
+  const v = modo === 'fio' && !ouvindo && !!amostras && preenchido > 0;
   $('barraMarcas').hidden = !v;
   const nav = v && trechos.length > 1;
   $('navTrechos').hidden = !nav;
@@ -561,7 +586,7 @@ $('trProx').onclick = () => { if(trecho < trechos.length - 1){ trecho++; sugerir
 
 let msgSemLanc = '';
 function mostrarLancamento(r){
-  const tem = !ouvindo && !!amostras && eventos.length > 0;
+  const tem = !ouvindo && !!amostras && (eventos.length > 0 || (modo === 'fio' && preenchido > 0));
   $('blocoLanc').hidden = !tem; $('semLanc').hidden = tem;
   if(!tem){
     $('semLanc').innerHTML = msgSemLanc || (ouvindo ? 'Medindo… o lançamento aparece aqui quando a medida terminar.' : 'Ainda não há um lançamento para analisar. Na aba <b>Medida</b>, ' + (modo === 'fio' ? 'arme o cronômetro ou envie uma gravação.' : 'informe a altura e arme o cronômetro.'));
@@ -664,8 +689,8 @@ function somNoClique(e){
   return melhor;
 }
 [cvS, cvSA].forEach(cv => {
-  cv.addEventListener('click', e => { const i = somNoClique(e); if(i !== null) alternarMarca(i); });
-  cv.addEventListener('mousemove', e => { cv.style.cursor = somNoClique(e) !== null ? 'pointer' : ''; });
+  cv.addEventListener('click', e => { const i = somNoClique(e); if(i !== null) alternarMarca(i); else acrescentarMarca(e); });
+  cv.addEventListener('mousemove', e => { cv.style.cursor = somNoClique(e) !== null ? 'pointer' : (modo === 'fio' && !ouvindo && amostras ? 'crosshair' : ''); });
 });
 
 function receberBloco(pos, d){
@@ -734,7 +759,7 @@ async function armar(){
   await ctxAudio.resume();
   taxa = ctxAudio.sampleRate;
   amostras = new Float32Array(MAX_S*taxa); preenchido = 0; pico = 0; contScript = 0;
-  eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null;
+  eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; manuais = [];
   det = modo === 'fio' ? novoDet() : null;
   fonte = ctxAudio.createMediaStreamSource(fluxo);
   sumidouro = ctxAudio.createGain(); sumidouro.gain.value = 0; sumidouro.connect(ctxAudio.destination);
@@ -795,7 +820,7 @@ function parar(msg){
 }
 function descartar(silencioso){
   if(ouvindo) fecharAudio();
-  amostras = null; preenchido = 0; eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; det = null;
+  amostras = null; preenchido = 0; eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; det = null; manuais = [];
   $('relogio').textContent = '0,000 s';
   atualizarCaptura();
   if(!silencioso) status('Dados descartados. Pronto para medir de novo.');
@@ -811,7 +836,7 @@ async function lerArquivo(f){
     const au = await new Promise((ok, falha) => { const p = off.decodeAudioData(buf, ok, falha); if(p && p.catch) p.catch(falha); });
     const n = au.length, nc = au.numberOfChannels, mix = new Float32Array(n);
     for(let c = 0; c < nc; c++){ const d = au.getChannelData(c); for(let i = 0; i < n; i++) mix[i] += d[i]/nc; }
-    amostras = mix; preenchido = n; taxa = au.sampleRate; busca = null; chaveDet = '';
+    amostras = mix; preenchido = n; taxa = au.sampleRate; busca = null; chaveDet = ''; manuais = [];
     atualizarCaptura();
     const r = resultado();
     if(eventos.length) irParaAba('analise');
