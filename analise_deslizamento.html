@@ -40,9 +40,7 @@
   .btnfile input{display:none}
   .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
   .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
-  .modos{display:flex;gap:8px 24px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:.98rem}
-  .modos label{display:flex;align-items:center;gap:8px;cursor:pointer}
-  .modos input{width:18px;height:18px;accent-color:#1565c0}
+  
   .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
   .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .status{font-size:.95rem;color:var(--muted)}
@@ -187,7 +185,7 @@
       <li data-ativ="horizontal">Escolha uma superfície plana e horizontal (mesa, piso ou bancada), com espaço livre à frente para a placa deslizar até parar.</li>
       <li data-ativ="fixa">Apoie uma das extremidades da rampa sobre calços para obter o desnível <i>h</i> e coloque um anteparo macio na extremidade baixa. A inclinação precisa ser suficiente para a placa escorregar sozinha.</li>
       <li data-ativ="levantar">Coloque a rampa na horizontal, ou pouco inclinada, com a placa perto da extremidade que vai ficar no alto e um anteparo macio na outra.</li>
-      <li>Na aba <b>Medida</b>, confira o tipo de medida, toque em Iniciar e mantenha a placa parada por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da superfície.</li>
+      <li>Na aba <b>Medida</b>, toque em Iniciar e mantenha a placa parada por 5 s, já na posição de partida: o aplicativo mede a gravidade e a inclinação da superfície.</li>
       <li data-ativ="horizontal">Dê um empurrão na placa, sem tocar no celular, e <b>solte-a</b> para que deslize livre até parar. O trecho que interessa é o que vem depois de solta.</li>
       <li data-ativ="fixa">Solte a placa <b>sem empurrar</b>. Se ela não escorregar sozinha, aumente a inclinação e recomece.</li>
       <li data-ativ="levantar">Depois dos 5 s parados, levante uma das extremidades <b>bem devagar</b>, sem trancos, até a placa escorregar. Nesse momento, pare de levantar e mantenha a rampa firme enquanto a placa desliza.</li>
@@ -205,10 +203,8 @@
   <!-- 2. MEDIDA -->
   <section id="aba-medida" class="aba" hidden>
   <div class="panel">
-    <div class="modos" role="radiogroup" aria-label="Tipo de medida">
-      <label><input type="radio" name="modo" value="fixa" checked> Inclinação fixa ou superfície horizontal</label>
-      <label><input type="radio" name="modo" value="levantar"> Rampa levantada aos poucos</label>
-    </div>
+    <div hidden><input type="radio" name="modo" value="fixa" checked><input type="radio" name="modo" value="levantar"></div>
+    <p class="msg" id="resumoAtiv" style="margin-bottom:14px"></p>
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
       <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
@@ -219,8 +215,8 @@
       <span class="status" id="status">Com o celular preso sobre a placa, toque em Iniciar.</span>
     </div>
     <canvas id="cvVivo" hidden aria-label="Aceleração da placa durante o registro"></canvas>
-    <p class="dica" id="instrFixa">Mantenha a placa parada nos primeiros 5 s. Depois, solte-a na rampa ou dê um empurrão na superfície horizontal. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
-    <p class="dica" id="instrLevantar" hidden>Mantenha tudo parado nos primeiros 5 s. Depois, levante a rampa bem devagar até a placa escorregar e mantenha-a firme enquanto a placa desliza. Para rever a montagem, abra a aba <b>Montagem</b>.</p>
+    <p class="dica" id="instrFixa">Mantenha a placa parada nos primeiros 5 s. Depois, solte-a na rampa ou dê um empurrão na superfície horizontal.</p>
+    <p class="dica" id="instrLevantar" hidden>Mantenha tudo parado nos primeiros 5 s. Depois, levante a rampa bem devagar até a placa escorregar e mantenha-a firme enquanto a placa desliza.</p>
     <p class="aviso" id="aviso" hidden></p>
   </div>
   </section>
@@ -929,6 +925,9 @@ function carregar(r, nome){
   if(r.meta.modo === 'fixa' || r.meta.modo === 'levantar'){
     modo = r.meta.modo; document.querySelector(`input[name=modo][value=${modo}]`).checked = true;
     $('instrFixa').hidden = modo !== 'fixa'; $('instrLevantar').hidden = modo === 'fixa';
+    const at = atividadeAtual();
+    if(modo === 'levantar' && at !== 'levantar') marcarAtividade('levantar');
+    else if(modo === 'fixa' && (at === 'levantar' || !at)) marcarAtividade('fixa');
   }
   trechoManual = r.trecho;
   $('btnDescartar').disabled = false;
@@ -986,7 +985,10 @@ function irParaAba(nome){
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
 document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 
-$('btnIniciar').onclick = () => { inicioLaco = performance.now(); iniciar(); };
+$('btnIniciar').onclick = () => {
+  if(!atividadeAtual()){ irParaAba('montagem'); return; }   // a atividade se escolhe na Montagem
+  inicioLaco = performance.now(); iniciar();
+};
 $('btnDescartar').onclick = descartar;
 $('suav').oninput = analisarEMostrar;
 $('lim').oninput = analisarEMostrar;
@@ -1000,7 +1002,20 @@ window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(
 
 // Montagem: a atividade escolhida mostra o esquema e as orientações e ajusta o tipo de medida (lembrada entre visitas)
 const CHAVE_ATIV = 'simfis_analise_deslizamento_atividade';
+const NOMES_ATIV = {horizontal: 'placa empurrada em superfície horizontal', fixa: 'placa descendo uma rampa de inclinação fixa', levantar: 'rampa levantada aos poucos'};
+const INSTR_ATIV = {
+  horizontal: 'Mantenha a placa parada nos primeiros 5 s. Depois, dê um empurrão na placa, sem tocar no celular, e solte-a para que deslize livre até parar.',
+  fixa: 'Mantenha a placa parada nos primeiros 5 s. Depois, solte-a na rampa sem empurrar.'};
+function atividadeAtual(){ const r = document.querySelector('input[name="atividade"]:checked'); return r ? r.value : null; }
+function marcarAtividade(v){ const r = document.querySelector('input[name="atividade"][value="' + v + '"]'); if(r){ r.checked = true; mostrarAtividade(v, false); } }
+function resumoAtividade(v){
+  $('resumoAtiv').innerHTML = v
+    ? 'Atividade: <b>' + NOMES_ATIV[v] + '</b>. Para mudar, abra a aba <b>Montagem</b>.'
+    : 'Escolha a atividade na aba <b>Montagem</b> antes de iniciar a medida.';
+  if(INSTR_ATIV[v]) $('instrFixa').textContent = INSTR_ATIV[v];
+}
 function mostrarAtividade(v, ajustarModo){
+  resumoAtividade(v);
   $('blocoMontagem').hidden = !v; $('dicaEscolha').hidden = !!v;
   document.querySelectorAll('#blocoMontagem [data-ativ]').forEach(el => { el.hidden = el.dataset.ativ !== v; });
   if(v && ajustarModo){
