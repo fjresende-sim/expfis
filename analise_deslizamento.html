@@ -59,7 +59,7 @@
   .opcoes label{display:flex;align-items:center;gap:8px;cursor:pointer}
   .opcoes input{width:18px;height:18px;accent-color:#1565c0}
   .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
-  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
   .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
   .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
   .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
@@ -103,6 +103,7 @@
   .fig-mont{width:100%;height:auto;display:block}
   .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
   @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -195,6 +196,7 @@
     <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
     <div class="linha" style="margin-top:14px">
       <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="analise_deslizamento_materiais.html">Materiais didáticos</a>
     </div>
     </div>
   </div>

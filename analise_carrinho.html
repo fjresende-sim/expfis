@@ -59,7 +59,7 @@
   .campo input, .campo select{font:inherit;font-size:1rem;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
   .campo input{width:6.5em}
   .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
-  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
   .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
   .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
   .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
@@ -186,6 +186,7 @@
     <p class="dica">Para analisar no computador, registre a medida no celular, baixe ou envie os dados (CSV) e use “Importar dados” na aba <b>Medida</b>.</p>
     <div class="linha" style="margin-top:14px">
       <button data-ir="medida">Ir para a medida →</button>
+      <a class="lnk" href="analise_carrinho_materiais.html">Materiais didáticos</a>
     </div>
     </div>
   </div>
@@ -194,6 +195,7 @@
   <!-- 2. MEDIDA -->
   <section id="aba-medida" class="aba" hidden>
   <div class="panel">
+    <p class="dica" id="resumoAtiv" style="margin:0 0 10px"></p>
     <div class="linha">
       <button id="btnIniciar">● Iniciar medida</button>
       <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
@@ -988,6 +990,9 @@ const CHAVE_ATIV = 'simfis_analise_carrinho_atividade';
 function mostrarAtividade(v){
   $('blocoMontagem').hidden = !v; $('dicaEscolha').hidden = !!v;
   document.querySelectorAll('#blocoMontagem [data-ativ]').forEach(el => { el.hidden = el.dataset.ativ !== v; });
+  const r = v && document.querySelector('input[name="atividade"][value="' + v + '"]');
+  $('resumoAtiv').innerHTML = r ? 'Atividade: <b>' + r.parentNode.querySelector('span').firstChild.textContent.trim() + '</b>. Para mudar, abra a aba <b>Montagem</b>.'
+                                : 'Escolha a atividade na aba <b>Montagem</b>.';
 }
 document.querySelectorAll('input[name="atividade"]').forEach(r => r.addEventListener('change', () => {
   try{ localStorage.setItem(CHAVE_ATIV, r.value); }catch(e){}

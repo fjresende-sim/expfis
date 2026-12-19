@@ -78,16 +78,16 @@
   .tbl{overflow-x:auto}
   table{border-collapse:collapse;width:100%;font-size:.93rem}
   th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
-  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom}
+  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom;white-space:normal;min-width:6em}
   td.esq,th.esq{text-align:left}
   .vazio{color:var(--muted);font-size:.93rem;padding:10px 0;text-align:left}
   td .rm{font-size:.8rem;padding:2px 10px;font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
   .lanc{margin-top:14px}
-  .lanc .g{font-size:.95rem;margin-top:8px}
+  #gLanc{font-size:.95rem;margin-top:8px}
   .toggles{display:flex;gap:14px 26px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);align-items:center;justify-content:space-between}
   .toggles select{font:inherit;font-size:.92rem;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
   .speedrow{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--muted)}
-  .acoes{display:flex;gap:10px;flex-wrap:wrap}
+  .acoes{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}
   details.todas{margin-top:12px}
   details.todas summary{cursor:pointer;font-size:.95rem;color:var(--muted)}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
@@ -108,6 +108,11 @@
   .fig-mont{width:100%;height:auto;display:block}
   .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
   @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -193,15 +198,7 @@
       <span class="status" id="status"></span>
     </div>
     <div class="nivel" aria-hidden="true"><i id="nivel"></i><b id="marcaLimiar"></b></div>
-    <canvas id="cvSom" width="1000" height="200" aria-label="Som registrado, com os impactos marcados"></canvas>
-    <div class="linha barra-marcas" id="barraMarcas" hidden>
-      <span>Clique numa marca para marcá-la como impacto (vermelho) ou descartá-la (cinza).</span>
-      <span class="linha" id="navTrechos" hidden>
-        <button class="sec mini" id="trAnt" aria-label="Trecho anterior">◀</button>
-        <span id="trInfo"></span>
-        <button class="sec mini" id="trProx" aria-label="Próximo trecho">▶</button>
-      </span>
-    </div>
+    <canvas id="cvSom" width="1000" height="200" aria-label="Som registrado"></canvas>
     <div class="controls">
       <div class="ctrl">
         <label for="limiar">Limiar <b id="vLimiar"></b></label>
@@ -215,54 +212,45 @@
       </div>
     </div>
 
-    <div class="lanc" id="painelLanc" hidden>
+  </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <!-- 3.1 esta medida -->
+  <div class="panel">
+    <div class="msg" id="semLanc">Ainda não há um lançamento para analisar. Na aba <b>Medida</b>, arme o cronômetro ou envie uma gravação.</div>
+    <div id="blocoLanc" hidden>
+    <canvas id="cvSomA" width="1000" height="200" aria-label="Som registrado, com os impactos marcados"></canvas>
+    <div class="linha barra-marcas" id="barraMarcas">
+      <span>Clique numa marca para marcá-la como impacto (vermelho) ou descartá-la (cinza). Clique em outro ponto do som para acrescentar um impacto que não foi detectado.</span>
+      <span class="linha" id="navTrechos" hidden>
+        <button class="sec mini" id="trAnt" aria-label="Trecho anterior">◀</button>
+        <span id="trInfo"></span>
+        <button class="sec mini" id="trProx" aria-label="Próximo trecho">▶</button>
+      </span>
+    </div>
+    <div class="results" id="resLanc"></div>
+    <div class="lanc" id="tabLanc">
       <div class="tbl">
         <table>
           <thead><tr><th>Conta, k</th><th>Altura, hₖ (m)</th><th>Instante do impacto, tₖ (s)</th><th>Intervalo desde o impacto anterior, Δt (s)</th></tr></thead>
           <tbody id="tbLanc"></tbody>
         </table>
       </div>
-      <p class="g" id="gLanc"></p>
     </div>
+    <p class="g" id="gLanc"></p>
 
+    <p class="dica">Para mudar o limiar ou o intervalo mínimo, abra a aba <b>Medida</b>.</p>
+    </div>
     <div class="linha" style="margin-top:14px">
       <button id="btnRegistrar" disabled>Registrar dados</button>
-      <button class="sec" data-ir="analise">Ver a análise →</button>
-    </div>
-  </div>
-  </section>
-
-  <!-- 3. ANÁLISE -->
-  <section id="aba-analise" class="aba" hidden>
-  <!-- 3. gráfico e modelo -->
-  <div class="panel">
-    <canvas id="cvG" width="1000" height="460" aria-label="Altura em função do tempo"></canvas>
-    <div class="toggles">
-      <div class="speedrow">
-        <label for="eixo">Gráfico</label>
-        <select id="eixo">
-          <option value="h" selected>altura, h × tempo, t</option>
-          <option value="raiz">raiz da altura, √h × tempo, t</option>
-        </select>
-      </div>
-      <div class="speedrow">
-        <label for="modelo">Modelo</label>
-        <select id="modelo"></select>
-      </div>
-      <div class="acoes">
-        <button class="sec" id="btnCSV">⬇ Baixar dados (CSV)</button>
-        <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
-      </div>
-    </div>
-    <div class="tbl" style="margin-top:14px" id="boxRes" hidden>
-      <table>
-        <thead><tr><th>Alturas</th><th>Modelo</th><th>Aceleração da gravidade, g (m/s²)</th><th id="thT0"></th></tr></thead>
-        <tbody id="tbRes"></tbody>
-      </table>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
     </div>
   </div>
 
-  <!-- medidas -->
+  <!-- 3.2 medidas registradas -->
   <div class="panel">
     <h2 id="tituloMedidas">Medidas</h2>
     <div class="tbl">
@@ -280,6 +268,29 @@
         </table>
       </div>
     </details>
+    <canvas id="cvG" style="margin-top:14px" width="1000" height="460" aria-label="Altura em função do tempo"></canvas>
+    <div class="toggles">
+      <div class="speedrow">
+        <label for="eixo">Gráfico</label>
+        <select id="eixo">
+          <option value="h" selected>altura, h × tempo, t</option>
+          <option value="raiz">raiz da altura, √h × tempo, t</option>
+        </select>
+      </div>
+      <div class="speedrow">
+        <label for="modelo">Modelo</label>
+        <select id="modelo"></select>
+      </div>
+    </div>
+    <div class="tbl" style="margin-top:14px" id="boxRes" hidden>
+      <table>
+        <thead><tr><th>Alturas</th><th>Modelo</th><th>Aceleração da gravidade, g (m/s²)</th><th id="thT0"></th></tr></thead>
+        <tbody id="tbRes"></tbody>
+      </table>
+    </div>
+    <div class="acoes">
+      <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
+    </div>
   </div>
 
   <!-- 4. modelo e limites -->
@@ -408,7 +419,7 @@ function setModo(m){
     '<option value="atraso">h = ½·g·(t − t₀)²</option>';
   $('thTempo').textContent = m === 'fio' ? 'Instante médio do impacto, t̄ (s)' : 'Tempo médio de queda, t̄ (s)';
   $('thT0').textContent = m === 'fio' ? 'Instante da soltura, t₀ (s)' : 'Tempo de reação, t₀ (s)';
-  $('tituloMedidas').textContent = m === 'fio' ? 'Medidas — fio com contas' : 'Medidas — início pelo sinal';
+  $('tituloMedidas').textContent = m === 'fio' ? 'Medidas registradas — fio com contas' : 'Medidas registradas — início pelo sinal';
   resumoMontagem();
   descartar(true);
   status(m === 'fio' ? 'Confira as alturas das contas e arme o cronômetro.' : 'Informe a altura e arme o cronômetro.');
@@ -423,6 +434,7 @@ let ctxAudio = null, fluxo = null, fonte = null, no = null, sumidouro = null, pi
 // eventos: todos os sons detectados; impactos: os sons usados na medida
 // (no fio, os sons marcados como impactos; no sinal, o bipe e o impacto)
 let eventos = [], impactos = [], trechos = [], trecho = 0, chaveDet = '', janelaSom = null;
+let manuais = [];   // impactos marcados à mão, clicando no gráfico do som (fio com contas)
 let busca = null, det = null, esperaSinal = null;
 const limiar = () => +$('limiar').value, intervaloMin = () => +$('intervalo').value;
 
@@ -466,6 +478,8 @@ function redetectar(){
   chaveDet = chave;
   eventos = alimentar(novoDet(), amostras, preenchido).slice();
   if(modo !== 'fio'){ impactos = eventos.slice(); return; }
+  manuais.forEach(i => { if(!eventos.includes(i)) eventos.push(i); });
+  eventos.sort((a,b) => a - b);
   // trechos: grupos de sons separados por mais de 0,6 s de silêncio (uma gravação enviada pode ter vários)
   trechos = [];
   eventos.forEach((i,k) => { if(!k || i - eventos[k-1] > 0.6*taxa) trechos.push([]); trechos[trechos.length-1].push(i); });
@@ -473,11 +487,33 @@ function redetectar(){
   sugerir();
 }
 // sugestão inicial: os n primeiros sons do trecho, pois cada quique vem depois do impacto da sua conta
-function sugerir(){ impactos = trechos.length ? trechos[trecho].slice(0, nEsperado()) : []; }
+function sugerir(){
+  const tr = trechos.length ? trechos[trecho] : [];
+  impactos = [...new Set(tr.slice(0, nEsperado()).concat(tr.filter(i => manuais.includes(i))))].sort((p,q) => p - q);
+}
 // clicar numa marca inclui o som entre os impactos ou o descarta
 function alternarMarca(i){
   const k = impactos.indexOf(i);
-  if(k >= 0) impactos.splice(k, 1); else { impactos.push(i); impactos.sort((a,b) => a - b); }
+  if(k >= 0){
+    impactos.splice(k, 1);
+    const m = manuais.indexOf(i);   // um impacto acrescentado à mão some de vez ao ser desmarcado
+    if(m >= 0){ manuais.splice(m, 1); eventos = eventos.filter(e => e !== i); trechos = trechos.map(tr => tr.filter(e => e !== i)); }
+  } else { impactos.push(i); impactos.sort((a,b) => a - b); }
+  atualizarCaptura();
+}
+// clique fora das marcas: acrescenta um impacto no pico do som mais próximo (até 5 ms do clique)
+function acrescentarMarca(e){
+  if(modo !== 'fio' || ouvindo || !amostras || !janelaSom) return;
+  const cv = e.currentTarget, rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left)*cv.width/rc.width;
+  const {a, n, L, pw} = janelaSom;
+  if(x < L || x > L + pw) return;
+  const c = Math.round(a + (x - L)/pw*n), r = Math.round(0.005*taxa);
+  let i = c, mx = -1;
+  for(let j = Math.max(0, c - r); j <= Math.min(preenchido - 1, c + r); j++){ const v = Math.abs(amostras[j]); if(v > mx){ mx = v; i = j; } }
+  if(eventos.includes(i)){ alternarMarca(i); return; }
+  manuais.push(i); eventos.push(i); eventos.sort((p,q) => p - q);
+  if(trechos.length){ const tr = trechos[trecho]; tr.push(i); tr.sort((p,q) => p - q); } else trechos = [[i]];
+  impactos.push(i); impactos.sort((p,q) => p - q);
   atualizarCaptura();
 }
 
@@ -536,7 +572,7 @@ function atualizarCaptura(){
 }
 
 function mostrarTrechos(){
-  const v = modo === 'fio' && !ouvindo && !!amostras && eventos.length > 0;
+  const v = modo === 'fio' && !ouvindo && !!amostras && preenchido > 0;
   $('barraMarcas').hidden = !v;
   const nav = v && trechos.length > 1;
   $('navTrechos').hidden = !nav;
@@ -548,10 +584,27 @@ function mostrarTrechos(){
 $('trAnt').onclick = () => { if(trecho > 0){ trecho--; sugerir(); atualizarCaptura(); } };
 $('trProx').onclick = () => { if(trecho < trechos.length - 1){ trecho++; sugerir(); atualizarCaptura(); } };
 
+let msgSemLanc = '';
 function mostrarLancamento(r){
-  const p = $('painelLanc');
-  if(modo !== 'fio' || ouvindo || !amostras || !impactos.length){ p.hidden = true; return; }
-  p.hidden = false;
+  const tem = !ouvindo && !!amostras && (eventos.length > 0 || (modo === 'fio' && preenchido > 0));
+  $('blocoLanc').hidden = !tem; $('semLanc').hidden = tem;
+  if(!tem){
+    $('semLanc').innerHTML = msgSemLanc || (ouvindo ? 'Medindo… o lançamento aparece aqui quando a medida terminar.' : 'Ainda não há um lançamento para analisar. Na aba <b>Medida</b>, ' + (modo === 'fio' ? 'arme o cronômetro ou envie uma gravação.' : 'informe a altura e arme o cronômetro.'));
+    return;
+  }
+  msgSemLanc = '';
+  const card = (lbl, val) => `<div class="res"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`;
+  $('tabLanc').hidden = modo !== 'fio';
+  if(modo !== 'fio'){
+    $('resLanc').innerHTML = card('Altura de queda, h', isFinite(num($('altura').value)) ? fmt(num($('altura').value),2) + ' m' : '—') + card('Tempo de queda, t', r.ok ? fmt(r.t[0],3) + ' s' : '—');
+    $('gLanc').textContent = r.ok ? '' : 'O bipe e o impacto precisam ser detectados. Confira o volume do celular e o limiar na aba Medida, ou descarte os dados.';
+    return;
+  }
+  { const h = alturasContas(), n = nEsperado();
+    const M = h && impactos.length === n ? ajustar(h.map((hh,k) => ({h: hh, t: r.t[k]})), 'atraso') : null;
+    $('resLanc').innerHTML = card('Impactos marcados', impactos.length + ' de ' + n)
+      + card('Aceleração da gravidade, g', M ? fmt(M.g,2) + ' m/s²' : '—')
+      + card('Soltura antes do 1º impacto, −t₀', M ? fmt(-M.t0,3) + ' s' : '—'); }
   const h = alturasContas() || [], n = nEsperado(), m = trechos.length ? trechos[trecho].length : eventos.length, k = impactos.length;
   $('tbLanc').innerHTML = r.t.map((t,k) => `<tr><td>${k+1}</td><td>${fmt(h[k],3)}</td><td>${fmt(t,3)}</td><td>${k ? fmt(t - r.t[k-1],3) : '—'}</td></tr>`).join('');
   let txt = '';
@@ -561,14 +614,14 @@ function mostrarLancamento(r){
   else {
     const M = ajustar(h.map((hh,k) => ({h: hh, t: r.t[k]})), 'atraso'), d = desvioMarcados();
     if(m > n) txt += `Foram detectados ${m} sons: ${n} marcados como impactos (vermelho) e ${m - n} ${m - n === 1 ? 'descartado' : 'descartados'} (cinza). Confira se as marcas vermelhas estão nos impactos e não nos quiques. `;
-    if(M) txt += `Neste lançamento: g ≈ ${fmt(M.g,2)} m/s², com a soltura ${fmt(-M.t0,3)} s antes do 1º impacto.`;
     if(d !== null && d > DESVIO_MAX) txt += ` Atenção: os instantes se afastam ${fmt(1000*d,0)} ms, em média, de uma queda simultânea. Algum impacto pode ter ficado de fora ou estar trocado por um quique, ou alguma conta pode ter recebido um empurrão na soltura.`;
   }
   $('gLanc').textContent = txt;
 }
 
-const cvS = $('cvSom'), ctxS = cvS.getContext('2d');
-function desenharSom(){
+const cvS = $('cvSom'), ctxS = cvS.getContext('2d'), cvSA = $('cvSomA');
+function desenharSom(){ desenharSom0(); const c = cvSA.getContext('2d'); c.clearRect(0, 0, cvSA.width, cvSA.height); c.drawImage(cvS, 0, 0); }
+function desenharSom0(){
   const W = cvS.width, H = cvS.height;
   ctxS.clearRect(0,0,W,H);
   const L = 10, R = 10, T = 22, B = 30, ph = H - T - B, mid = T + ph/2, amp = ph/2 - 4;
@@ -629,14 +682,16 @@ function desenharSom(){
 // som mais próximo de um clique no gráfico do som (até 14 px na largura do desenho)
 function somNoClique(e){
   if(modo !== 'fio' || ouvindo || !eventos.length || !janelaSom) return null;
-  const rc = cvS.getBoundingClientRect(), x = (e.clientX - rc.left)*cvS.width/rc.width;
+  const cv = e.currentTarget, rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left)*cv.width/rc.width;
   const {a, n, L, pw} = janelaSom;
   let melhor = null, dmin = 14;
   eventos.forEach(i => { const d = Math.abs(L + (i - a)/n*pw - x); if(d < dmin){ dmin = d; melhor = i; } });
   return melhor;
 }
-cvS.addEventListener('click', e => { const i = somNoClique(e); if(i !== null) alternarMarca(i); });
-cvS.addEventListener('mousemove', e => { cvS.style.cursor = somNoClique(e) !== null ? 'pointer' : ''; });
+[cvS, cvSA].forEach(cv => {
+  cv.addEventListener('click', e => { const i = somNoClique(e); if(i !== null) alternarMarca(i); else acrescentarMarca(e); });
+  cv.addEventListener('mousemove', e => { cv.style.cursor = somNoClique(e) !== null ? 'pointer' : (modo === 'fio' && !ouvindo && amostras ? 'crosshair' : ''); });
+});
 
 function receberBloco(pos, d){
   if(!ouvindo || pos < 0 || pos >= amostras.length) return;
@@ -704,7 +759,7 @@ async function armar(){
   await ctxAudio.resume();
   taxa = ctxAudio.sampleRate;
   amostras = new Float32Array(MAX_S*taxa); preenchido = 0; pico = 0; contScript = 0;
-  eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null;
+  eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; manuais = [];
   det = modo === 'fio' ? novoDet() : null;
   fonte = ctxAudio.createMediaStreamSource(fluxo);
   sumidouro = ctxAudio.createGain(); sumidouro.gain.value = 0; sumidouro.connect(ctxAudio.destination);
@@ -728,7 +783,7 @@ async function armar(){
   ouvindo = true;
   fonte.connect(no); no.connect(sumidouro);
   $('btnArmar').textContent = '■ Parar'; $('btnArmar').classList.add('rec');
-  $('painelLanc').hidden = true;
+  msgSemLanc = ''; mostrarLancamento({});
   status(modo === 'fio' ? 'Armado: solte o fio.' : 'Armado: segure o corpo na altura h e solte-o ao ouvir o bipe.', 'vivo');
   if(modo === 'sinal') esperaSinal = setTimeout(tocarSinal, 1500 + 2000*Math.random());
   lacoVivo();
@@ -759,12 +814,13 @@ function parar(msg){
   fecharAudio();
   atualizarCaptura();
   const r = resultado();
+  if(eventos.length) irParaAba('analise');
   if(r.ok) status(`${msg} Confira as marcas no gráfico do som e registre os dados.`, 'ok');
   else status(`${msg} ${modo === 'fio' ? (eventos.length < nEsperado() ? 'Foram detectados menos sons que o número de contas.' : 'Confira as alturas das contas.') :(impactos.length && !sinalValido()) || !impactos.length ? 'Confira o volume do celular e o limiar: o bipe precisa ser detectado pelo microfone.' : 'Nenhum impacto detectado depois do bipe.'} Ajuste o limiar ou descarte os dados.`, 'erro');
 }
 function descartar(silencioso){
   if(ouvindo) fecharAudio();
-  amostras = null; preenchido = 0; eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; det = null;
+  amostras = null; preenchido = 0; eventos = []; impactos = []; trechos = []; chaveDet = ''; busca = null; det = null; manuais = [];
   $('relogio').textContent = '0,000 s';
   atualizarCaptura();
   if(!silencioso) status('Dados descartados. Pronto para medir de novo.');
@@ -780,9 +836,10 @@ async function lerArquivo(f){
     const au = await new Promise((ok, falha) => { const p = off.decodeAudioData(buf, ok, falha); if(p && p.catch) p.catch(falha); });
     const n = au.length, nc = au.numberOfChannels, mix = new Float32Array(n);
     for(let c = 0; c < nc; c++){ const d = au.getChannelData(c); for(let i = 0; i < n; i++) mix[i] += d[i]/nc; }
-    amostras = mix; preenchido = n; taxa = au.sampleRate; busca = null; chaveDet = '';
+    amostras = mix; preenchido = n; taxa = au.sampleRate; busca = null; chaveDet = ''; manuais = [];
     atualizarCaptura();
     const r = resultado();
+    if(eventos.length) irParaAba('analise');
     status(r.ok ? `Gravação lida: ${eventos.length} sons detectados${trechos.length > 1 ? `, em ${trechos.length} trechos` : ''}. Confira as marcas e registre os dados.` : `Gravação lida: ${eventos.length} sons detectados para ${nEsperado()} contas. Ajuste o limiar ou o intervalo mínimo.`, r.ok ? 'ok' : 'erro');
   }catch(e){
     status('Não foi possível ler o arquivo. Use uma gravação .m4a, .mp3, .wav ou .ogg.', 'erro');
@@ -797,8 +854,10 @@ function registrar(){
   const id = dados.prox++;
   r.h.forEach((h,k) => dados.medidas.push({modo, lanc: id, h: Math.round(h*1000)/1000, t: r.t[k]}));
   salvar();
+  const txt = modo === 'fio' ? `Lançamento ${id} registrado. Pronto para o próximo.` : `Medida registrada: h = ${fmt(r.h[0],2)} m, t = ${fmt(r.t[0],3)} s.`;
+  msgSemLanc = txt + ' Para o próximo lançamento, volte à aba <b>Medida</b>.';
   descartar(true);
-  status(modo === 'fio' ? `Lançamento ${id} registrado. Pronto para o próximo.` : `Medida registrada: h = ${fmt(r.h[0],2)} m, t = ${fmt(r.t[0],3)} s.`, 'ok');
+  status(txt, 'ok');
   atualizar();
 }
 
@@ -847,6 +906,7 @@ const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p
 const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
 
 function atualizar(){
+  $('btnCSV').disabled = $('btnEnviar').disabled = !dados.medidas.length;
   const gs = grupos(), minhas = dados.medidas.map((m,i) => ({m,i})).filter(o => o.m.modo === modo);
   const nL = new Set(minhas.map(o => o.m.lanc)).size;
   $('tbResumo').innerHTML = gs.length ? gs.map(g => `<tr><td>${fmt(g.h,3)}</td><td>${g.n}</td><td>${fmt(g.t,3)}</td><td>${g.n > 1 ? fmt(g.sigma,3) : '—'}</td></tr>`).join('')
@@ -945,17 +1005,29 @@ function atualizar(){
 }
 
 // exportação
-$('btnCSV').onclick = () => {
-  if(!dados.medidas.length){ status('Não há medidas para exportar.', 'erro'); return; }
+function montarArquivo(){
   const vg = v => String(+v.toFixed(5)).replace('.', ',');
   const linhas = ['# Expfis — Análise da queda livre', '# fio: t contado a partir do 1º impacto; sinal: t contado a partir do bipe', 'montagem;lancamento;altura_m;tempo_s'];
   dados.medidas.forEach(m => linhas.push([m.modo, m.lanc, vg(m.h), vg(m.t)].join(';')));
-  const blob = new Blob(['﻿' + linhas.join('\n')], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'expfis_analise_queda.csv';
+  return new File(['﻿' + linhas.join('\n')], 'expfis_analise_queda.csv', {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!dados.medidas.length) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+}
+async function enviarCSV(){
+  if(!dados.medidas.length) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+$('btnEnviar').onclick = enviarCSV;
+$('btnCSV').onclick = baixarCSV;
 // importação: o CSV baixado por este aplicativo (um ou vários arquivos, por exemplo os dos grupos de uma turma)
 function lerCSV(texto){
   const linhas = texto.replace(/\r/g, '').replace(/^\uFEFF/, '').split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
