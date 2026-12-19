@@ -52,7 +52,7 @@
   .ctrl small{display:block;font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:2px}
   input[type=range]{width:100%;accent-color:#1565c0;height:26px}
   .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
-  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
   .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
   .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
   .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
@@ -66,7 +66,7 @@
   .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
   .registrar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .registrar input{flex:1;min-width:160px;font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
-  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .acoes{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}
   details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
   details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
   .crumbs{font-size:.9rem;margin-bottom:6px}
@@ -230,14 +230,15 @@
     <div class="registrar">
       <input id="nome" placeholder="Nome da viagem (ex.: subida do térreo ao 5º)" aria-label="Nome da viagem">
       <button id="btnRegistrar">Registrar dados</button>
-      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados desta viagem (CSV)</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
     </div>
     <p class="dica"><b>Para baixar os dados, é preciso primeiro registrar a viagem</b>, com o nome que ela vai levar no arquivo. A viagem registrada aparece na tabela abaixo.</p>
   </div>
 
   <!-- viagens registradas -->
   <div class="panel">
-    <h2>Viagens registradas</h2>
+    <h2>Medidas registradas</h2>
     <div class="tbl">
       <table>
         <thead><tr><th class="esq">Viagem</th><th>Altura percorrida, Δy (m)</th><th>Velocidade máxima, v (m/s)</th><th>Aceleração média na arrancada, a (m/s²)</th><th>Aceleração média na frenagem, a (m/s²)</th><th></th></tr></thead>
@@ -384,7 +385,7 @@ function lerCSV(texto){
 }
 let nomeAuto = '';
 let registrado = null;    // nome da viagem atual, depois de registrada (libera o download)
-function liberaCSV(nome){ registrado = nome; $('btnCSV').disabled = registrado === null; }
+function liberaCSV(nome){ registrado = nome; $('btnCSV').disabled = $('btnEnviar').disabled = registrado === null; }
 async function importar(f){
   if(!f) return;
   if(medindo) parar('Medida encerrada.');
@@ -620,8 +621,7 @@ const nomeArquivo = s => {
   const base = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
   return 'expfis_elevador' + (base ? '_' + base : '') + '.csv';
 };
-function baixarCSV(){
-  if(!rec || registrado === null) return;
+function montarArquivo(){
   const vg = v => String(+v.toFixed(5)).replace('.', ',');
   const A = atual, nome = registrado;
   const linhas = ['# Expfis — Análise do movimento de um elevador'];
@@ -631,12 +631,24 @@ function baixarCSV(){
   for(let i = 0; i < rec.t.length; i++){
     linhas.push([vg(rec.t[i]), vg(rec.x[i]), vg(rec.y[i]), vg(rec.z[i])].concat(A ? [vg(A.a[i]), vg(A.v[i]), vg(A.y[i])] : []).join(';'));
   }
-  const blob = new Blob(['﻿' + linhas.join('\n')], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = nomeArquivo(nome);
+  return new File(['﻿' + linhas.join('\n')], nomeArquivo(nome), {type:'text/csv'});
+}
+function baixarCSV(){
+  if(!rec || registrado === null) return;
+  const f = montarArquivo(), a = document.createElement('a');
+  a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+async function enviarCSV(){
+  if(!rec || registrado === null) return;
+  const f = montarArquivo();
+  try{ await navigator.share({files: [f], title: f.name}); }
+  catch(e){ if(!(e && e.name === 'AbortError')) baixarCSV(); }
+}
+const podeEnviar = (() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type:'text/csv'})]})); }catch(e){ return false; } })();
+$('btnEnviar').hidden = !podeEnviar;
+$('btnEnviar').onclick = enviarCSV;
 let confirma = null;
 $('btnReiniciar').onclick = () => {
   const b = $('btnReiniciar');
