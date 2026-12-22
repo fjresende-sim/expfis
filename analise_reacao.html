@@ -144,17 +144,12 @@
       <label><input type="radio" name="atividade" value="escolha">
         <span>Luz com escolha<small>Aparece uma de duas cores, e é preciso tocar no botão da mesma cor. Mede também o tempo de decidir.</small></span></label>
       <label><input type="radio" name="atividade" value="roda">
-        <span>Roda de mãos dadas<small>O aperto de mão percorre a roda, e o último aluno para o cronômetro. O gráfico dá o tempo de reação por aluno.</small></span></label>
+        <span>Roda de mãos dadas<small>O primeiro aluno dá a partida com um toque, o aperto de mão percorre a roda e o último para o cronômetro. O gráfico dá o tempo por aluno.</small></span></label>
       <label><input type="radio" name="atividade" value="regua">
         <span>Régua que cai<small>Segurar uma régua solta por um colega. O tempo vem da distância de queda, sem cronômetro.</small></span></label>
     </div>
     <p class="dica" id="dicaEscolha">Escolha a atividade para ver o esquema da montagem e as orientações.</p>
     <div id="blocoMontagem" hidden>
-      <div class="opcoes" id="opPartida" hidden role="radiogroup" aria-label="Partida do cronômetro" style="margin:14px 0 4px">
-        <span>Partida do cronômetro:</span>
-        <label><input type="radio" name="partida" value="bipe" checked> pelo bipe</label>
-        <label><input type="radio" name="partida" value="toque"> pelo toque do primeiro aluno</label>
-      </div>
       <div class="montagem" style="margin-top:14px">
         <figure><div id="figura"></div><figcaption id="legenda"></figcaption></figure>
         <ol class="passos" id="passos"></ol>
@@ -273,10 +268,10 @@
         <li>Por isso, comparações são mais confiáveis que valores absolutos, desde que feitas no mesmo aparelho: mão direita e esquerda, uma pessoa e outra, com e sem distração. Entre som, luz e vibração, os atrasos são diferentes e podem encobrir parte da diferença.</li>
         <li>Fones de ouvido e caixas sem fio (Bluetooth) atrasam muito o som. Use o alto-falante do próprio aparelho.</li>
         <li><b>Luz com escolha:</b> a diferença entre o tempo com escolha e o tempo só com a luz é uma estimativa do tempo gasto para reconhecer a cor e decidir. Toques no botão errado são contados à parte.</li>
-        <li><b>Roda, partida pelo bipe:</b> o primeiro aluno reage ao som, os seguintes ao aperto de mão, e o último, em vez de apertar, toca na tela. São n = N reações em sequência. Se todas durassem o mesmo tempo τ, o tempo total seria t = τ·n. O coeficiente linear b do modelo afim junta a diferença entre a primeira e a última reação e as demais, e os atrasos do aparelho.</li>
-        <li><b>Roda, partida pelo toque:</b> o primeiro aluno toca a tela e aperta a mão do colega ao mesmo tempo, e só os outros reagem: n = N − 1. Início e fim são toques na mesma tela, então o atraso do toque praticamente se cancela. É a partida mais adequada para medir τ.</li>
-        <li>Na roda, todos ouvem o bipe, mas só o primeiro pode reagir a ele. De olhos fechados, os outros esperam o aperto. Quem se antecipa reduz o tempo, e quem se distrai o aumenta.</li>
-        <li>O aumento de n reduz o peso relativo dos atrasos do aparelho e das diferenças entre alunos: o tempo por aluno fica mais bem determinado numa roda grande.</li>
+        <li><b>Roda de mãos dadas:</b> o primeiro aluno toca a tela e aperta a mão do colega ao mesmo tempo. Ele não reage a nada, só os outros: com N alunos, são n = N − 1 reações em sequência. Se τ é o tempo de reação médio por aluno, o tempo total é t = τ·n.</li>
+        <li>Nenhum som marca a partida da roda. Um bipe seria ouvido por todos, e alguém poderia apertar a mão do colega antes de sentir o aperto.</li>
+        <li>Na roda, o início e o fim são toques na mesma tela, então o atraso do toque praticamente se cancela. Por isso o coeficiente linear b do modelo afim deve ficar perto de zero. Um valor diferente aparece, por exemplo, se o primeiro aluno não tocar e apertar no mesmo instante, ou se a última reação, que termina num toque, durar mais ou menos que as outras.</li>
+        <li>O aumento de n reduz o peso relativo de um descompasso na partida e das diferenças entre alunos: o tempo por aluno fica mais bem determinado numa roda grande.</li>
         <li><b>Régua:</b> solta do repouso, a régua cai d = ½·g·t² durante o tempo de reação, e t = √(2d/g), com g = 9,8 m/s². A resistência do ar é desprezada. Como t depende da raiz de d, um erro de 4 % na distância dá só 2 % no tempo. Não há atraso de aparelho, mas quem segura a régua não pode avisar nem hesitar.</li>
         <li>A incerteza indicada é o desvio padrão da média, s/√n. O desvio padrão s mede quanto a mesma pessoa varia de uma tentativa para outra e não diminui com mais tentativas. A distribuição dos tempos costuma ter uma cauda para o lado dos tempos longos, e nesse caso a mediana representa melhor o tempo típico.</li>
         <li>A distância v·t considera só o tempo de reação medido aqui, com a pessoa atenta e o dedo pronto. No trânsito, perceber o perigo, decidir e mover o pé até o freio leva bem mais tempo.</li>
@@ -370,16 +365,17 @@ const ATIV = {
   regua:   {nome: 'Régua',              cor: '#4a6782'}
 };
 const temVibra = typeof navigator.vibrate === 'function' && window.matchMedia('(pointer:coarse)').matches;
-let ativ = null, partida = 'bipe';
-let cur = null;           // medida atual: {ativ, partida, alunos, atraso, tent:[{r, t, espera, d, inc}]}
+let ativ = null;
+let cur = null;           // medida atual: {ativ, alunos, atraso, tent:[{r, t, espera, d, inc}]}
 let registrada = null;    // cópia da medida atual já registrada (libera o arquivo)
 let medidas = [];
 try{ medidas = JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ medidas = []; }
 const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(medidas)); }catch(e){} };
 
 function status(t, cls){ const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
-const nomeAtiv = m => m.ativ === 'roda' ? `Roda (partida pelo ${m.partida})` : ATIV[m.ativ].nome;
-const nReacoes = m => m.ativ !== 'roda' ? 1 : (m.partida === 'toque' ? m.alunos - 1 : m.alunos);
+const nomeAtiv = m => ATIV[m.ativ].nome;
+// na roda, o primeiro aluno dá a partida e não reage a nada: com N alunos, são N − 1 reações
+const nReacoes = m => m.ativ === 'roda' ? m.alunos - 1 : 1;
 
 // ================= estatística =================
 function estat(m){
@@ -424,8 +420,8 @@ function saidaDoSom(T){
 // ================= série de tentativas =================
 let S = null;      // série em curso
 const sorteia = (a, b) => a + Math.random()*(b - a);
-const config = () => ({ativ, partida: ativ === 'roda' ? partida : null, alunos: ativ === 'roda' ? parseInt($('alunos').value, 10) : null});
-const mesma = (a, b) => a && b && a.ativ === b.ativ && a.partida === b.partida && a.alunos === b.alunos;
+const config = () => ({ativ, alunos: ativ === 'roda' ? parseInt($('alunos').value, 10) : null});
+const mesma = (a, b) => a && b && a.ativ === b.ativ && a.alunos === b.alunos;
 const novaMedida = c => Object.assign({atraso: null, tent: []}, c);
 
 let confTroca = null;
@@ -449,7 +445,7 @@ async function iniciar(){
   if(ativ === 'regua'){ acrescentaQueda(); return; }
   if(ativ === 'vibra' && !temVibra){ status('Este aparelho ou navegador não permite que a página acione a vibração.', 'erro'); return; }
   if(!preparaMedida()) return;
-  const usaSom = ativ === 'som' || (ativ === 'roda' && partida === 'bipe');
+  const usaSom = ativ === 'som';
   if(usaSom && !ligaSom()){ status('Este navegador não consegue emitir o bipe.', 'erro'); return; }
   S = {alvo: conta(cur, 'valida') + (+$('nTent').value), fase: '', usaSom, timers: [], wake: null};
   $('palco').hidden = false; document.body.style.overflow = 'hidden';
@@ -474,15 +470,14 @@ function tela(fase, num, txt){
   $('disco').hidden = $('pads').hidden = cur.ativ !== 'escolha';
   $('disco').className = '';
 }
-function prontidao(extra){
-  const ini = extra || '';
-  if(cur.partida === 'toque') tela('partida', ini, 'De olhos fechados, todos de mãos dadas. O primeiro aluno toca a tela e, no mesmo instante, aperta a mão do colega.');
-  else tela('inicio', ini, 'De olhos fechados, todos de mãos dadas. Toque na tela para armar: o bipe vem depois de alguns segundos.');
+// roda: a tela espera o toque do primeiro aluno, que dá a partida em silêncio
+function prontidao(num, aviso){
+  tela('partida', num || '', (aviso ? aviso + ' ' : '') + 'Todos de mãos dadas e em silêncio. O primeiro aluno toca a tela e, no mesmo instante, aperta a mão do colega.');
 }
 function armar(){
   limpaTimers();
-  const a = cur.ativ, esp = a === 'roda' ? sorteia(3, 7) : sorteia(1.5, 5);
-  tela('espera', '', a === 'roda' ? 'Atenção ao bipe…' : 'Espere…');
+  const a = cur.ativ, esp = sorteia(1.5, 5);
+  tela('espera', '', 'Espere…');
   S.espera = esp; S.tEst = null; S.cor = null; S.T = null;
   if(S.usaSom){
     if(ctx.state !== 'running') ctx.resume();
@@ -497,13 +492,12 @@ function armar(){
       requestAnimationFrame(ts => { if(S) S.tEst = ts; });
     });
   }, esp);
-  const limite = a === 'roda' ? 5 + 1.0*cur.alunos : 3;
-  depois(() => resultado('sem_resposta', NaN), esp + limite);
+  depois(() => resultado('sem_resposta', NaN), esp + 3);
 }
 function resultado(r, t){
   const roda = cur.ativ === 'roda', atual = cur;
   limpaTimers();
-  cur.tent.push({r, t: isFinite(t) ? +t.toFixed(4) : null, espera: cur.partida === 'toque' ? null : +S.espera.toFixed(2), d: null, inc: r === 'valida'});
+  cur.tent.push({r, t: isFinite(t) ? +t.toFixed(4) : null, espera: roda ? null : +S.espera.toFixed(2), d: null, inc: r === 'valida'});
   aoMudar();
   const acabou = conta(cur, 'valida') >= S.alvo;
   const num = r === 'valida' ? fmt(t, 3) + ' s' : '';
@@ -513,8 +507,8 @@ function resultado(r, t){
     $('pCont').textContent = '';
     depois(() => encerrar(), 1.8);
   } else if(roda){
-    prontidao(num || txt); if(!num){ $('pNum').textContent = ''; $('pTxt').textContent = txt + ' ' + $('pTxt').textContent; }
-    S.trava = performance.now() + 700;     // evita que um toque repetido arme a rodada seguinte
+    prontidao(num, txt);
+    S.trava = performance.now() + 700;     // evita que um toque repetido dê a partida da rodada seguinte
   } else {
     tela('mostra', num, txt || 'Prepare-se…');
     depois(() => { if(S && cur === atual) armar(); }, r === 'valida' ? 1.4 : 2.2);
@@ -653,7 +647,7 @@ function mostrarAnalise(){
   $('rDp').textContent = e && isFinite(e.dp) ? u(fmt(e.dp, 3)) : '—';
   $('rMdn').textContent = e ? u(fmt(e.mdn, 3)) : '—';
   $('rMm').textContent = e ? `${fmt(e.min, 3)} → ${fmt(e.max, 3)} s` : '—';
-  $('cInv').hidden = m.ativ === 'regua' || m.partida === 'toque';
+  $('cInv').hidden = m.ativ === 'regua' || roda;
   const er = conta(m, 'cor_errada'), an = conta(m, 'antecipada');
   $('lInv').textContent = m.ativ === 'escolha' ? 'Antecipados · cor errada' : 'Toques antecipados';
   $('rInv').textContent = m.ativ === 'escolha' ? `${an} · ${er}` : String(an);
@@ -751,9 +745,9 @@ function desenharMedidas(){
   }
   const xs = rod.map(nReacoes), es = rod.map(estat), ys = es.map(e => e.med), tipo = $('modelo').value, mod = tipo ? ajustar(tipo, xs, ys) : null;
   dispersao($('cvG'), {titulo: 'Tempo da roda, t (s)', eixoX: 'Número de reações em sequência, n', razao: 0.4,
-    pontos: rod.map((m, i) => ({x: xs[i], y: ys[i], sy: es[i].ep, cor: m.partida === 'toque' ? '#6a3fa0' : ATIV.roda.cor})),
+    pontos: rod.map((m, i) => ({x: xs[i], y: ys[i], sy: es[i].ep, cor: ATIV.roda.cor})),
     curvas: mod ? [{f: x => mod.A*x + mod.B, cor: COR.modelo}] : [], xLo: 0, xHi: Math.max(4, ...xs)*1.08, yLo: Math.min(0, mod ? mod.B : 0), yHi: Math.max(...ys)*1.1});
-  let h = new Set(rod.map(m => m.partida)).size > 1 ? `<span class="dot" style="background:${ATIV.roda.cor}"></span>partida pelo bipe (n = N) &nbsp; <span class="dot" style="background:#6a3fa0"></span>partida pelo toque (n = N − 1)<br>` : '';
+  let h = '';
   if(tipo && !mod) h += tipo === 'afim' ? 'O modelo afim exige rodas de pelo menos três tamanhos diferentes. Com dois, use o modelo proporcional.' : 'O modelo proporcional exige pelo menos duas medidas.';
   else if(mod) h += tipo === 'prop' ? `Modelo proporcional: t = τ·n, com τ = <b>${fmtInc(mod.A, mod.sA)} s</b> por aluno.`
     : `Modelo afim: t = τ·n + b, com τ = <b>${fmtInc(mod.A, mod.sA)} s</b> por aluno (inclinação) e b = ${fmtInc(mod.B, mod.sB)} s.`;
@@ -777,7 +771,7 @@ const nomeArquivo = s => {
 function bloco(m){
   const vg = v => v === null || v === undefined || !isFinite(v) ? '' : String(v).replace('.', ',');
   const l = ['# Expfis — Análise do tempo de reação', '# medida: ' + m.nome, '# atividade: ' + m.ativ];
-  if(m.ativ === 'roda') l.push('# partida: ' + m.partida, '# alunos: ' + m.alunos);
+  if(m.ativ === 'roda') l.push('# alunos: ' + m.alunos);
   if(m.atraso !== null) l.push('# atraso_som_ms: ' + vg(m.atraso));
   l.push('tentativa;resultado;espera_s;distancia_cm;tempo_s;incluida');
   m.tent.forEach((x, i) => l.push([i + 1, x.r, vg(x.espera), vg(x.d), vg(x.t), x.inc ? 'sim' : 'nao'].join(';')));
@@ -803,8 +797,8 @@ function lerCSV(texto){
     const c = l.match(/^\s*#\s*([a-z_]+)\s*:\s*(.*)$/i);
     if(c){
       const k = c[1].toLowerCase(), v = c[2].replace(/;+\s*$/, '').trim();
-      if(k === 'medida'){ m = {nome: v, ativ: null, partida: null, alunos: null, atraso: null, tent: []}; out.push(m); }
-      else if(m && k === 'atividade') m.ativ = v; else if(m && k === 'partida') m.partida = v;
+      if(k === 'medida'){ m = {nome: v, ativ: null, alunos: null, atraso: null, tent: []}; out.push(m); }
+      else if(m && k === 'atividade') m.ativ = v;
       else if(m && k === 'alunos') m.alunos = parseInt(v, 10); else if(m && k === 'atraso_som_ms') m.atraso = nm(v);
       return;
     }
@@ -813,7 +807,7 @@ function lerCSV(texto){
     const t = nm(p[4]); if(p[1] === 'valida' && !(t > 0)) return;
     m.tent.push({r: p[1], t, espera: nm(p[2]), d: nm(p[3]), inc: p[1] === 'valida' && p[5] !== 'nao'});
   });
-  const ok = out.filter(q => Object.prototype.hasOwnProperty.call(ATIV, q.ativ) && estat(q) && (q.ativ !== 'roda' || (q.alunos >= 2 && /^(bipe|toque)$/.test(q.partida))));
+  const ok = out.filter(q => Object.prototype.hasOwnProperty.call(ATIV, q.ativ) && estat(q) && (q.ativ !== 'roda' || q.alunos >= 2));
   if(!ok.length) throw new Error('sem medidas');
   return ok;
 }
@@ -858,19 +852,18 @@ function figCelular(a){
      <g transform="translate(${px} ${py}) rotate(-52)"><rect x="-8" y="-8" width="17" height="82" rx="8.5" fill="#f3d9c4" stroke="#b0846a"/><rect x="-4" y="-5" width="9" height="11" rx="4" fill="#fbeee4" stroke="#b0846a" stroke-width=".8"/></g>
      <text x="214" y="112" text-anchor="middle" font-size="11" fill="#5c6b7a">dedo pronto,</text><text x="214" y="125" text-anchor="middle" font-size="11" fill="#5c6b7a">perto da tela</text>` + linhaDoTempo(228, 'estímulo', 'toque'));
 }
-function figRoda(p){
+function figRoda(){
   const N = 8, cx = 150, cy = 138, R = 92; let s = '';
   const ang = i => (90 + 26 + i*(360 - 52)/(N - 1))*Math.PI/180, P = i => [cx + R*Math.cos(ang(i)), cy + R*Math.sin(ang(i))];
   for(let i = 0; i < N - 1; i++){ const [a, b] = P(i), [c, d] = P(i + 1); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/><circle cx="${(a + c)/2}" cy="${(b + d)/2}" r="5" fill="#f3d9c4" stroke="#b0846a"/>`; }
   const [ux, uy] = P(N - 1), [px, py] = P(0);
   s += `<line x1="${ux}" y1="${uy}" x2="158" y2="238" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/>`;
-  if(p === 'toque') s += `<line x1="${px}" y1="${py}" x2="142" y2="238" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<line x1="${px}" y1="${py}" x2="142" y2="238" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/>`;
   for(let i = 0; i < N; i++){ const [a, b] = P(i); s += `<circle cx="${a}" cy="${b}" r="15" fill="${i === 0 || i === N - 1 ? '#4a6782' : '#9aa7b3'}"/><text x="${a}" y="${b + 4.5}" text-anchor="middle" font-size="13" fill="#fff" font-weight="600">${i === N - 1 ? 'N' : i + 1}</text>`; }
   const r = 58, A = t => [cx + r*Math.cos(t*Math.PI/180), cy + r*Math.sin(t*Math.PI/180)], [x0, y0] = A(130), [x1, y1] = A(50);
   s += `<path d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}" fill="none" stroke="#e65100" stroke-width="1.4" marker-end="url(#seta)"/><text x="150" y="126" text-anchor="middle" font-size="11" fill="#e65100">o aperto de mão</text><text x="150" y="140" text-anchor="middle" font-size="11" fill="#e65100">percorre a roda</text>`;
   s += `<rect x="132" y="232" width="36" height="60" rx="5" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="136" y="238" width="28" height="48" rx="2" fill="#eef4fb" stroke="#4a6782"/>`;
-  if(p === 'bipe') s += [10, 18, 26].map(q => `<path d="M${130 - q*0.8} ${262 - q*0.6} A${q} ${q} 0 0 0 ${130 - q*0.8} ${262 + q*0.6}" fill="none" stroke="#e65100" stroke-width="1.3"/>`).join('') + '<text x="84" y="266" text-anchor="middle" font-size="11" fill="#e65100">bipe</text>';
-  s += `<g font-size="11" fill="#5c6b7a" text-anchor="middle"><text x="60" y="${p === 'bipe' ? 296 : 262}">${p === 'bipe' ? '1 ouve o bipe' : '1 toca a tela e'}</text><text x="60" y="${p === 'bipe' ? 309 : 275}">${p === 'bipe' ? 'e aperta a mão de 2' : 'aperta a mão de 2'}</text><text x="236" y="262">N sente o aperto</text><text x="236" y="275">e toca a tela</text></g>`;
+  s += `<g font-size="11" fill="#5c6b7a" text-anchor="middle"><text x="60" y="262">1 toca a tela e</text><text x="60" y="275">aperta a mão de 2</text><text x="236" y="262">N sente o aperto</text><text x="236" y="275">e toca a tela</text></g>`;
   return svg('0 20 300 296', `Roda vista de cima: ${N} alunos de mãos dadas, numerados de 1 a N; o celular fica entre o primeiro e o último; o aperto de mão vai do primeiro ao último`, s);
 }
 function figRegua(){
@@ -891,8 +884,8 @@ const PASSOS = {
   escolha: ['Deite o celular na mesa, com um dedo de cada mão pronto sobre cada botão.', 'Na aba <b>Medida</b>, toque em Iniciar. O círculo acende azul ou laranja, por sorteio: toque no botão da mesma cor. No computador, use as setas ← e →.', 'Responda o mais rápido que puder sem errar. Os erros são contados.', 'Faça também a atividade <b>Luz</b> com a mesma pessoa: a diferença entre os dois tempos é o tempo de decidir.'],
   regua: ['Um colega segura a régua (de 30 cm ou mais) na vertical, pela ponta de cima. A marca zero fica embaixo, entre o polegar e o indicador abertos de quem vai ser testado.', 'Sem avisar, o colega solta a régua. A pessoa fecha os dedos assim que perceber a queda.', 'Leia na régua a distância <i>d</i>, na altura dos dedos.', 'Na aba <b>Medida</b>, digite <i>d</i> e toque em Acrescentar. Repita pelo menos 10 vezes.']
 };
-const passosRoda = p => ['Os alunos formam uma roda aberta, de mãos dadas. O celular fica na mesa, ao alcance do primeiro e do último.',
-  p === 'bipe' ? 'Todos fecham os olhos. Só o <b>primeiro</b> reage ao bipe: ao ouvi-lo, aperta a mão do colega.' : 'Todos fecham os olhos, menos o primeiro. Ele toca a tela com a mão livre e, <b>no mesmo instante</b>, aperta a mão do colega.',
+const passosRoda = ['Os alunos formam uma roda aberta, de mãos dadas. O celular fica na mesa, ao alcance do primeiro e do último.',
+  'Todos em silêncio e de olhos fechados, menos o primeiro. Ele toca a tela com a mão livre e, <b>no mesmo instante</b>, aperta a mão do colega. Nenhum som avisa a partida: os outros só podem reagir ao aperto.',
   'Cada aluno, ao sentir o aperto, aperta a mão do seguinte.', 'O <b>último</b>, ao sentir o aperto, toca a tela com a mão livre e para o cronômetro.',
   'Na aba <b>Medida</b>, informe o número de alunos e faça de 3 a 5 rodadas. Registre a medida na aba <b>Análise</b>.', 'Repita com rodas de tamanhos diferentes, por exemplo 5, 10, 15 e 20 alunos: a inclinação da reta <i>t</i> × <i>n</i> é o tempo de reação por aluno.'];
 const LEGENDA = {
@@ -904,23 +897,22 @@ const DICA = {
   luz: 'O estímulo vem de 1,5 s a 5 s depois do início de cada tentativa. No computador, a barra de espaço também para o cronômetro.',
   vibra: 'O estímulo vem de 1,5 s a 5 s depois do início de cada tentativa.',
   escolha: 'Azul fica à esquerda, laranja à direita. No computador, as setas ← e → valem como os botões.',
-  roda: 'Conte todos os alunos da roda, do primeiro ao último. Para mudar o tamanho da roda, registre antes a medida na aba Análise.',
+  roda: 'Conte todos os alunos da roda, do primeiro ao último: o aplicativo desconta o primeiro, que não reage a nada. Para mudar o tamanho da roda, registre antes a medida na aba Análise.',
   regua: 'Se a régua escapar, não digite nada e repita a queda. A distância é lida na altura dos dedos, a partir do zero.'
 };
 function escolher(a, guardar){
   ativ = a;
   const el = document.querySelector(`input[name=atividade][value=${a}]`); if(el) el.checked = true;
-  document.querySelector(`input[name=partida][value=${partida}]`).checked = true;
-  if(guardar){ try{ localStorage.setItem(CHAVE + '_atividade', a + '|' + partida); }catch(e){} }
+  if(guardar){ try{ localStorage.setItem(CHAVE + '_atividade', a); }catch(e){} }
   const roda = a === 'roda';
-  $('dicaEscolha').hidden = true; $('blocoMontagem').hidden = false; $('opPartida').hidden = !roda;
-  $('figura').innerHTML = roda ? figRoda(partida) : a === 'regua' ? figRegua() : figCelular(a);
-  $('legenda').innerHTML = roda ? (partida === 'bipe' ? 'São <i>n</i> = <i>N</i> reações em sequência: a do primeiro, ao som, e as dos outros, ao aperto.' : 'São <i>n</i> = <i>N</i> − 1 reações em sequência: o primeiro dá a partida e não reage a nada.') : LEGENDA[a];
-  $('passos').innerHTML = (roda ? passosRoda(partida) : PASSOS[a]).map(p => `<li>${p}</li>`).join('');
+  $('dicaEscolha').hidden = true; $('blocoMontagem').hidden = false;
+  $('figura').innerHTML = roda ? figRoda() : a === 'regua' ? figRegua() : figCelular(a);
+  $('legenda').innerHTML = roda ? 'São <i>n</i> = <i>N</i> − 1 reações em sequência: o primeiro dá a partida e não reage a nada.' : LEGENDA[a];
+  $('passos').innerHTML = (roda ? passosRoda : PASSOS[a]).map(p => `<li>${p}</li>`).join('');
   $('avisoVibra').hidden = a !== 'vibra' || temVibra;
-  $('resumoMontagem').innerHTML = `Atividade: <b>${nomeAtiv({ativ: a, partida})}</b>. Para trocar, volte à aba Montagem.`;
+  $('resumoMontagem').innerHTML = `Atividade: <b>${nomeAtiv({ativ: a})}</b>. Para trocar, volte à aba Montagem.`;
   $('campoAlunos').hidden = !roda; $('campoTent').hidden = a === 'regua'; $('campoDist').hidden = a !== 'regua';
-  $('btnTeste').hidden = !(a === 'som' || (roda && partida === 'bipe'));
+  $('btnTeste').hidden = a !== 'som';
   $('nTent').value = roda ? '5' : '10';
   $('dicaMedida').textContent = DICA[a];
   if(!(cur && cur.tent.length)) status(FRASE());
@@ -938,7 +930,6 @@ function irParaAba(nome){
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
 document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
 document.querySelectorAll('input[name=atividade]').forEach(r => r.onchange = () => escolher(r.value, true));
-document.querySelectorAll('input[name=partida]').forEach(r => r.onchange = () => { partida = r.value; escolher('roda', true); });
 $('btnIniciar').onclick = iniciar;
 $('btnTeste').onclick = () => { if(ligaSom()) bipe(ctx.currentTime + 0.05); };
 $('btnDescartar').onclick = descartar;
@@ -958,9 +949,8 @@ $('btnReiniciar').onclick = () => {
   clearTimeout(confirma); volta(); medidas = []; salvar(); listar(); descartar();
 };
 try{
-  const g = (localStorage.getItem(CHAVE + '_atividade') || '').split('|');
-  if(g[1] === 'toque') partida = 'toque';
-  if(Object.prototype.hasOwnProperty.call(ATIV, g[0])) escolher(g[0]);
+  const g = localStorage.getItem(CHAVE + '_atividade');
+  if(Object.prototype.hasOwnProperty.call(ATIV, g)) escolher(g);
 }catch(e){}
 if(!ativ){ status('Escolha antes a atividade, na aba Montagem.'); $('campoAlunos').hidden = $('campoDist').hidden = $('btnTeste').hidden = true; }
 if(medidas.length) graficoDe(medidas[medidas.length - 1]);

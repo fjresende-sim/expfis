@@ -82,7 +82,7 @@
     <summary>Descrição do aplicativo</summary>
     <div class="conteudo">
       <h4>O que o aplicativo faz</h4>
-      <p>O aplicativo produz um estímulo depois de uma espera aleatória e mede o tempo até o toque na tela. O estímulo pode ser um <b>bipe</b>, a <b>mudança de cor da tela</b> ou a <b>vibração</b> do celular. Na atividade de <b>escolha</b>, a pessoa precisa tocar no botão da mesma cor do círculo que acendeu. Na <b>roda de mãos dadas</b>, um aperto de mão passa de aluno em aluno e o último para o cronômetro. Na <b>régua que cai</b>, o tempo vem da distância de queda, sem cronômetro. Cada série dá a média com incerteza, o desvio padrão, a mediana e o histograma; as medidas registradas podem ser comparadas, baixadas em CSV e reunidas em outro aparelho.</p>
+      <p>O aplicativo produz um estímulo depois de uma espera aleatória e mede o tempo até o toque na tela. O estímulo pode ser um <b>bipe</b>, a <b>mudança de cor da tela</b> ou a <b>vibração</b> do celular. Na atividade de <b>escolha</b>, a pessoa precisa tocar no botão da mesma cor do círculo que acendeu. Na <b>roda de mãos dadas</b>, o primeiro aluno dá a partida com um toque na tela, um aperto de mão passa de aluno em aluno e o último para o cronômetro. Na <b>régua que cai</b>, o tempo vem da distância de queda, sem cronômetro. Cada série dá a média com incerteza, o desvio padrão, a mediana e o histograma; as medidas registradas podem ser comparadas, baixadas em CSV e reunidas em outro aparelho.</p>
 
       <h4>O que é o tempo de reação</h4>
       <p>É o intervalo entre o estímulo e o início da resposta. Inclui a detecção pelo órgão do sentido, a condução pelos nervos, o processamento no cérebro e a contração do músculo. A condução é a parte menor: a cerca de 50 m/s, um sinal percorre 1 m de nervo em 0,02 s, um décimo de um tempo de reação típico de 0,2 s.</p>
@@ -90,7 +90,7 @@
       <h4>Modelo da roda</h4>
       <p>Numa roda com N alunos, o tempo total t é a soma dos tempos de n reações em sequência. Se τ é o tempo de reação médio por aluno:</p>
       <p class="eqp">t = τ·n + b</p>
-      <p>Com a partida pelo bipe, n = N: o primeiro reage ao som, os outros ao aperto. Com a partida pelo toque do primeiro aluno, n = N − 1, porque ele não reage a nada. O coeficiente b reúne o que não depende do tamanho da roda, como os atrasos do aparelho e a diferença entre reagir ao som e ao aperto. A inclinação da reta dá τ livre desses efeitos.</p>
+      <p>O primeiro aluno toca a tela e aperta a mão do colega no mesmo instante. Ele não reage a nada, então n = N − 1. Não há bipe na partida: todos o ouviriam, e alguém poderia se antecipar ao aperto. Como o início e o fim são toques na mesma tela, o atraso do toque praticamente se cancela, e b deve ficar perto de zero. Um b diferente de zero indica, por exemplo, que o primeiro aluno não tocou e apertou ao mesmo tempo.</p>
 
       <h4>Modelo da régua</h4>
       <p>A régua parte do repouso e cai em queda livre durante o tempo de reação:</p>
@@ -132,7 +132,7 @@
       <ol>
         <li>Faça algumas tentativas de treino e descarte-as antes de medir.</li>
         <li>Mantenha o dedo sempre à mesma distância da tela.</li>
-        <li>Na roda, combine que o aperto seja curto e que ninguém reaja ao bipe além do primeiro. Os olhos fechados evitam que alguém veja o aperto chegando.</li>
+        <li>Na roda, combine que o aperto seja curto e peça silêncio. Os olhos fechados evitam que alguém veja o aperto chegando. Vale treinar com o primeiro aluno o toque e o aperto simultâneos.</li>
         <li>Na roda, faça de 3 a 5 rodadas para cada tamanho e registre cada tamanho como uma medida.</li>
         <li>Não vale tirar um ponto só porque ele é alto: tire apenas quando algo deu errado (alguém se distraiu, o dedo escorregou) e anote o motivo.</li>
       </ol>
@@ -160,12 +160,12 @@
       <div class="atv">
         <span class="tag">Roteiro 4</span>
         <h3>A roda de mãos dadas</h3>
-        <p>Medir o tempo da roda com 5, 10, 15 e 20 alunos. No gráfico de t em função de n, ajustar a reta e obter o tempo por aluno, τ. Repetir com a partida pelo toque do primeiro aluno e comparar as inclinações e os coeficientes lineares. Prever o tempo para uma roda com a escola inteira.</p>
+        <p>Medir o tempo da roda com 5, 10, 15 e 20 alunos. No gráfico de t em função de n, com n = N − 1, ajustar a reta e obter o tempo por aluno, τ. O coeficiente linear é compatível com zero? Comparar os modelos proporcional e afim. Prever o tempo para uma roda com a escola inteira.</p>
       </div>
       <div class="atv">
         <span class="tag">Roteiro 5</span>
         <h3>A velocidade do sinal nos nervos</h3>
-        <p>Com a mesma roda, medir com o aperto na <b>mão</b> e depois com um toque no <b>ombro</b> do colega. No segundo caso, o sinal deixa de percorrer o comprimento do braço, Δs, em cada aluno. Com n reações, a velocidade é aproximadamente v = n·Δs/(t<sub>mão</sub> − t<sub>ombro</sub>). Para Δs = 0,6 m e v = 50 m/s, a diferença é de apenas 0,012 s por aluno: com 20 alunos, 0,24 s. Por que essa medida seria impossível com uma pessoa só? A turma melhora com o treino, então alterne os dois modos.</p>
+        <p>Com a mesma roda, medir com o aperto na <b>mão</b> e depois com um toque no <b>ombro</b> do colega. No segundo caso, o sinal deixa de percorrer o comprimento do braço, Δs, em cada aluno. Com n reações, a velocidade é aproximadamente v = n·Δs/(t<sub>mão</sub> − t<sub>ombro</sub>). Para Δs = 0,6 m e v = 50 m/s, a diferença é de apenas 0,012 s por aluno: com 21 alunos (20 reações), 0,24 s. Por que essa medida seria impossível com uma pessoa só? A turma melhora com o treino, então alterne os dois modos.</p>
       </div>
       <div class="atv">
         <span class="tag">Roteiro 6</span>
@@ -196,7 +196,7 @@
       <div class="atv">
         <span class="tag">Estratégia 3</span>
         <h3>Por que uma roda e uma reta</h3>
-        <p>Dividir t por n numa roda só também dá um tempo por aluno, mas inclui os atrasos do aparelho. Comparar t/n das rodas pequenas e grandes com a inclinação da reta. Em que caso os dois valores se aproximam?</p>
+        <p>Dividir t por n numa roda só também dá um tempo por aluno, mas inclui um possível descompasso entre o toque e o aperto do primeiro aluno. Comparar t/n das rodas pequenas e grandes com a inclinação da reta. Em que caso os dois valores se aproximam?</p>
       </div>
       <div class="atv">
         <span class="tag">Estratégia 4</span>
