@@ -293,6 +293,25 @@
     </div>
   </div>
 
+  <!-- 3.3 gráfico de controle -->
+  <div class="panel" id="painelControle">
+    <h2>Gráfico de controle</h2>
+    <p class="dica" style="margin:0 0 12px">Repita várias vezes a queda da mesma altura, sem mudar nada na montagem. O gráfico mostra os tempos na ordem das tentativas e indica se as medidas estão estáveis.</p>
+    <div class="linha">
+      <label class="campo" for="cAltura">Altura <select id="cAltura"></select></label>
+      <label class="campo" for="cDisp" style="flex-wrap:wrap">Dispersão, s, calculada por
+        <select id="cDisp">
+          <option value="am" selected>amplitude móvel média</option>
+          <option value="dp">desvio padrão das medidas</option>
+        </select>
+      </label>
+    </div>
+    <canvas id="cvC" style="margin-top:14px" width="1000" height="380" role="img" aria-label="Gráfico de controle: tempo de cada tentativa, na ordem em que foram feitas, com a média e os limites de controle"></canvas>
+    <p class="dica" id="cPonto" aria-live="polite"></p>
+    <div class="results" id="cRes"></div>
+    <p class="msg" id="cMsg" style="margin-top:12px"></p>
+  </div>
+
   <!-- 4. modelo e limites -->
   <div class="panel">
     <details class="limites">
@@ -305,6 +324,8 @@
         <li><b>Fio com contas:</b> a conta mais baixa cai de pouca altura e faz um som fraco, às vezes mais fraco que o quique das contas de cima, por isso nem sempre há um limiar que separe impactos de quiques. O detector registra todos os sons e sugere os n primeiros como impactos, pois cada quique vem depois do impacto da sua conta. Clicando nas marcas do gráfico do som, você confere essa escolha e a corrige: marcas vermelhas são impactos, e marcas cinzentas, sons descartados. A partir de 4 contas, a página avisa quando os instantes marcados se afastam, em média, mais de 5 ms de uma queda simultânea.</li>
         <li><b>A soltura:</b> se a conta mais alta é segura pelos dedos, ou se o fio estica sob o peso das contas, a conta de cima pode receber um empurrão para baixo ao ser solta e chegar ao chão antes do previsto; isso encurta os intervalos e aumenta o valor de g. Por isso, segure o fio por uma ponta livre acima da conta mais alta e use uma linha que estique pouco.</li>
         <li>Na vista √h × t, o modelo é a reta √h = √(g/2)·(t − t₀): a inclinação dá g e o ponto em que a reta corta o eixo do tempo é t₀.</li>
+        <li><b>Gráfico de controle:</b> a linha central é a média t̄ das tentativas de uma mesma altura, e os limites são t̄ ± 3·s, em que s é a dispersão de uma medida isolada (e não o desvio padrão da média, σ). A amplitude móvel é a diferença, sem sinal, entre duas tentativas seguidas; a média dessas diferenças dividida por 1,128 estima s, se as medidas seguem a distribuição normal. Essa estimativa é pouco afetada por mudanças lentas e por valores isolados muito diferentes, que aumentam o desvio padrão e podem se esconder dentro dos próprios limites. Em um processo estável, cerca de 3 medidas em 1000 caem fora dos limites por acaso.</li>
+        <li>Medidas dentro dos limites são estáveis, mas não necessariamente exatas: um tempo de reação que se repete em todas as tentativas desloca a média e não aparece no gráfico de controle.</li>
         <li>A incerteza de g e de t₀ é estimada pela dispersão dos pontos em torno do modelo e escrita com um algarismo significativo.</li>
       </ul>
     </details>
@@ -905,7 +926,132 @@ const cvG = $('cvG'), ctxG = cvG.getContext('2d');
 const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
 const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
 
+// ================= gráfico de controle =================
+// Tentativas repetidas de uma mesma altura, na ordem em que foram registradas. Limites: média ± 3·s.
+const N_LIM = 5, N_BOM = 20, N_SEQ = 8;   // mínimo de medidas para traçar limites; número recomendado; sequência de um lado da média
+let alturaCtrl = null, pontoCtrl = null, geoCtrl = [];
+function seriesControle(){
+  const mapa = new Map();
+  dados.medidas.filter(m => m.modo === modo).forEach(m => { if(!mapa.has(m.h)) mapa.set(m.h, []); mapa.get(m.h).push(m); });
+  // no fio, o tempo é contado a partir do impacto da conta mais baixa, que por isso vale sempre zero
+  return [...mapa.entries()].filter(([,ms]) => ms.some(m => m.t !== 0)).sort((a,b) => a[0] - b[0]);
+}
+function calcularControle(ms, disp){
+  const ts = ms.map(m => m.t), n = ts.length, med = ts.reduce((a,x) => a + x, 0)/n;
+  let s = NaN;
+  if(n >= N_LIM) s = disp === 'dp' ? Math.sqrt(ts.reduce((a,x) => a + (x-med)**2, 0)/(n-1))
+    : ts.slice(1).reduce((a,x,i) => a + Math.abs(x - ts[i]), 0)/(n-1)/1.128;
+  const tem = s > 1e-9, lsc = tem ? med + 3*s : NaN, lic = tem ? med - 3*s : NaN;
+  const fora = tem ? ts.map((t,i) => t > lsc || t < lic ? i : -1).filter(i => i >= 0) : [];
+  // maior sequência de tentativas seguidas do mesmo lado da média
+  let seq = null, ini = 0;
+  for(let i = 1; i <= n; i++) if(i === n || Math.sign(ts[i]-med) !== Math.sign(ts[ini]-med)){
+    if(ts[ini] !== med && i - ini >= N_SEQ && (!seq || i - ini > seq.b - seq.a + 1)) seq = {a: ini, b: i-1, acima: ts[ini] > med};
+    ini = i;
+  }
+  return {ts, n, med, s, tem, lsc, lic, fora, seq, d: s < 0.01 ? 4 : 3};
+}
+function atualizarControle(){
+  const series = seriesControle(), sel = $('cAltura');
+  if(!series.some(([h]) => h === alturaCtrl)){
+    pontoCtrl = null;
+    alturaCtrl = series.length ? series.reduce((a,b) => b[1].length > a[1].length ? b : a)[0] : null;
+  }
+  sel.innerHTML = series.length ? series.map(([h,ms]) => `<option value="${h}">${fmt(h,3)} m (${ms.length} ${ms.length === 1 ? 'medida' : 'medidas'})</option>`).join('') : '<option>—</option>';
+  sel.disabled = !series.length;
+  if(series.length) sel.value = String(alturaCtrl);
+  const ms = series.length ? series.find(([h]) => h === alturaCtrl)[1] : [];
+  if(pontoCtrl !== null && pontoCtrl >= ms.length) pontoCtrl = null;
+  const C = ms.length ? calcularControle(ms, $('cDisp').value) : null;
+  desenharControle(C);
+  const nome = modo === 'fio' ? 'lançamento' : 'medida';
+  if(C && pontoCtrl !== null){
+    const t = C.ts[pontoCtrl], dif = t - C.med;
+    $('cPonto').textContent = `Tentativa ${pontoCtrl+1} (${nome} ${ms[pontoCtrl].lanc} na tabela): t = ${fmt(t, C.d)} s, ${fmt(Math.abs(dif), C.d)} s ${dif < 0 ? 'abaixo' : 'acima'} da média${C.tem ? `, ou ${fmt(Math.abs(dif)/C.s,1)}·s` : ''}.`;
+  } else $('cPonto').textContent = C ? 'Toque em um ponto para ver a tentativa.' : '';
+  const card = (lbl, val) => `<div class="res"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`;
+  const seg = v => isFinite(v) ? fmt(v, C.d) + ' s' : '—';
+  $('cRes').innerHTML = C ? card('Média, t̄', seg(C.med)) + card('Dispersão de uma medida, s', C.tem ? seg(C.s) : '—')
+    + card('Limite superior de controle, t̄ + 3·s', seg(C.lsc)) + card('Limite inferior de controle, t̄ − 3·s', seg(C.lic)) : '';
+  let txt;
+  if(!C) txt = modo === 'fio' ? 'Registre vários lançamentos do mesmo fio, sem mudar as alturas das contas.' : 'Registre várias medidas com a mesma altura h.';
+  else if(C.n < N_LIM) txt = `Os limites aparecem a partir de ${N_LIM} medidas nesta altura. ${C.n === 1 ? 'Há 1 registrada.' : `Há ${C.n} registradas.`}`;
+  else if(!C.tem) txt = 'As medidas são todas iguais, por isso não há limites a traçar.';
+  else {
+    const p = [];
+    if(C.fora.length){
+      const nums = C.fora.map(i => i+1), lista = nums.length > 1 ? nums.slice(0,-1).join(', ') + ' e ' + nums[nums.length-1] : nums[0];
+      p.push(`${nums.length > 1 ? `As tentativas ${lista} ficaram` : `A tentativa ${lista} ficou`} fora dos limites de controle. Procure uma causa (soltura atrasada ou antecipada, altura diferente, ruído detectado no lugar do impacto) antes de decidir se ${nums.length > 1 ? 'as medidas devem ser removidas' : 'a medida deve ser removida'}.`);
+    }
+    if(C.seq) p.push(`As tentativas ${C.seq.a+1} a ${C.seq.b+1} ficaram todas ${C.seq.acima ? 'acima' : 'abaixo'} da média. Uma sequência de ${N_SEQ} ou mais do mesmo lado é pouco provável por acaso e sugere que algo mudou durante as medidas, como a altura ou o modo de soltar.`);
+    if(!p.length) p.push('Todas as medidas ficaram dentro dos limites, sem sequências longas de um mesmo lado da média: não há sinal de mudança durante as tentativas.');
+    if($('cDisp').value === 'dp' && C.n <= 10) p.push('Com até 10 medidas, nenhuma pode se afastar da média mais de 3 desvios padrão; use a amplitude móvel média.');
+    else if(C.n < N_BOM) p.push(`Com ${C.n} medidas, os limites ainda são provisórios; procure chegar a ${N_BOM}.`);
+    txt = p.join(' ');
+  }
+  $('cMsg').textContent = txt;
+}
+const cvC = $('cvC');
+function desenharControle(C){
+  // desenhado na largura real da tela, para que os textos fiquem legíveis no celular
+  const W = cvC.clientWidth || 1000, H = W < 560 ? 290 : 380, dpr = Math.max(1, window.devicePixelRatio || 1), c = cvC.getContext('2d');
+  cvC.width = Math.round(W*dpr); cvC.height = Math.round(H*dpr); cvC.style.height = H + 'px';
+  c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H); geoCtrl = [];
+  const L = 58, Rm = 44, T = 34, B = 50, pw = W-L-Rm, ph = H-T-B;
+  c.font = '600 15px "Segoe UI", Arial'; c.fillStyle = COR.ink; c.textAlign = 'left';
+  c.fillText(modo === 'fio' ? 'Instante do impacto, t (s)' : 'Tempo de queda, t (s)', 4, 20);
+  c.font = '13px "Segoe UI", Arial'; c.fillStyle = COR.muted; c.textAlign = 'center';
+  c.fillText('Tentativa', L + pw/2, H - 8);
+  if(!C){
+    c.strokeStyle = COR.borda; c.strokeRect(L, T, pw, ph);
+    c.fillText('Nenhuma medida para mostrar.', L + pw/2, T + ph/2); return;
+  }
+  let lo = Math.min(...C.ts, C.tem ? C.lic : Infinity), hi = Math.max(...C.ts, C.tem ? C.lsc : -Infinity);
+  const folga = Math.max(0.12*(hi - lo), 0.002); lo -= folga; hi += folga;
+  const py = passoR((hi - lo)/5), X = i => L + (i + 0.5)/Math.max(C.n, N_LIM)*pw, Y = v => T + ph*(hi - v)/(hi - lo);
+  c.lineWidth = 1; c.strokeStyle = COR.grade; c.textAlign = 'right';
+  for(let k = Math.ceil(lo/py - 1e-9); k*py <= hi; k++){
+    c.beginPath(); c.moveTo(L, Y(k*py)); c.lineTo(L+pw, Y(k*py)); c.stroke();
+    c.fillText(fmt(k*py, casas(py)), L-7, Y(k*py)+4);
+  }
+  c.textAlign = 'center';
+  const cada = Math.max(1, passoR(Math.max(C.n, N_LIM)*26/pw)), passoX = cada === 2.5 ? 5 : cada;
+  for(let k = passoX; k <= Math.max(C.n, N_LIM); k += passoX) c.fillText(String(k), X(k-1), T+ph+18);
+  c.strokeStyle = COR.borda; c.strokeRect(L, T, pw, ph);
+  const linha = (v, cor, rot, trac) => {
+    c.strokeStyle = cor; c.lineWidth = 2; c.setLineDash(trac ? [7,5] : []);
+    c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(L+pw, Y(v)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = COR.ink; c.textAlign = 'left'; c.fillText(rot, L+pw+7, Y(v)+4);
+  };
+  linha(C.med, COR.modelo, 't̄', false);
+  if(C.tem){ linha(C.lsc, '#b71c1c', 'LSC', true); linha(C.lic, '#b71c1c', 'LIC', true); }
+  c.strokeStyle = COR.borda; c.lineWidth = 1.2; c.beginPath();
+  C.ts.forEach((t,i) => i ? c.lineTo(X(i), Y(t)) : c.moveTo(X(i), Y(t))); c.stroke();
+  const fora = new Set(C.fora);
+  C.ts.forEach((t,i) => {
+    const x = X(i), y = Y(t); geoCtrl.push([x, y]);
+    if(i === pontoCtrl){ c.strokeStyle = COR.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 11, 0, 2*Math.PI); c.stroke(); }
+    c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fillStyle = fora.has(i) ? '#b71c1c' : COR[modo]; c.beginPath();
+    if(fora.has(i)){   // fora dos limites: losango com o número da tentativa
+      c.moveTo(x, y-8); c.lineTo(x+8, y); c.lineTo(x, y+8); c.lineTo(x-8, y); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = COR.ink; c.font = '600 13px "Segoe UI", Arial'; c.textAlign = 'left'; c.fillText(String(i+1), x+13, y+4);
+    } else { c.arc(x, y, 5, 0, 2*Math.PI); c.fill(); c.stroke(); }
+  });
+}
+cvC.addEventListener('click', e => {
+  const rc = cvC.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+  let melhor = null, dmin = 26;
+  geoCtrl.forEach(([a,b],i) => { const d = Math.hypot(a-x, b-y); if(d < dmin){ dmin = d; melhor = i; } });
+  pontoCtrl = melhor; atualizarControle();
+});
+$('cAltura').onchange = () => { alturaCtrl = +$('cAltura').value; pontoCtrl = null; atualizarControle(); };
+$('cDisp').onchange = atualizarControle;
+{ let larg = 0;   // redesenha quando a aba é aberta ou a tela muda de largura
+  const refazer = () => { const w = cvC.clientWidth; if(w && w !== larg){ larg = w; atualizarControle(); } };
+  if(window.ResizeObserver) new ResizeObserver(refazer).observe($('painelControle')); else window.addEventListener('resize', refazer); }
+
 function atualizar(){
+  atualizarControle();
   $('btnCSV').disabled = $('btnEnviar').disabled = !dados.medidas.length;
   const gs = grupos(), minhas = dados.medidas.map((m,i) => ({m,i})).filter(o => o.m.modo === modo);
   const nL = new Set(minhas.map(o => o.m.lanc)).size;
