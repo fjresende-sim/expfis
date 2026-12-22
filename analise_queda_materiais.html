@@ -84,6 +84,7 @@
       <h4>O que o aplicativo faz</h4>
       <p>O aplicativo usa o microfone do celular como cronômetro: ele registra o instante em que o som de cada impacto ultrapassa um limiar. A queda pode ser medida de duas formas. No <b>fio com contas</b>, várias contas presas a um fio, a alturas conhecidas, são soltas no mesmo instante, e o aplicativo registra a sequência de impactos no chão. No <b>início pelo sinal</b>, o celular emite um bipe depois de uma espera aleatória; o estudante solta o corpo ao ouvi-lo, e o aplicativo mede o tempo entre o bipe e o impacto.</p>
       <p>As medidas são agrupadas por altura, com tempo médio e desvio padrão da média. O gráfico mostra a altura em função do tempo, ou a raiz da altura em função do tempo, e o estudante escolhe o modelo. O aplicativo informa então a aceleração da gravidade e o parâmetro t₀, com as incertezas. Os dados podem ser baixados em CSV, e “Importar dados” lê esses arquivos de volta, um ou vários de uma vez: as medidas de todos os grupos se somam, o que permite analisar no computador da sala os dados reunidos da turma.</p>
+      <p>Quando a queda de uma mesma altura é repetida várias vezes, o <b>gráfico de controle</b>, na aba Análise, mostra os tempos na ordem das tentativas, com a média t̄ e os limites t̄ ± 3·s, em que s é a dispersão de uma medida isolada. Ele destaca as tentativas fora dos limites e avisa quando 8 ou mais tentativas seguidas ficam do mesmo lado da média.</p>
 
       <h4>Modelo físico</h4>
       <p>Um corpo que parte do repouso no instante t₀ e cai em queda livre, sem resistência do ar, percorre a altura h no instante t dado por</p>
@@ -101,6 +102,7 @@
         <tr><td>Altura de queda, h</td><td>digitada pelo estudante</td><td>início pelo sinal</td></tr>
         <tr><td>Bipe de início</td><td>1500 Hz, 0,1 s</td><td>emitido depois de uma espera aleatória de 1,5 a 3,5 s</td></tr>
         <tr><td>Limiar</td><td>0,01 a 1 (padrão 0,10)</td><td>intensidade a partir da qual um som é registrado</td></tr>
+        <tr><td>Limites de controle</td><td>t̄ ± 3·s</td><td>a partir de 5 medidas na mesma altura; convém fazer 20 ou mais</td></tr>
         <tr><td>Intervalo mínimo</td><td>0,02 a 0,30 s</td><td>padrão 0,03 s no fio e 0,15 s no sinal</td></tr>
       </table>
       </div>
@@ -173,6 +175,12 @@
         <span class="tag">Roteiro 4</span>
         <h3>Erros sistemáticos e erros aleatórios</h3>
         <p>Com os resultados dos roteiros 2 e 3, montar um quadro com g, sua incerteza e a dispersão das medidas em cada montagem. Identificar qual parte do tempo de reação é um erro sistemático (corrigido pelo modelo com t₀) e qual é aleatória (que só diminui com mais repetições). Discutir por que o fio com contas dispensa o tempo de reação e por que, nele, a soltura não precisa ser cronometrada.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 5</span>
+        <h3>Gráfico de controle: as medidas estão estáveis?</h3>
+        <p>No início pelo sinal, escolher uma altura (por exemplo, 1,00 m) e repetir a queda 20 vezes, sempre com a mesma pessoa e sem mudar a montagem, registrando todas as medidas. No gráfico de controle, anotar a média, a dispersão s e os limites. Verificar se há tentativas fora dos limites ou sequências longas de um mesmo lado da média e procurar a causa de cada uma. Os tempos diminuem ao longo das tentativas, com o treino?</p>
+        <p>Depois, fazer mais 5 medidas com uma mudança proposital: outra pessoa solta o corpo, ou a altura muda 10 cm sem que o valor digitado seja alterado. O gráfico percebe a mudança? Por fim, comparar a média com √(2h/g) e discutir por que medidas estáveis podem não ser exatas.</p>
       </div>
     </div>
   </details>
