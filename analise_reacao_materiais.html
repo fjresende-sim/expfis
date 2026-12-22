@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do Tempo de Reação — Materiais Didáticos</title>
+<style>
+  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea; --exp:#00796b; --azul:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{margin-bottom:18px}
+  .crumbs{font-size:.92rem;margin-bottom:10px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--exp);text-decoration:underline}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:.98rem;margin-top:4px}
+  header .abrir{display:inline-block;margin-top:12px;font-size:.95rem;font-weight:600;
+    color:var(--exp);text-decoration:none;border:1px solid var(--exp);
+    border-radius:7px;padding:7px 16px;background:#eef8f6}
+  header .abrir:hover{background:#ddf1ed}
+
+  details.topico{background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--exp);border-radius:10px;margin-bottom:14px}
+  details.topico summary{
+    cursor:pointer;padding:16px 20px;font-size:1.12rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  details.topico summary::-webkit-details-marker{display:none}
+  details.topico summary::before{content:'▸';color:var(--exp);font-size:1rem;
+    transition:transform .15s ease}
+  details.topico[open] summary::before{transform:rotate(90deg)}
+  details.topico summary:hover{background:#eef8f6;border-radius:10px}
+  details.topico .conteudo{padding:2px 24px 20px}
+  .conteudo p{color:var(--ink);line-height:1.65;margin-bottom:10px}
+  .conteudo p.obs{color:var(--muted);font-size:.95rem}
+  .conteudo .eqp{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem;
+    text-align:center;color:var(--ink);margin:10px 0 12px;line-height:1.8}
+  .conteudo table.tab{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:.94rem}
+  .conteudo table.tab th{text-align:left;font-weight:600;color:var(--ink);
+    border-bottom:2px solid var(--exp);padding:6px 8px;vertical-align:bottom}
+  .conteudo table.tab td{border-bottom:1px solid var(--line);padding:6px 8px;color:var(--ink)}
+  .conteudo table.tab td:last-child{color:var(--muted);font-size:.92rem}
+  .conteudo table.num td{font-variant-numeric:tabular-nums}
+  .conteudo table.num td:last-child{color:var(--ink);font-size:.94rem}
+  .conteudo h4{font-size:1.0rem;font-weight:600;margin:14px 0 6px}
+  .conteudo ol, .conteudo ul{margin:6px 0 10px 24px;line-height:1.65}
+  .tabwrap{overflow-x:auto}
+  .montagem{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:start;margin:8px 0 6px}
+  .montagem svg{width:100%;max-width:210px;height:auto;display:block}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem svg{max-width:190px;margin:0 auto} }
+
+  .atv{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:12px}
+  .atv h3{font-size:1.0rem;font-weight:600;margin-bottom:6px}
+  .atv p{font-size:.96rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+  .atv p:last-child{margin-bottom:0}
+  .atv .tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--azul);
+    background:#eef4fb;border-radius:5px;padding:2px 8px;margin-bottom:8px}
+  footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.9rem;line-height:1.6}
+  @media (prefers-reduced-motion: reduce){
+    details.topico summary::before{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do tempo de reação — Materiais didáticos</h1>
+    <p class="sub">Clique em um tópico para abrir a descrição do aplicativo, a montagem da medida, os roteiros de experimentos e as estratégias para a análise dos dados.</p>
+    <a class="abrir" href="analise_reacao.html">Abrir aplicativo →</a>
+  </header>
+
+  <details class="topico">
+    <summary>Descrição do aplicativo</summary>
+    <div class="conteudo">
+      <h4>O que o aplicativo faz</h4>
+      <p>O aplicativo produz um estímulo depois de uma espera aleatória e mede o tempo até o toque na tela. O estímulo pode ser um <b>bipe</b>, a <b>mudança de cor da tela</b> ou a <b>vibração</b> do celular. Na atividade de <b>escolha</b>, a pessoa precisa tocar no botão da mesma cor do círculo que acendeu. Na <b>roda de mãos dadas</b>, o primeiro aluno dá a partida com um toque na tela, um aperto de mão passa de aluno em aluno e o último para o cronômetro. Na <b>régua que cai</b>, o tempo vem da distância de queda, sem cronômetro. Cada série dá a média com incerteza, o desvio padrão, a mediana e o histograma; as medidas registradas podem ser comparadas, baixadas em CSV e reunidas em outro aparelho.</p>
+
+      <h4>O que é o tempo de reação</h4>
+      <p>É o intervalo entre o estímulo e o início da resposta. Inclui a detecção pelo órgão do sentido, a condução pelos nervos, o processamento no cérebro e a contração do músculo. A condução é a parte menor: a cerca de 50 m/s, um sinal percorre 1 m de nervo em 0,02 s, um décimo de um tempo de reação típico de 0,2 s.</p>
+
+      <h4>Modelo da roda</h4>
+      <p>Numa roda com N alunos, o tempo total t é a soma dos tempos de n reações em sequência. Se τ é o tempo de reação médio por aluno:</p>
+      <p class="eqp">t = τ·n + b</p>
+      <p>O primeiro aluno toca a tela e aperta a mão do colega no mesmo instante. Ele não reage a nada, então n = N − 1. Não há bipe na partida: todos o ouviriam, e alguém poderia se antecipar ao aperto. Como o início e o fim são toques na mesma tela, o atraso do toque praticamente se cancela, e b deve ficar perto de zero. Um b diferente de zero indica, por exemplo, que o primeiro aluno não tocou e apertou ao mesmo tempo.</p>
+
+      <h4>Modelo da régua</h4>
+      <p>A régua parte do repouso e cai em queda livre durante o tempo de reação:</p>
+      <p class="eqp">d = g·t²/2 &nbsp;&nbsp;⇒&nbsp;&nbsp; t = √(2d/g)</p>
+      <div class="tabwrap">
+      <table class="tab num">
+        <tr><th>d (cm)</th><th>5</th><th>10</th><th>15</th><th>20</th><th>25</th><th>30</th></tr>
+        <tr><td>t (s)</td><td>0,101</td><td>0,143</td><td>0,175</td><td>0,202</td><td>0,226</td><td>0,247</td></tr>
+      </table>
+      </div>
+
+      <h4>Valores para comparar</h4>
+      <p>Os valores publicados dependem do aparelho e do procedimento. Shelton e Kumar (2010) obtiveram médias de 0,284 s para o som e 0,331 s para a luz. Ng e Chan (2012), com 94 participantes, encontraram respostas mais rápidas à vibração, depois ao som e por último à luz, e tempos maiores quando era preciso escolher entre mais alternativas. Nem todos os estudos encontram diferença entre som e luz: Shankaregowda e colaboradores (2022), com 120 jovens, não encontraram.</p>
+
+      <h4>Hipóteses e limitações</h4>
+      <p class="obs">O tempo medido inclui atrasos do aparelho: o do alto-falante, o da tela, o do motor de vibração e o do sensor de toque. Eles podem somar algumas dezenas de milissegundos e variam entre celulares. Holden e colaboradores (2019) compararam equipamentos e concluíram que celulares e computadores comuns podem introduzir erros significativos nesse tipo de teste. O aplicativo desconta só o atraso do som informado pelo navegador. Compare medidas feitas no mesmo aparelho e, para um valor sem atraso eletrônico, use a régua. Toques a menos de 0,100 s do estímulo contam como antecipados. A atividade de vibração só funciona em celulares Android. O aplicativo é didático e não avalia saúde nem aptidão.</p>
+
+      <h4>Referências</h4>
+      <ul>
+        <li>Shelton, J.; Kumar, G. P. Comparison between auditory and visual simple reaction times. <i>Neuroscience &amp; Medicine</i>, 2010.</li>
+        <li>Ng, A. W. Y.; Chan, A. H. S. Finger response times to visual, auditory and tactile modality stimuli. <i>International MultiConference of Engineers and Computer Scientists</i>, 2012.</li>
+        <li>Shankaregowda, S. K. et al. A pilot study to compare auditory and visual reaction time in male and female young adults. <i>Asian Journal of Medical Sciences</i>, 2022.</li>
+        <li>Holden, J. K. et al. Accuracy of different modalities of reaction time testing: implications for online cognitive assessment tools. <i>bioRxiv</i>, 2019.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Montagem da medida</summary>
+    <div class="conteudo">
+      <p>A aba Montagem do aplicativo mostra o esquema e os passos de cada atividade. Aqui estão o material e os cuidados.</p>
+      <h4>Material</h4>
+      <ul>
+        <li>Um celular por grupo, com volume e brilho altos, sem modo silencioso e sem fones ou caixas sem fio. Um computador também serve para som, luz e escolha.</li>
+        <li>Para a régua: uma régua de 30 cm ou mais, ou uma tira de cartolina graduada.</li>
+        <li>Para a roda: espaço para todos ficarem de mãos dadas e uma mesa pequena entre o primeiro e o último aluno.</li>
+      </ul>
+      <h4>Cuidados</h4>
+      <ol>
+        <li>Faça algumas tentativas de treino e descarte-as antes de medir.</li>
+        <li>Mantenha o dedo sempre à mesma distância da tela.</li>
+        <li>Na roda, combine que o aperto seja curto e peça silêncio. Os olhos fechados evitam que alguém veja o aperto chegando. Vale treinar com o primeiro aluno o toque e o aperto simultâneos.</li>
+        <li>Na roda, faça de 3 a 5 rodadas para cada tamanho e registre cada tamanho como uma medida.</li>
+        <li>Não vale tirar um ponto só porque ele é alto: tire apenas quando algo deu errado (alguém se distraiu, o dedo escorregou) e anote o motivo.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Experimentos</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Roteiro 1</span>
+        <h3>Meu tempo de reação</h3>
+        <p>Cada estudante faz 10 tentativas com o bipe e registra. Comparar a média, a mediana e o desvio padrão. Depois, fazer mais 20 e observar: o desvio padrão muda pouco, mas a incerteza da média diminui. Por quê?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 2</span>
+        <h3>Som, luz e tato</h3>
+        <p>A mesma pessoa, a mesma mão e o mesmo celular: 10 tentativas com cada estímulo. A que estímulo a reação é mais rápida? A diferença é maior que a incerteza? Quanto dela pode vir do atraso da tela ou do motor de vibração?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 3</span>
+        <h3>O tempo de decidir</h3>
+        <p>Fazer uma série de Luz e uma de Luz com escolha. A diferença entre as médias estima o tempo para reconhecer a cor e decidir. Comparar os erros de quem respondeu mais rápido com os de quem respondeu mais devagar.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 4</span>
+        <h3>A roda de mãos dadas</h3>
+        <p>Medir o tempo da roda com 5, 10, 15 e 20 alunos. No gráfico de t em função de n, com n = N − 1, ajustar a reta e obter o tempo por aluno, τ. O coeficiente linear é compatível com zero? Comparar os modelos proporcional e afim. Prever o tempo para uma roda com a escola inteira.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 5</span>
+        <h3>A velocidade do sinal nos nervos</h3>
+        <p>Com a mesma roda, medir com o aperto na <b>mão</b> e depois com um toque no <b>ombro</b> do colega. No segundo caso, o sinal deixa de percorrer o comprimento do braço, Δs, em cada aluno. Com n reações, a velocidade é aproximadamente v = n·Δs/(t<sub>mão</sub> − t<sub>ombro</sub>). Para Δs = 0,6 m e v = 50 m/s, a diferença é de apenas 0,012 s por aluno: com 21 alunos (20 reações), 0,24 s. Por que essa medida seria impossível com uma pessoa só? A turma melhora com o treino, então alterne os dois modos.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 6</span>
+        <h3>Régua e celular</h3>
+        <p>Medir o tempo de reação da mesma pessoa com a régua e com a atividade Luz. A régua não tem atraso eletrônico, mas a resposta é fechar os dedos, e não tocar. Discutir o que cada método inclui. Qual o efeito de um erro de 1 cm em d = 20 cm?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Roteiro 7</span>
+        <h3>Distração e trânsito</h3>
+        <p>Comparar uma série normal com outra feita enquanto a pessoa conversa ou faz contas em voz alta. Com o tempo de reação e a velocidade de um carro, calcular a distância percorrida antes de qualquer resposta. Discutir por que, no trânsito, o tempo é bem maior que o medido aqui.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="topico">
+    <summary>Estratégias para a análise</summary>
+    <div class="conteudo">
+      <div class="atv">
+        <span class="tag">Estratégia 1</span>
+        <h3>Olhar a distribuição antes da média</h3>
+        <p>O histograma costuma ter uma cauda para os tempos longos: distrações atrasam, mas nada torna a reação mais rápida que um limite. Comparar a média com a mediana e discutir qual representa melhor o tempo típico.</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 2</span>
+        <h3>A diferença é real?</h3>
+        <p>Comparar a diferença entre duas médias com as incertezas das duas. Se as barras de incerteza se sobrepõem, a medida não permite dizer que os tempos são diferentes. Quantas tentativas seriam necessárias?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 3</span>
+        <h3>Por que uma roda e uma reta</h3>
+        <p>Dividir t por n numa roda só também dá um tempo por aluno, mas inclui um possível descompasso entre o toque e o aperto do primeiro aluno. Comparar t/n das rodas pequenas e grandes com a inclinação da reta. Em que caso os dois valores se aproximam?</p>
+      </div>
+      <div class="atv">
+        <span class="tag">Estratégia 4</span>
+        <h3>O tempo de reação nas outras experiências</h3>
+        <p>Quem solta um corpo ao ouvir um bipe, ou aciona um cronômetro com a mão, põe o próprio tempo de reação na medida. Usar o valor obtido aqui para estimar o erro de um cronômetro manual e comparar com o tempo de reação que aparece na Análise da queda livre, na atividade com início pelo sinal.</p>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Material didático de uso livre para fins educacionais — Expfis, Grupo de Pesquisa
+    Espaços e Recursos Alternativos de Ensino e Aprendizagem (CNPq), Departamento de
+    Física e Química, ICEI, PUC Minas.
+  </footer>
+</div>
+</body>
+</html>
