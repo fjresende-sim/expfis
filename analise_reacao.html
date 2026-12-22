@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise do tempo de reação</title>
+<style>  :root{
+    --bg:#fafbfc; --paper:#ffffff; --ink:#1e2a36; --muted:#5c6b7a;
+    --line:#dde4ea;
+    --azul:#1565c0; --laranja:#e65100; --modelo:#2e7d32;
+    --warn:#b71c1c; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); padding:20px; font-size:17px;
+  }
+  .wrap{max-width:1050px;margin:0 auto}
+  header{margin-bottom:14px}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+  header p{color:var(--muted);font-size:.98rem;margin-top:4px;line-height:1.5}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .panel h2{font-size:1.05rem;font-weight:600;margin-bottom:10px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px}
+  button, .btnfile{
+    font:inherit;font-size:.95rem;font-weight:600;padding:8px 20px;
+    border:1px solid #1565c0;background:#eef4fb;color:#1565c0;
+    border-radius:7px;cursor:pointer;display:inline-block;
+  }
+  button:hover, .btnfile:hover{background:#e0ecf9}
+  button.sec, .btnfile{font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  button.sec:hover, .btnfile:hover{background:#eef1f4}
+  button.rec{border-color:#b71c1c;color:#b71c1c;background:#fdecec}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btnfile input{display:none}
+  .btnfile:focus-within{outline:3px solid #1565c0;outline-offset:2px}
+  .linha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+  .relogio{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:14px 0 6px}
+  .relogio .t{font-size:2.4rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .status{font-size:.95rem;color:var(--muted)}
+  .status.vivo{color:#b71c1c;font-weight:600}
+  .status.erro{color:var(--warn)}
+  .status.ok{color:var(--ok);font-weight:600}
+  .dica{font-size:.9rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .dica ul{margin:4px 0 4px 20px}
+  .aviso{font-size:.92rem;color:var(--warn);line-height:1.5;margin-top:8px}
+  .opcoes{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:10px;font-size:.95rem;color:var(--muted)}
+  .opcoes label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .opcoes input{width:18px;height:18px;accent-color:#1565c0}
+  .campo{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted)}
+  .campo input, .campo select{font:inherit;font-size:1rem;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+  .campo input{width:6.5em}
+  .graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+  .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+  .res{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--paper)}
+  .res .lbl{font-size:.85rem;color:var(--muted);margin-bottom:2px;line-height:1.35}
+  .res .val{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+  th{font-weight:600;color:var(--muted);font-size:.85rem;vertical-align:bottom;white-space:normal;min-width:6em}
+  td.esq,th.esq{text-align:left}
+  .vazio{color:var(--muted);font-size:.93rem;padding:10px 0;text-align:left}
+  td .rm{font-size:.8rem;padding:2px 10px;font-weight:500;border-color:var(--line);color:var(--muted);background:#f6f8fa}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .registrar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .registrar input{flex:1;min-width:160px;font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+  .din{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .acoes{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .sub{margin-top:18px}
+  .resmodelo{font-size:.98rem;margin-top:10px;font-variant-numeric:tabular-nums}
+  details.limites summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+  details.limites ul{margin:10px 0 0 20px;line-height:1.6;font-size:.95rem}
+  .crumbs{font-size:.9rem;margin-bottom:6px}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{text-decoration:underline}
+  .abas{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+  .abas button{flex:1;padding:10px 4px;font-size:.92rem;border:1px solid var(--line);background:#f6f8fa;color:var(--muted);font-weight:600;border-radius:8px;cursor:pointer}
+  .abas button:hover{background:#eef1f4}
+  .abas button.on{background:#1565c0;border-color:#1565c0;color:#fff}
+  .passos{margin:4px 0 0 22px;line-height:1.6;font-size:.98rem}
+  .passos li{margin-bottom:6px}
+  a.lnk{color:#1565c0;font-weight:600;font-size:.95rem}
+  .msg{font-size:.95rem;line-height:1.5;padding:10px 12px;border-radius:8px;background:#eef4fb;color:var(--ink)}
+  #cvVivo{margin:6px 0 4px}
+  @media (max-width:560px){ body{padding:12px} .relogio .t{font-size:2rem} }
+  .montagem{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 24px;align-items:start}
+  .fig-mont{width:100%;height:auto;display:block}
+  .montagem figcaption, .fig-larga figcaption{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:6px}
+  @media (max-width:640px){ .montagem{grid-template-columns:minmax(0,1fr)} .montagem figure{max-width:260px;margin:0 auto} }
+  .ativs{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+  .ativs label{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#f6f8fa;cursor:pointer;font-size:.98rem}
+  .ativs label:has(input:checked){border-color:#1565c0;background:#eef4fb}
+  .ativs input{margin-top:4px;accent-color:#1565c0;width:17px;height:17px;flex:none}
+  .ativs small{display:block;color:var(--muted);font-size:.85rem;margin-top:2px;line-height:1.4}
+  #cvT{touch-action:manipulation;cursor:pointer}
+  #palco{position:fixed;inset:0;z-index:50;background:#1e2a36;color:#fff;display:flex;flex-direction:column;
+    user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;cursor:pointer}
+  #palco.aceso{background:#ffb300;color:#1e2a36}
+  #palco .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;font-size:.98rem}
+  #palco .topo button{background:transparent;border-color:currentColor;color:inherit;font-weight:500}
+  #palco .meio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px}
+  #pNum{font-size:3.6rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+  #pNum:empty{display:none}
+  #pTxt{font-size:1.2rem;line-height:1.5;max-width:26em}
+  #disco{width:130px;height:130px;border-radius:50%;border:3px solid #5c6b7a;background:transparent}
+  #disco.azul{background:#2f8fff;border-color:#2f8fff}
+  #disco.laranja{background:#ff8a1f;border-color:#ff8a1f}
+  .pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 20px;height:36%}
+  .pad{border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:600;color:#10202e}
+  .pad.azul{background:#2f8fff}.pad.laranja{background:#ff8a1f}
+  @media (min-width:700px){ .ativs{display:grid;grid-template-columns:1fr 1fr} }
+  .campo select{max-width:100%;min-width:0;flex:0 1 auto}
+  .acoes .campo{max-width:100%}
+  @media (max-width:560px){ .results{grid-template-columns:repeat(2,minmax(0,1fr))} .res{padding:10px} .res .val{font-size:.98rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crumbs"><a href="index.html">← Voltar ao catálogo Expfis</a></div>
+    <h1>Análise do tempo de reação</h1>
+    <p>Quanto tempo passa entre um estímulo e a resposta de uma pessoa? O aplicativo emite um bipe, muda a cor da tela ou faz o celular vibrar, e o toque na tela para o cronômetro. Numa roda de mãos dadas, o aperto de mão passa de aluno em aluno, e o tempo cresce com o tamanho da roda.</p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Etapas">
+    <button data-aba="montagem" class="on">1 · Montagem</button>
+    <button data-aba="medida">2 · Medida</button>
+    <button data-aba="analise">3 · Análise</button>
+  </nav>
+
+  <!-- 1. MONTAGEM -->
+  <section id="aba-montagem" class="aba">
+  <div class="panel">
+    <h2>Qual atividade você vai fazer?</h2>
+    <div class="ativs" id="opAtiv" role="radiogroup" aria-label="Atividade">
+      <label><input type="radio" name="atividade" value="som">
+        <span>Som<small>Tocar na tela ao ouvir um bipe.</small></span></label>
+      <label><input type="radio" name="atividade" value="luz">
+        <span>Luz<small>Tocar na tela quando ela mudar de cor.</small></span></label>
+      <label><input type="radio" name="atividade" value="vibra">
+        <span>Vibração<small>Tocar na tela ao sentir o celular vibrar. Só em celulares Android.</small></span></label>
+      <label><input type="radio" name="atividade" value="escolha">
+        <span>Luz com escolha<small>Aparece uma de duas cores, e é preciso tocar no botão da mesma cor. Mede também o tempo de decidir.</small></span></label>
+      <label><input type="radio" name="atividade" value="roda">
+        <span>Roda de mãos dadas<small>O aperto de mão percorre a roda, e o último aluno para o cronômetro. O gráfico dá o tempo de reação por aluno.</small></span></label>
+      <label><input type="radio" name="atividade" value="regua">
+        <span>Régua que cai<small>Segurar uma régua solta por um colega. O tempo vem da distância de queda, sem cronômetro.</small></span></label>
+    </div>
+    <p class="dica" id="dicaEscolha">Escolha a atividade para ver o esquema da montagem e as orientações.</p>
+    <div id="blocoMontagem" hidden>
+      <div class="opcoes" id="opPartida" hidden role="radiogroup" aria-label="Partida do cronômetro" style="margin:14px 0 4px">
+        <span>Partida do cronômetro:</span>
+        <label><input type="radio" name="partida" value="bipe" checked> pelo bipe</label>
+        <label><input type="radio" name="partida" value="toque"> pelo toque do primeiro aluno</label>
+      </div>
+      <div class="montagem" style="margin-top:14px">
+        <figure><div id="figura"></div><figcaption id="legenda"></figcaption></figure>
+        <ol class="passos" id="passos"></ol>
+      </div>
+      <p class="aviso" id="avisoVibra" hidden>Este aparelho ou navegador não permite que a página acione a vibração. Escolha outra atividade ou use um celular Android.</p>
+      <p class="dica">Para reunir as medidas de vários celulares, cada grupo baixa ou envia os dados (CSV) na aba <b>Análise</b>, e todos os arquivos são abertos de uma vez em “Importar dados”, na aba <b>Medida</b>.</p>
+      <div class="linha" style="margin-top:14px">
+        <button data-ir="medida">Ir para a medida →</button>
+        <a class="lnk" href="analise_reacao_materiais.html">Materiais didáticos</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- 2. MEDIDA -->
+  <section id="aba-medida" class="aba" hidden>
+  <div class="panel">
+    <p class="dica" id="resumoMontagem" style="margin:0 0 12px"></p>
+    <div class="linha" style="margin-bottom:12px">
+      <label class="campo" for="alunos" id="campoAlunos">Número de alunos na roda, N <input id="alunos" inputmode="numeric" autocomplete="off" placeholder="ex.: 10"></label>
+      <label class="campo" for="nTent" id="campoTent">Tentativas válidas
+        <select id="nTent"><option>3</option><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+      <label class="campo" for="dist" id="campoDist">Distância de queda, d (cm) <input id="dist" inputmode="decimal" autocomplete="off" placeholder="ex.: 18,5"></label>
+    </div>
+    <div class="linha">
+      <button id="btnIniciar">● Iniciar série</button>
+      <button class="sec" id="btnTeste">Testar o bipe</button>
+      <label class="btnfile">Importar dados<input type="file" id="arquivo" accept=".csv,.txt,text/csv,text/plain" multiple></label>
+      <button class="sec" id="btnDescartar" disabled>↺ Descartar dados</button>
+    </div>
+    <div class="relogio">
+      <span class="t" id="relogio">—</span>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+    <canvas id="cvVivo" hidden aria-label="Tempo de cada tentativa"></canvas>
+    <p class="dica" id="dicaMedida"></p>
+    <div class="linha" id="irAnalise" style="margin-top:12px" hidden><button data-ir="analise">Ver a análise →</button></div>
+  </div>
+  </section>
+
+  <!-- 3. ANÁLISE -->
+  <section id="aba-analise" class="aba" hidden>
+  <div class="panel" id="semDados">
+    <div class="msg">Ainda não há uma medida para analisar. Faça uma série na aba <b>Medida</b> ou use “Importar dados”.</div>
+  </div>
+  <div class="panel" id="painelAnalise" hidden>
+    <h2>Esta medida <span id="rAtiv" style="font-weight:400;color:var(--muted);font-size:.95rem"></span></h2>
+    <div class="graphs" style="margin-top:0">
+      <canvas id="cvT" aria-label="Tempo de cada tentativa, com a média e o desvio padrão"></canvas>
+      <canvas id="cvH" aria-label="Histograma dos tempos"></canvas>
+    </div>
+    <p class="dica">Toque em um ponto do primeiro gráfico para tirá-lo da análise ou incluí-lo de novo. A linha cheia é a média; as tracejadas, a média mais e menos um desvio padrão.</p>
+    <div class="results">
+      <div class="res"><div class="lbl">Tentativas na análise</div><div class="val" id="rN">—</div></div>
+      <div class="res"><div class="lbl" id="lMed">Tempo de reação médio</div><div class="val" id="rMed">—</div></div>
+      <div class="res"><div class="lbl">Desvio padrão, s</div><div class="val" id="rDp">—</div></div>
+      <div class="res"><div class="lbl">Mediana</div><div class="val" id="rMdn">—</div></div>
+      <div class="res"><div class="lbl">Menor → maior</div><div class="val" id="rMm">—</div></div>
+      <div class="res" id="cInv"><div class="lbl" id="lInv">Toques antecipados</div><div class="val" id="rInv">—</div></div>
+      <div class="res" id="cPor"><div class="lbl">Tempo médio por reação, t/n</div><div class="val" id="rPor">—</div></div>
+      <div class="res" id="cDist"><div class="lbl">Distância percorrida antes de reagir, v·t</div><div class="val" id="rDist">—</div></div>
+    </div>
+    <div class="din" id="blocoVel">
+      <label class="campo" for="vel">Velocidade de um carro, v (km/h) <input id="vel" inputmode="decimal" autocomplete="off" value="60"></label>
+    </div>
+    <p class="dica" id="info"></p>
+    <div class="registrar">
+      <input id="nome" placeholder="Nome da medida (ex.: Ana, som, mão direita)" aria-label="Nome da medida">
+      <button id="btnRegistrar">Registrar dados</button>
+      <button class="sec" id="btnCSV" disabled>⬇ Baixar dados (CSV)</button>
+      <button class="sec" id="btnEnviar" disabled hidden>↗ Enviar dados</button>
+    </div>
+    <p class="dica" id="infoReg"><b>Para baixar ou enviar os dados, é preciso primeiro registrar a medida</b>, com o nome que ela vai levar no arquivo.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Medidas registradas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th class="esq">Medida</th><th>Atividade</th><th>Alunos, N</th><th>Reações, n</th><th>Tentativas</th><th>Tempo médio (s)</th><th>Desvio padrão (s)</th><th>Mediana (s)</th><th></th></tr></thead>
+        <tbody id="tbMedidas"></tbody>
+      </table>
+    </div>
+    <div id="blocoG" hidden>
+      <div class="acoes">
+        <label class="campo" for="grafG">Gráfico
+          <select id="grafG">
+            <option value="cmp">comparação das medidas</option>
+            <option value="roda">roda: t em função de n</option>
+          </select>
+        </label>
+        <label class="campo" for="modelo" id="lblMod">Modelo
+          <select id="modelo">
+            <option value="">nenhum</option>
+            <option value="prop">proporcional: t = τ·n</option>
+            <option value="afim" selected>afim: t = τ·n + b</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="cvG" style="margin-top:10px" aria-label="Gráfico das medidas registradas"></canvas>
+      <div class="resmodelo" id="resModelo"></div>
+    </div>
+    <div class="acoes">
+      <button class="sec" id="btnTodas" disabled>⬇ Baixar todas (CSV)</button>
+      <button class="sec" id="btnReiniciar">↺ Reiniciar tudo</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <details class="limites">
+      <summary>O modelo e seus limites</summary>
+      <ul>
+        <li>O tempo de reação é o intervalo entre o estímulo e o início da resposta. Nele cabem a detecção pelo ouvido, pelo olho ou pela pele, a condução pelos nervos, o processamento no cérebro e a contração do músculo. A maior parte é processamento, não condução.</li>
+        <li>O estímulo vem depois de uma espera aleatória, para que não seja possível adivinhar o instante. Um toque antes do estímulo, ou menos de 0,100 s depois dele, conta como antecipado: é rápido demais para ser uma reação. Essas tentativas são repetidas e não entram na média.</li>
+        <li>O tempo medido inclui atrasos do aparelho: o som demora a sair do alto-falante, a tela demora a mudar de cor, o motor demora a vibrar e o toque demora a ser percebido. Eles podem somar algumas dezenas de milissegundos e mudam de um celular para outro. O aplicativo desconta apenas o atraso do som que o navegador informa. Os outros ficam no resultado, que tende a ser um pouco maior que o tempo de reação real.</li>
+        <li>Por isso, comparações são mais confiáveis que valores absolutos, desde que feitas no mesmo aparelho: mão direita e esquerda, uma pessoa e outra, com e sem distração. Entre som, luz e vibração, os atrasos são diferentes e podem encobrir parte da diferença.</li>
+        <li>Fones de ouvido e caixas sem fio (Bluetooth) atrasam muito o som. Use o alto-falante do próprio aparelho.</li>
+        <li><b>Luz com escolha:</b> a diferença entre o tempo com escolha e o tempo só com a luz é uma estimativa do tempo gasto para reconhecer a cor e decidir. Toques no botão errado são contados à parte.</li>
+        <li><b>Roda, partida pelo bipe:</b> o primeiro aluno reage ao som, os seguintes ao aperto de mão, e o último, em vez de apertar, toca na tela. São n = N reações em sequência. Se todas durassem o mesmo tempo τ, o tempo total seria t = τ·n. O coeficiente linear b do modelo afim junta a diferença entre a primeira e a última reação e as demais, e os atrasos do aparelho.</li>
+        <li><b>Roda, partida pelo toque:</b> o primeiro aluno toca a tela e aperta a mão do colega ao mesmo tempo, e só os outros reagem: n = N − 1. Início e fim são toques na mesma tela, então o atraso do toque praticamente se cancela. É a partida mais adequada para medir τ.</li>
+        <li>Na roda, todos ouvem o bipe, mas só o primeiro pode reagir a ele. De olhos fechados, os outros esperam o aperto. Quem se antecipa reduz o tempo, e quem se distrai o aumenta.</li>
+        <li>O aumento de n reduz o peso relativo dos atrasos do aparelho e das diferenças entre alunos: o tempo por aluno fica mais bem determinado numa roda grande.</li>
+        <li><b>Régua:</b> solta do repouso, a régua cai d = ½·g·t² durante o tempo de reação, e t = √(2d/g), com g = 9,8 m/s². A resistência do ar é desprezada. Como t depende da raiz de d, um erro de 4 % na distância dá só 2 % no tempo. Não há atraso de aparelho, mas quem segura a régua não pode avisar nem hesitar.</li>
+        <li>A incerteza indicada é o desvio padrão da média, s/√n. O desvio padrão s mede quanto a mesma pessoa varia de uma tentativa para outra e não diminui com mais tentativas. A distribuição dos tempos costuma ter uma cauda para o lado dos tempos longos, e nesse caso a mediana representa melhor o tempo típico.</li>
+        <li>A distância v·t considera só o tempo de reação medido aqui, com a pessoa atenta e o dedo pronto. No trânsito, perceber o perigo, decidir e mover o pé até o freio leva bem mais tempo.</li>
+        <li>Este aplicativo é didático e não serve para avaliar a saúde nem a aptidão de ninguém.</li>
+      </ul>
+    </details>
+  </div>
+  </section>
+</div>
+
+<!-- tela da série: ocupa tudo, para que qualquer toque valha -->
+<div id="palco" hidden role="application" aria-label="Tela da medida">
+  <div class="topo"><span id="pCont"></span><button id="pSair">Encerrar</button></div>
+  <div class="meio"><div id="disco" hidden></div><div id="pNum"></div><div id="pTxt"></div></div>
+  <div class="pads" id="pads" hidden><div class="pad azul" data-cor="azul">azul</div><div class="pad laranja" data-cor="laranja">laranja</div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v,d=1) => isFinite(v) ? v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-', '−') : '—';
+const num = s => { const v = parseFloat(String(s).replace(',','.')); return isFinite(v) && v > 0 ? v : NaN; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const COR = {ink:'#1e2a36', muted:'#5c6b7a', grade:'#e4eaf0', borda:'#9aa7b3', modelo:'#2e7d32', fora:'#b8c2cc'};
+// valor com incerteza: um algarismo significativo na incerteza, valor arredondado na mesma casa
+function fmtInc(v, s){
+  if(!isFinite(v)) return '—';
+  if(!isFinite(s) || s <= 0) return fmt(v, 3);
+  let d = -Math.floor(Math.log10(s)), sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d);
+  if(sr*Math.pow(10,d) >= 9.5){ d -= 1; sr = Math.round(s*Math.pow(10,d))/Math.pow(10,d); }
+  const c = Math.max(d, 0);
+  return '(' + fmt(Math.round(v*Math.pow(10,d))/Math.pow(10,d), c) + ' ± ' + fmt(sr, c) + ')';
+}
+const passoR = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), r = x/p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10)*p; };
+const casas = p => Math.max(0, -Math.floor(Math.log10(p) + 1e-9) + (Math.abs(p/Math.pow(10, Math.floor(Math.log10(p))) - 2.5) < 1e-9 ? 1 : 0));
+function preparar(cv, razao){
+  // a tela do gráfico acompanha a largura disponível (texto legível também no celular)
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600;
+  const H = Math.round(Math.max(230, Math.min(W*razao, 340)));
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+// gráfico de pontos (com barras de incerteza) e curvas de modelo
+function dispersao(cv, o){
+  const {ctx, W, H} = preparar(cv, o.razao);
+  const L = 62, Rm = 14, T = 34, B = 42, pw = W-L-Rm, ph = H-T-B;
+  const px = passoR((o.xHi - o.xLo)/Math.max(3, Math.floor(pw/70))), xMin = Math.floor(o.xLo/px + 1e-9)*px, xMax = Math.ceil(o.xHi/px - 1e-9)*px;
+  const py = passoR((o.yHi - o.yLo)/Math.max(3, Math.floor(ph/40))), yMin = Math.floor(o.yLo/py + 1e-9)*py, yMax = Math.ceil(o.yHi/py - 1e-9)*py;
+  const X = v => L + (v - xMin)/(xMax - xMin)*pw, Y = v => T + ph*(yMax - v)/(yMax - yMin);
+  ctx.lineWidth = 1; ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted;
+  for(let v = yMin; v <= yMax + 1e-9*py; v += py){
+    ctx.strokeStyle = Math.abs(v) < 1e-12 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W-Rm, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, casas(py)), L-6, Y(v)+4);
+  }
+  for(let v = xMin; v <= xMax + 1e-9*px; v += px){
+    ctx.strokeStyle = Math.abs(v) < 1e-12 ? COR.borda : COR.grade;
+    ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmt(Math.abs(v) < 1e-12 ? 0 : v, casas(px)), X(v), T+ph+18);
+  }
+  ctx.strokeStyle = COR.borda; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, pw, ph);
+  ctx.fillStyle = COR.ink; ctx.font = '600 15px "Segoe UI", Arial'; ctx.textAlign = 'left'; ctx.fillText(o.titulo, L, 20);
+  ctx.font = '12px "Segoe UI", Arial'; ctx.fillStyle = COR.muted; ctx.textAlign = 'center'; ctx.fillText(o.eixoX, L + pw/2, H - 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  (o.curvas || []).forEach(c => {
+    ctx.strokeStyle = c.cor; ctx.lineWidth = 2; ctx.setLineDash(c.tracejado ? [7, 5] : []);
+    ctx.beginPath();
+    for(let k = 0; k <= 100; k++){ const x = xMin + (xMax - xMin)*k/100; k ? ctx.lineTo(X(x), Y(c.f(x))) : ctx.moveTo(X(x), Y(c.f(x))); }
+    ctx.stroke(); ctx.setLineDash([]);
+    if(c.rot){ ctx.font = '600 12px "Segoe UI", Arial'; ctx.fillStyle = c.cor; ctx.textAlign = 'right'; ctx.fillText(c.rot, W - Rm - 6, Y(c.f(xMax)) - 6); }
+  });
+  o.pontos.forEach(p => {
+    const x = X(p.x), y = Y(p.y);
+    ctx.strokeStyle = p.cor; ctx.lineWidth = 1.5; ctx.beginPath();
+    if(isFinite(p.sy) && p.sy > 0){ const a = Y(p.y - p.sy), b = Y(p.y + p.sy); ctx.moveTo(x, a); ctx.lineTo(x, b); ctx.moveTo(x - 4, a); ctx.lineTo(x + 4, a); ctx.moveTo(x - 4, b); ctx.lineTo(x + 4, b); }
+    if(isFinite(p.sx) && p.sx > 0){ const a = X(p.x - p.sx), b = X(p.x + p.sx); ctx.moveTo(a, y); ctx.lineTo(b, y); }
+    ctx.stroke();
+    ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2*Math.PI); ctx.fill();
+  });
+  ctx.restore();
+  return {X, Y};
+}
+const CHAVE = 'simfis_analise_reacao_v1';
+const G = 9.8, T_MIN = 0.1;                   // g (m/s²); menor tempo aceito como reação (s)
+const ATIV = {
+  som:     {nome: 'Som',                cor: '#1565c0'},
+  luz:     {nome: 'Luz',                cor: '#c77700'},
+  vibra:   {nome: 'Vibração',           cor: '#6a3fa0'},
+  escolha: {nome: 'Luz com escolha',    cor: '#b71c1c'},
+  roda:    {nome: 'Roda',               cor: '#00796b'},
+  regua:   {nome: 'Régua',              cor: '#4a6782'}
+};
+const temVibra = typeof navigator.vibrate === 'function' && window.matchMedia('(pointer:coarse)').matches;
+let ativ = null, partida = 'bipe';
+let cur = null;           // medida atual: {ativ, partida, alunos, atraso, tent:[{r, t, espera, d, inc}]}
+let registrada = null;    // cópia da medida atual já registrada (libera o arquivo)
+let medidas = [];
+try{ medidas = JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ medidas = []; }
+const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(medidas)); }catch(e){} };
+
+function status(t, cls){ const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+const nomeAtiv = m => m.ativ === 'roda' ? `Roda (partida pelo ${m.partida})` : ATIV[m.ativ].nome;
+const nReacoes = m => m.ativ !== 'roda' ? 1 : (m.partida === 'toque' ? m.alunos - 1 : m.alunos);
+
+// ================= estatística =================
+function estat(m){
+  const ts = m.tent.filter(x => x.r === 'valida' && x.inc).map(x => x.t), n = ts.length;
+  if(!n) return null;
+  const o = ts.slice().sort((a, b) => a - b), med = ts.reduce((s, v) => s + v, 0)/n;
+  const dp = n > 1 ? Math.sqrt(ts.reduce((s, v) => s + (v - med)**2, 0)/(n - 1)) : NaN;
+  return {n, ts, med, dp, ep: dp/Math.sqrt(n), mdn: n % 2 ? o[(n - 1)/2] : (o[n/2 - 1] + o[n/2])/2, min: o[0], max: o[n - 1]};
+}
+const conta = (m, r) => m.tent.filter(x => x.r === r).length;
+
+// ================= som =================
+let ctx = null;
+function ligaSom(){
+  if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return false; ctx = new C({latencyHint: 'interactive'}); }
+  if(ctx.state !== 'running') ctx.resume();
+  return true;
+}
+// bipe programado no relógio do áudio, para o instante T (s)
+function bipe(T){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = 1000; o.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(0.9, T + 0.002);
+  g.gain.setValueAtTime(0.9, T + 0.15); g.gain.linearRampToValueAtTime(0, T + 0.17);
+  o.start(T); o.stop(T + 0.18);
+  return o;
+}
+// instante em que o som programado para T sai do alto-falante, no relógio dos toques (ms), e o atraso de saída (s)
+function saidaDoSom(T){
+  const agora = performance.now(), semAtraso = agora + (T - ctx.currentTime)*1000;
+  let atraso = ctx.outputLatency || ctx.baseLatency || 0;
+  if(ctx.getOutputTimestamp){
+    const s = ctx.getOutputTimestamp();
+    if(s && s.performanceTime > 0 && s.contextTime > 0){
+      const a = (s.performanceTime + (T - s.contextTime)*1000 - semAtraso)/1000;
+      if(a > 0.002 && a < 0.8) atraso = a;
+    }
+  }
+  return {ms: semAtraso + atraso*1000, atraso};
+}
+
+// ================= série de tentativas =================
+let S = null;      // série em curso
+const sorteia = (a, b) => a + Math.random()*(b - a);
+const config = () => ({ativ, partida: ativ === 'roda' ? partida : null, alunos: ativ === 'roda' ? parseInt($('alunos').value, 10) : null});
+const mesma = (a, b) => a && b && a.ativ === b.ativ && a.partida === b.partida && a.alunos === b.alunos;
+const novaMedida = c => Object.assign({atraso: null, tent: []}, c);
+
+let confTroca = null;
+// deixa pronta a medida que vai receber as tentativas; false = falta algo ou falta confirmar
+function preparaMedida(botao){
+  if(!ativ){ irParaAba('montagem'); return false; }
+  const c = config();
+  if(ativ === 'roda' && !(c.alunos >= 2 && c.alunos <= 200)){ status('Informe o número de alunos na roda (pelo menos 2).', 'erro'); $('alunos').focus(); return false; }
+  if(cur && cur.tent.length && !registrada && !mesma(cur, c)){
+    if(!confTroca){
+      status(`Há dados não registrados (${nomeAtiv(cur)}). Registre-os na aba Análise ou toque de novo para descartá-los.`, 'erro');
+      confTroca = setTimeout(() => { confTroca = null; }, 6000);
+      return false;
+    }
+  }
+  clearTimeout(confTroca); confTroca = null;
+  if(!cur || registrada || !mesma(cur, c)){ cur = novaMedida(c); liberaArquivo(null); $('nome').value = ''; }
+  return true;
+}
+async function iniciar(){
+  if(ativ === 'regua'){ acrescentaQueda(); return; }
+  if(ativ === 'vibra' && !temVibra){ status('Este aparelho ou navegador não permite que a página acione a vibração.', 'erro'); return; }
+  if(!preparaMedida()) return;
+  const usaSom = ativ === 'som' || (ativ === 'roda' && partida === 'bipe');
+  if(usaSom && !ligaSom()){ status('Este navegador não consegue emitir o bipe.', 'erro'); return; }
+  S = {alvo: conta(cur, 'valida') + (+$('nTent').value), fase: '', usaSom, timers: [], wake: null};
+  $('palco').hidden = false; document.body.style.overflow = 'hidden';
+  if(document.activeElement) document.activeElement.blur();
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if(S) S.wake = w; else w.release(); }).catch(() => {}); }catch(e){}
+  S.ini = conta(cur, 'valida');
+  if(ativ === 'roda') prontidao(); else tela('inicio', '', INSTR[ativ] + ' Toque na tela para começar.');
+}
+const INSTR = {
+  som: 'Toque na tela assim que ouvir o bipe.',
+  luz: 'Toque na tela assim que ela mudar de cor.',
+  vibra: 'Segure o celular e toque na tela assim que ele vibrar.',
+  escolha: 'Quando o círculo acender, toque no botão da mesma cor.'
+};
+const depois = (f, s) => { const id = setTimeout(f, s*1000); S.timers.push(id); return id; };
+const limpaTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; if(S.osc){ try{ S.osc.stop(); }catch(e){} S.osc = null; } if(cur.ativ === 'vibra' && navigator.vibrate) navigator.vibrate(0); };
+function tela(fase, num, txt){
+  S.fase = fase; $('pNum').textContent = num; $('pTxt').textContent = txt;
+  const feitas = conta(cur, 'valida') - S.ini, tot = S.alvo - S.ini;
+  $('pCont').textContent = `Tentativa ${Math.min(feitas + 1, tot)} de ${tot}`;
+  $('palco').classList.remove('aceso');
+  $('disco').hidden = $('pads').hidden = cur.ativ !== 'escolha';
+  $('disco').className = '';
+}
+function prontidao(extra){
+  const ini = extra || '';
+  if(cur.partida === 'toque') tela('partida', ini, 'De olhos fechados, todos de mãos dadas. O primeiro aluno toca a tela e, no mesmo instante, aperta a mão do colega.');
+  else tela('inicio', ini, 'De olhos fechados, todos de mãos dadas. Toque na tela para armar: o bipe vem depois de alguns segundos.');
+}
+function armar(){
+  limpaTimers();
+  const a = cur.ativ, esp = a === 'roda' ? sorteia(3, 7) : sorteia(1.5, 5);
+  tela('espera', '', a === 'roda' ? 'Atenção ao bipe…' : 'Espere…');
+  S.espera = esp; S.tEst = null; S.cor = null; S.T = null;
+  if(S.usaSom){
+    if(ctx.state !== 'running') ctx.resume();
+    S.T = ctx.currentTime + esp; S.osc = bipe(S.T);
+  } else depois(() => {
+    if(a === 'vibra'){ navigator.vibrate(200); S.tEst = performance.now(); return; }
+    if(a === 'escolha') S.cor = Math.random() < 0.5 ? 'azul' : 'laranja';
+    // a cor é trocada num quadro e aparece na tela perto do quadro seguinte: o tempo conta a partir dele
+    requestAnimationFrame(() => {
+      if(!S || S.fase !== 'espera') return;
+      if(a === 'luz'){ $('palco').classList.add('aceso'); $('pTxt').textContent = ''; } else { $('disco').className = S.cor; $('pTxt').textContent = '\u00a0'; }
+      requestAnimationFrame(ts => { if(S) S.tEst = ts; });
+    });
+  }, esp);
+  const limite = a === 'roda' ? 5 + 1.0*cur.alunos : 3;
+  depois(() => resultado('sem_resposta', NaN), esp + limite);
+}
+function resultado(r, t){
+  const roda = cur.ativ === 'roda', atual = cur;
+  limpaTimers();
+  cur.tent.push({r, t: isFinite(t) ? +t.toFixed(4) : null, espera: cur.partida === 'toque' ? null : +S.espera.toFixed(2), d: null, inc: r === 'valida'});
+  aoMudar();
+  const acabou = conta(cur, 'valida') >= S.alvo;
+  const num = r === 'valida' ? fmt(t, 3) + ' s' : '';
+  const txt = {valida: '', antecipada: 'Antecipou! Espere o estímulo. Esta tentativa não conta.', cor_errada: 'Cor errada. Esta tentativa não entra na média.', sem_resposta: 'Sem resposta. Esta tentativa não conta.'}[r];
+  if(acabou){
+    tela('fim', num, 'Série concluída.');
+    $('pCont').textContent = '';
+    depois(() => encerrar(), 1.8);
+  } else if(roda){
+    prontidao(num || txt); if(!num){ $('pNum').textContent = ''; $('pTxt').textContent = txt + ' ' + $('pTxt').textContent; }
+    S.trava = performance.now() + 700;     // evita que um toque repetido arme a rodada seguinte
+  } else {
+    tela('mostra', num, txt || 'Prepare-se…');
+    depois(() => { if(S && cur === atual) armar(); }, r === 'valida' ? 1.4 : 2.2);
+  }
+}
+function encerrar(){
+  if(!S) return;
+  limpaTimers();
+  if(S.wake){ try{ S.wake.release(); }catch(e){} }
+  S = null;
+  $('palco').hidden = true; $('palco').classList.remove('aceso'); document.body.style.overflow = '';
+  const n = conta(cur, 'valida');
+  if(n) status(`${n} ${n === 1 ? 'tentativa válida' : 'tentativas válidas'}. Veja a análise ou continue a série.`, 'ok');
+  else status('Nenhuma tentativa válida ainda.');
+  aoMudar();
+}
+// instante do toque no relógio de performance.now(): o do próprio evento, quando coerente
+function instante(e){ const a = performance.now(); return e.timeStamp > 0 && Math.abs(a - e.timeStamp) < 1000 ? e.timeStamp : a; }
+function toque(e, cor){
+  if(!S) return;
+  const ms = instante(e);
+  if(S.trava && performance.now() < S.trava) return;
+  switch(S.fase){
+    case 'inicio': S.trava = 0; armar(); break;
+    case 'partida':
+      S.trava = 0; S.tEst = ms; tela('contando', '', 'Contando… O último aluno toca a tela ao sentir o aperto.');
+      depois(() => resultado('sem_resposta', NaN), 5 + cur.alunos); break;
+    case 'contando': { const t = (ms - S.tEst)/1000; if(t >= T_MIN) resultado('valida', t); break; }
+    case 'espera': {
+      if(cur.ativ === 'escolha' && !cor && S.tEst !== null) return;      // fora dos botões
+      let est = S.tEst;
+      if(S.usaSom){ const s = saidaDoSom(S.T); est = s.ms; if(ms - est > T_MIN*1000) cur.atraso = +(s.atraso*1000).toFixed(1); }
+      const t = est === null ? -1 : (ms - est)/1000;
+      if(t < T_MIN) resultado('antecipada', NaN);
+      else resultado(cur.ativ === 'escolha' && cor !== S.cor ? 'cor_errada' : 'valida', t);
+    }
+  }
+}
+$('palco').addEventListener('pointerdown', e => {
+  if(e.target.id === 'pSair') return;
+  e.preventDefault();
+  const p = e.target.closest('.pad');
+  toque(e, p ? p.dataset.cor : null);
+});
+$('palco').addEventListener('contextmenu', e => e.preventDefault());
+$('pSair').onclick = encerrar;
+document.addEventListener('keydown', e => {
+  if(!S) return;
+  if(e.key === 'Escape'){ encerrar(); return; }
+  if(e.repeat) return;
+  const cor = e.key === 'ArrowLeft' ? 'azul' : e.key === 'ArrowRight' ? 'laranja' : null;
+  if(cor || e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toque(e, cor); }
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden && S) encerrar(); });
+
+// régua: cada distância de queda vira um tempo
+function acrescentaQueda(){
+  const d = num($('dist').value);
+  if(!isFinite(d) || d > 200){ status('Digite a distância de queda em centímetros.', 'erro'); $('dist').focus(); return; }
+  if(!preparaMedida()) return;
+  const t = Math.sqrt(2*d/100/G);
+  cur.tent.push({r: 'valida', t: +t.toFixed(4), espera: null, d, inc: true});
+  $('dist').value = ''; $('dist').focus();
+  status(`d = ${fmt(d, 1)} cm. ${cur.tent.length} ${cur.tent.length === 1 ? 'queda' : 'quedas'} nesta medida.`, 'ok');
+  aoMudar();
+}
+function descartar(){
+  cur = null; liberaArquivo(null); $('nome').value = ''; status(FRASE()); aoMudar();
+}
+const FRASE = () => !ativ ? '' : ativ === 'regua' ? 'Digite a distância de cada queda e toque em Acrescentar.' : 'Toque em Iniciar. A tela inteira vira o botão do cronômetro.';
+
+// ================= mostrar =================
+function aoMudar(){
+  const tem = !!(cur && cur.tent.length), e = tem ? estat(cur) : null;
+  $('btnDescartar').disabled = !tem;
+  $('irAnalise').hidden = !e;
+  $('painelAnalise').hidden = !(tem && cur.tent.some(x => x.r === 'valida')); $('semDados').hidden = !$('painelAnalise').hidden;
+  const ult = tem ? cur.tent.filter(x => x.r === 'valida').slice(-1)[0] : null;
+  $('relogio').textContent = ult ? fmt(ult.t, 3) + ' s' : '—';
+  rotuloIniciar(); desenhaVivo();
+  if(!$('painelAnalise').hidden) mostrarAnalise();
+}
+function rotuloIniciar(){
+  const b = $('btnIniciar');
+  if(ativ === 'regua') b.textContent = '+ Acrescentar queda';
+  else b.textContent = cur && cur.tent.length && !registrada && mesma(cur, config()) ? '● Continuar série' : '● Iniciar série';
+}
+function grafTentativas(cv, m, vivo){
+  const v = m.tent.filter(x => x.r === 'valida'), e = estat(m), curvas = [];
+  if(e){
+    curvas.push({f: () => e.med, cor: COR.modelo});
+    if(isFinite(e.dp) && e.dp > 0) curvas.push({f: () => e.med + e.dp, cor: COR.modelo, tracejado: true}, {f: () => e.med - e.dp, cor: COR.modelo, tracejado: true});
+  }
+  const mx = v.length ? Math.max(...v.map(x => x.t)) : 0.4;
+  return dispersao(cv, {titulo: 'Tempo de cada tentativa, t (s)', eixoX: 'Tentativa', razao: vivo ? 0.34 : 0.55,
+    pontos: v.map((x, i) => ({x: i + 1, y: x.t, cor: x.inc ? ATIV[m.ativ].cor : COR.fora})), curvas,
+    xLo: 0, xHi: Math.max(5, v.length + 0.5), yLo: 0, yHi: Math.max(mx, e && isFinite(e.dp) ? e.med + e.dp : 0)*1.08});
+}
+function desenhaVivo(){
+  const cv = $('cvVivo'), tem = !!(cur && cur.tent.some(x => x.r === 'valida'));
+  cv.hidden = !tem;
+  if(tem && !$('aba-medida').hidden) grafTentativas(cv, cur, true);
+}
+function histograma(cv, m){
+  const {ctx: c, W, H} = preparar(cv, 0.55), e = estat(m);
+  const L = 44, Rm = 14, T = 34, B = 42, pw = W - L - Rm, ph = H - T - B;
+  const texto = (t, x, y, al, cor, f) => { c.textAlign = al; c.fillStyle = cor; c.font = f || '12px "Segoe UI", Arial'; c.fillText(t, x, y); };
+  texto('Distribuição dos tempos', L, 20, 'left', COR.ink, '600 15px "Segoe UI", Arial');
+  if(!e) return;
+  const larg = Math.max(0.02, passoR((e.max - e.min)/8 || 0.02));
+  let k0 = Math.floor(e.min/larg + 1e-9) - 1, k1 = Math.floor(e.max/larg + 1e-9) + 2;
+  while(k1 - k0 < 7){ if(k0 > 0) k0--; k1++; }
+  const n = new Array(k1 - k0).fill(0); e.ts.forEach(t => n[Math.floor(t/larg + 1e-9) - k0]++);
+  const hi = Math.max(...n), py = Math.max(1, passoR(hi/4)), yM = Math.ceil(hi/py)*py;
+  const X = v => L + (v/larg - k0)/(k1 - k0)*pw, Y = v => T + ph*(1 - v/yM);
+  c.lineWidth = 1;
+  for(let v = 0; v <= yM + 1e-9; v += py){ c.strokeStyle = COR.grade; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - Rm, Y(v)); c.stroke(); texto(fmt(v, casas(py)), L - 6, Y(v) + 4, 'right', COR.muted); }
+  c.fillStyle = ATIV[m.ativ].cor;
+  n.forEach((q, i) => { if(q) c.fillRect(X((k0 + i)*larg) + 1, Y(q), pw/(k1 - k0) - 2, Y(0) - Y(q)); });
+  const cada = Math.ceil((k1 - k0)*46/pw);
+  for(let k = k0; k <= k1; k++) if((k - k0) % cada === 0) texto(fmt(k*larg, casas(larg)), X(k*larg), T + ph + 18, 'center', COR.muted);
+  c.strokeStyle = COR.borda; c.lineWidth = 1.5; c.strokeRect(L, T, pw, ph);
+  c.strokeStyle = COR.modelo; c.lineWidth = 2; c.beginPath(); c.moveTo(X(e.med), T); c.lineTo(X(e.med), T + ph); c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round'; c.font = '600 12px "Segoe UI", Arial'; c.textAlign = X(e.med) > W - 70 ? 'right' : 'left';
+  c.strokeText('média', X(e.med) + (X(e.med) > W - 70 ? -6 : 6), T + 14);
+  texto('média', X(e.med) + (X(e.med) > W - 70 ? -6 : 6), T + 14, X(e.med) > W - 70 ? 'right' : 'left', COR.modelo, '600 12px "Segoe UI", Arial');
+  texto(`Tempo, t (s), em faixas de ${fmt(larg, casas(larg))} s`, L + pw/2, H - 8, 'center', COR.muted);
+}
+let geoT = null;
+function mostrarAnalise(){
+  const m = cur, e = estat(m), roda = m.ativ === 'roda', u = v => v + ' s';
+  $('rAtiv').textContent = '· ' + nomeAtiv(m) + (roda ? `, N = ${m.alunos} alunos, n = ${nReacoes(m)} ${nReacoes(m) === 1 ? 'reação' : 'reações'}` : '');
+  $('lMed').textContent = roda ? 'Tempo médio da roda, t' : 'Tempo de reação médio';
+  $('rN').textContent = e ? String(e.n) : '0';
+  $('rMed').textContent = e ? u(fmtInc(e.med, e.ep)) : '—';
+  $('rDp').textContent = e && isFinite(e.dp) ? u(fmt(e.dp, 3)) : '—';
+  $('rMdn').textContent = e ? u(fmt(e.mdn, 3)) : '—';
+  $('rMm').textContent = e ? `${fmt(e.min, 3)} → ${fmt(e.max, 3)} s` : '—';
+  $('cInv').hidden = m.ativ === 'regua' || m.partida === 'toque';
+  const er = conta(m, 'cor_errada'), an = conta(m, 'antecipada');
+  $('lInv').textContent = m.ativ === 'escolha' ? 'Antecipados · cor errada' : 'Toques antecipados';
+  $('rInv').textContent = m.ativ === 'escolha' ? `${an} · ${er}` : String(an);
+  $('cPor').hidden = !roda;
+  if(roda) $('rPor').textContent = e ? u(fmtInc(e.med/nReacoes(m), e.ep/nReacoes(m))) : '—';
+  $('cDist').hidden = $('blocoVel').hidden = roda;
+  const v = num($('vel').value);
+  $('rDist').textContent = e && isFinite(v) ? fmt(v/3.6*e.med, 1) + ' m' : '—';
+  const inf = [];
+  if(m.atraso !== null) inf.push(`Atraso de saída do som informado pelo navegador, já descontado: ${fmt(m.atraso, 0)} ms.` + (m.atraso > 120 ? ' É um valor alto: confira se há um fone ou uma caixa sem fio conectados.' : ''));
+  if(m.ativ === 'regua') inf.push('Cada tempo vem de t = √(2d/g), com g = 9,8 m/s².');
+  if(e && e.n < 5) inf.push('Com menos de 5 tentativas, a média ainda é pouco segura.');
+  if(roda) inf.push('Registre rodas de tamanhos diferentes: o gráfico das medidas registradas dá o tempo por aluno.');
+  $('info').textContent = inf.join(' ');
+  if($('aba-analise').hidden) return;
+  geoT = grafTentativas($('cvT'), m); histograma($('cvH'), m);
+}
+$('cvT').addEventListener('click', ev => {
+  if(!geoT || !cur) return;
+  const r = $('cvT').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const v = cur.tent.filter(q => q.r === 'valida'); let k = -1, dm = 26;
+  v.forEach((q, i) => { const d = Math.hypot(geoT.X(i + 1) - x, geoT.Y(q.t) - y); if(d < dm){ dm = d; k = i; } });
+  if(k < 0) return;
+  v[k].inc = !v[k].inc;
+  if(registrada){ liberaArquivo(null); $('infoReg').textContent = 'A análise mudou. Registre de novo para guardar esta versão.'; }
+  aoMudar();
+});
+
+// ================= medidas registradas =================
+function registrar(){
+  if(!cur || !estat(cur)){ $('infoReg').textContent = 'Não há tentativas incluídas na análise.'; return; }
+  const nome = $('nome').value.trim().replace(/[\r\n]+/g, ' ') || ('Medida ' + (medidas.length + 1));
+  const m = JSON.parse(JSON.stringify(cur)); m.nome = nome;
+  medidas.push(m); salvar(); graficoDe(m); listar(); liberaArquivo(m); $('nome').value = '';
+  $('infoReg').textContent = `Medida “${nome}” registrada. Os dados já podem ser baixados ou enviados.`;
+  status('Medida registrada.', 'ok'); rotuloIniciar();
+}
+const graficoDe = m => { $('grafG').value = m.ativ === 'roda' ? 'roda' : 'cmp'; };
+function ajustar(tipo, xs, ys){
+  const n = xs.length, soma = f => xs.reduce((s, x, i) => s + f(x, ys[i]), 0);
+  if(tipo === 'prop'){
+    if(n < 2) return null;
+    const sxx = soma(x => x*x), A = soma((x, y) => x*y)/sxx;
+    return {A, B: 0, sA: Math.sqrt(soma((x, y) => (y - A*x)**2)/(n - 1)/sxx)};
+  }
+  const xm = soma(x => x)/n, ym = soma((x, y) => y)/n, sxx = soma(x => (x - xm)**2);
+  if(new Set(xs).size < 3) return null;
+  const A = soma((x, y) => (x - xm)*(y - ym))/sxx, B = ym - A*xm, s2 = soma((x, y) => (y - A*x - B)**2)/(n - 2);
+  return {A, B, sA: Math.sqrt(s2/sxx), sB: Math.sqrt(s2*(1/n + xm*xm/sxx))};
+}
+function comparacao(cv, ms){
+  // uma linha por medida: nome à esquerda, média ± desvio padrão da média
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, lin = 28, T = 34, B = 42, H = T + B + lin*ms.length;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cv.style.height = H + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const L = Math.round(Math.min(230, W*0.36)), Rm = 16, pw = W - L - Rm, ph = lin*ms.length;
+  const es = ms.map(estat), hi = Math.max(...es.map(e => e.med + (e.ep || 0)))*1.05, px = passoR(hi/Math.max(3, Math.floor(pw/70))), xM = Math.ceil(hi/px)*px;
+  const X = v => L + v/xM*pw;
+  c.font = '12px "Segoe UI", Arial';
+  for(let v = 0; v <= xM + 1e-9; v += px){ c.strokeStyle = COR.grade; c.lineWidth = 1; c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), T + ph); c.stroke(); c.textAlign = 'center'; c.fillStyle = COR.muted; c.fillText(fmt(v, casas(px)), X(v), T + ph + 18); }
+  c.strokeStyle = COR.borda; c.lineWidth = 1.5; c.strokeRect(L, T, pw, ph);
+  c.fillText('Tempo de reação médio, t (s)', L + pw/2, H - 8);
+  c.textAlign = 'left'; c.fillStyle = COR.ink; c.font = '600 15px "Segoe UI", Arial'; c.fillText('Comparação das medidas', 0, 20);
+  ms.forEach((m, i) => {
+    const y = T + lin*(i + 0.5), e = es[i], cor = ATIV[m.ativ].cor;
+    c.font = '13px "Segoe UI", Arial'; c.textAlign = 'right'; c.fillStyle = cor;
+    let s = m.nome; while(s.length > 1 && c.measureText(s).width > L - 12) s = s.replace(/…$/, '').slice(0, -1) + '…';
+    c.fillText(s, L - 8, y + 4);
+    c.strokeStyle = c.fillStyle = cor; c.lineWidth = 1.5;
+    if(isFinite(e.ep)){ const a = X(e.med - e.ep), b = X(e.med + e.ep); c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.moveTo(a, y - 5); c.lineTo(a, y + 5); c.moveTo(b, y - 5); c.lineTo(b, y + 5); c.stroke(); }
+    c.beginPath(); c.arc(X(e.med), y, 4.5, 0, 2*Math.PI); c.fill();
+  });
+}
+function desenharMedidas(){
+  const val = medidas.filter(estat), ind = val.filter(m => m.ativ !== 'roda'), rod = val.filter(m => m.ativ === 'roda');
+  $('blocoG').hidden = !val.length;
+  if(!val.length) return;
+  if(!ind.length) $('grafG').value = 'roda'; else if(!rod.length) $('grafG').value = 'cmp';
+  $('grafG').options[0].disabled = !ind.length; $('grafG').options[1].disabled = !rod.length;
+  const g = $('grafG').value, r = $('resModelo');
+  $('lblMod').hidden = g !== 'roda';
+  if($('aba-analise').hidden) return;
+  if(g === 'cmp'){
+    comparacao($('cvG'), ind);
+    const med = {}, linhas = [];
+    Object.keys(ATIV).forEach(a => {
+      const v = ind.filter(m => m.ativ === a).map(m => estat(m).med); if(!v.length) return;
+      const x = v.reduce((s, q) => s + q, 0)/v.length, dp = v.length > 1 ? Math.sqrt(v.reduce((s, q) => s + (q - x)**2, 0)/(v.length - 1)/v.length) : estat(ind.find(m => m.ativ === a)).ep;
+      med[a] = x; linhas.push(`<span class="dot" style="background:${ATIV[a].cor}"></span>${ATIV[a].nome}: ${v.length > 1 ? `média de ${v.length} medidas, ` : ''}<b>${fmtInc(x, dp)} s</b>`);
+    });
+    const dif = (a, b, t) => { if(med[a] && med[b]){ const d = (med[a] - med[b])*1000; linhas.push(`${t} ${fmt(d, 0)} ms.`); } };
+    dif('luz', 'som', 'Diferença entre luz e som:'); dif('escolha', 'luz', 'Diferença entre luz com escolha e luz (tempo para reconhecer a cor e decidir):');
+    r.innerHTML = linhas.join('<br>');
+    return;
+  }
+  const xs = rod.map(nReacoes), es = rod.map(estat), ys = es.map(e => e.med), tipo = $('modelo').value, mod = tipo ? ajustar(tipo, xs, ys) : null;
+  dispersao($('cvG'), {titulo: 'Tempo da roda, t (s)', eixoX: 'Número de reações em sequência, n', razao: 0.4,
+    pontos: rod.map((m, i) => ({x: xs[i], y: ys[i], sy: es[i].ep, cor: m.partida === 'toque' ? '#6a3fa0' : ATIV.roda.cor})),
+    curvas: mod ? [{f: x => mod.A*x + mod.B, cor: COR.modelo}] : [], xLo: 0, xHi: Math.max(4, ...xs)*1.08, yLo: Math.min(0, mod ? mod.B : 0), yHi: Math.max(...ys)*1.1});
+  let h = new Set(rod.map(m => m.partida)).size > 1 ? `<span class="dot" style="background:${ATIV.roda.cor}"></span>partida pelo bipe (n = N) &nbsp; <span class="dot" style="background:#6a3fa0"></span>partida pelo toque (n = N − 1)<br>` : '';
+  if(tipo && !mod) h += tipo === 'afim' ? 'O modelo afim exige rodas de pelo menos três tamanhos diferentes. Com dois, use o modelo proporcional.' : 'O modelo proporcional exige pelo menos duas medidas.';
+  else if(mod) h += tipo === 'prop' ? `Modelo proporcional: t = τ·n, com τ = <b>${fmtInc(mod.A, mod.sA)} s</b> por aluno.`
+    : `Modelo afim: t = τ·n + b, com τ = <b>${fmtInc(mod.A, mod.sA)} s</b> por aluno (inclinação) e b = ${fmtInc(mod.B, mod.sB)} s.`;
+  r.innerHTML = h;
+}
+function listar(){
+  $('tbMedidas').innerHTML = medidas.length ? medidas.map((m, i) => { const e = estat(m);
+    return `<tr><td class="esq">${esc(m.nome)}</td><td>${nomeAtiv(m)}</td><td>${m.ativ === 'roda' ? m.alunos : '—'}</td><td>${nReacoes(m)}</td><td>${e ? e.n : 0}</td><td>${e ? fmtInc(e.med, e.ep) : '—'}</td><td>${e ? fmt(e.dp, 3) : '—'}</td><td>${e ? fmt(e.mdn, 3) : '—'}</td><td><button class="rm" data-rm="${i}">remover</button></td></tr>`; }).join('')
+    : '<tr><td colspan="9" class="vazio">Nenhuma medida registrada.</td></tr>';
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { medidas.splice(+b.dataset.rm, 1); salvar(); listar(); });
+  $('btnTodas').disabled = !medidas.length;
+  desenharMedidas();
+}
+
+// ================= arquivo de dados: baixar, enviar e importar =================
+function liberaArquivo(m){ registrada = m; $('btnCSV').disabled = $('btnEnviar').disabled = m === null; }
+const nomeArquivo = s => {
+  const base = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ºª°]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 50);
+  return 'expfis_reacao' + (base ? '_' + base : '') + '.csv';
+};
+function bloco(m){
+  const vg = v => v === null || v === undefined || !isFinite(v) ? '' : String(v).replace('.', ',');
+  const l = ['# Expfis — Análise do tempo de reação', '# medida: ' + m.nome, '# atividade: ' + m.ativ];
+  if(m.ativ === 'roda') l.push('# partida: ' + m.partida, '# alunos: ' + m.alunos);
+  if(m.atraso !== null) l.push('# atraso_som_ms: ' + vg(m.atraso));
+  l.push('tentativa;resultado;espera_s;distancia_cm;tempo_s;incluida');
+  m.tent.forEach((x, i) => l.push([i + 1, x.r, vg(x.espera), vg(x.d), vg(x.t), x.inc ? 'sim' : 'nao'].join(';')));
+  return l.join('\n');
+}
+const arquivo = (ms, nome) => new File(['\ufeff' + ms.map(bloco).join('\n\n') + '\n'], nomeArquivo(nome), {type: 'text/csv'});
+function baixar(f){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function enviar(){
+  if(!registrada) return;
+  const f = arquivo([registrada], registrada.nome);
+  try{ await navigator.share({files: [f], title: f.name}); }catch(e){ if(!(e && e.name === 'AbortError')) baixar(f); }
+}
+$('btnEnviar').hidden = !(() => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type: 'text/csv'})]})); }catch(e){ return false; } })();
+// um arquivo pode trazer várias medidas: cada "# medida:" começa uma
+function lerCSV(texto){
+  const out = []; let m = null;
+  const nm = s => { const v = parseFloat(String(s === undefined ? '' : s).replace(',', '.')); return isFinite(v) ? v : null; };
+  texto.replace(/\r/g, '').replace(/^\ufeff/, '').split('\n').forEach(l => {
+    const c = l.match(/^\s*#\s*([a-z_]+)\s*:\s*(.*)$/i);
+    if(c){
+      const k = c[1].toLowerCase(), v = c[2].replace(/;+\s*$/, '').trim();
+      if(k === 'medida'){ m = {nome: v, ativ: null, partida: null, alunos: null, atraso: null, tent: []}; out.push(m); }
+      else if(m && k === 'atividade') m.ativ = v; else if(m && k === 'partida') m.partida = v;
+      else if(m && k === 'alunos') m.alunos = parseInt(v, 10); else if(m && k === 'atraso_som_ms') m.atraso = nm(v);
+      return;
+    }
+    const p = l.split(';').map(s => s.trim().replace(/^"|"$/g, ''));
+    if(!m || !/^\d+$/.test(p[0]) || !/^(valida|antecipada|cor_errada|sem_resposta)$/.test(p[1])) return;
+    const t = nm(p[4]); if(p[1] === 'valida' && !(t > 0)) return;
+    m.tent.push({r: p[1], t, espera: nm(p[2]), d: nm(p[3]), inc: p[1] === 'valida' && p[5] !== 'nao'});
+  });
+  const ok = out.filter(q => Object.prototype.hasOwnProperty.call(ATIV, q.ativ) && estat(q) && (q.ativ !== 'roda' || (q.alunos >= 2 && /^(bipe|toque)$/.test(q.partida))));
+  if(!ok.length) throw new Error('sem medidas');
+  return ok;
+}
+async function importar(lista){
+  const arqs = Array.from(lista || []), lidas = [], falhas = [];
+  for(const f of arqs){ try{ lidas.push(...lerCSV(await f.text())); }catch(e){ falhas.push(f.name); } }
+  $('arquivo').value = '';
+  const fim = falhas.length ? ` Não foi possível ler: ${falhas.join(', ')}. Use os arquivos baixados por este aplicativo.` : '';
+  if(!lidas.length){ if(arqs.length) status(fim.trim(), 'erro'); return; }
+  if(lidas.length === 1 && !(cur && cur.tent.length && !registrada)){
+    const {nome, ...m} = lidas[0]; cur = m; liberaArquivo(null); $('nome').value = nome;
+    $('infoReg').textContent = 'Arquivo lido. Toque em Registrar dados para incluí-lo nas medidas registradas.';
+    status('Arquivo lido.' + fim, falhas.length ? 'erro' : 'ok');
+  } else {
+    medidas.push(...lidas); salvar(); graficoDe(lidas[lidas.length - 1]); listar();
+    status(`${lidas.length} ${lidas.length === 1 ? 'medida importada e registrada' : 'medidas importadas e registradas'}.` + fim, falhas.length ? 'erro' : 'ok');
+  }
+  aoMudar(); if(!falhas.length) irParaAba('analise');
+}
+
+// ================= diagramas da montagem =================
+const SETA = '<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker></defs>';
+const svg = (vb, rot, corpo) => `<svg class="fig-mont" viewBox="${vb}" role="img" aria-label="${rot}" font-family="Segoe UI, Arial, sans-serif">${SETA}${corpo}</svg>`;
+function linhaDoTempo(y, a, b){
+  return `<line x1="14" y1="${y}" x2="266" y2="${y}" stroke="#9aa7b3" stroke-width="2"/>
+    <g stroke="#e65100" stroke-dasharray="3 3"><line x1="80" y1="${y}" x2="80" y2="${y - 28}"/><line x1="200" y1="${y}" x2="200" y2="${y - 28}"/></g>
+    <circle cx="80" cy="${y}" r="4" fill="#4a6782"/><circle cx="200" cy="${y}" r="4" fill="#4a6782"/>
+    <line x1="81" y1="${y - 20}" x2="199" y2="${y - 20}" stroke="#e65100" stroke-width="1.3" marker-start="url(#seta)" marker-end="url(#seta)"/>
+    <text x="140" y="${y - 27}" text-anchor="middle" font-size="17" font-family="Cambria Math, Georgia, serif" font-style="italic" fill="#e65100">t</text>
+    <g font-size="11" fill="#5c6b7a" text-anchor="middle"><text x="80" y="${y + 17}">${a}</text><text x="200" y="${y + 17}">${b}</text><text x="262" y="${y + 17}">tempo</text></g>`;
+}
+function figCelular(a){
+  const tela = {som: '#eef4fb', luz: '#ffb300', vibra: '#eef4fb', escolha: '#26333f'}[a];
+  let x = '';
+  if(a === 'som') x = [12, 21, 30].map(r => `<path d="M${88 - r*0.8} ${62 - r*0.6} A${r} ${r} 0 0 0 ${88 - r*0.8} ${62 + r*0.6}" fill="none" stroke="#e65100" stroke-width="1.4"/>`).join('') + '<text x="46" y="40" text-anchor="middle" font-size="11" fill="#e65100">bipe</text>';
+  if(a === 'luz') x = '<g stroke="#e65100" stroke-width="1.4"><line x1="84" y1="60" x2="70" y2="54"/><line x1="83" y1="90" x2="67" y2="90"/><line x1="84" y1="120" x2="70" y2="126"/></g><text x="38" y="86" text-anchor="middle" font-size="11" fill="#e65100">a tela</text><text x="38" y="99" text-anchor="middle" font-size="11" fill="#e65100">muda de cor</text>';
+  if(a === 'vibra') x = [82, 75].concat([]).map(q => `<path d="M${q} 50 l-4 12 l4 12 l-4 12 l4 12 l-4 12 l4 12" fill="none" stroke="#e65100" stroke-width="1.4"/>`).join('') + '<text x="38" y="90" text-anchor="middle" font-size="11" fill="#e65100">vibração</text>';
+  if(a === 'escolha') x = '<circle cx="124" cy="62" r="14" fill="#ff8a1f"/><rect x="98" y="104" width="24" height="38" rx="4" fill="#2f8fff"/><rect x="126" y="104" width="24" height="38" rx="4" fill="#ff8a1f"/><text x="46" y="60" text-anchor="middle" font-size="11" fill="#e65100">cor sorteada</text><line x1="80" y1="58" x2="107" y2="61" stroke="#e65100" stroke-dasharray="3 3"/><text x="46" y="122" text-anchor="middle" font-size="11" fill="#e65100">dois botões</text><line x1="78" y1="120" x2="97" y2="121" stroke="#e65100" stroke-dasharray="3 3"/>';
+  const px = a === 'escolha' ? 138 : 128, py = a === 'escolha' ? 122 : 98;
+  return svg('0 10 280 250', 'Celular deitado sobre a mesa, visto de cima, com o dedo pronto sobre a tela. Abaixo, uma linha do tempo: o tempo t vai do estímulo até o toque',
+    `<rect x="90" y="24" width="68" height="134" rx="9" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="95" y="34" width="58" height="112" rx="3" fill="${tela}" stroke="#4a6782"/>${x}
+     <g transform="translate(${px} ${py}) rotate(-52)"><rect x="-8" y="-8" width="17" height="82" rx="8.5" fill="#f3d9c4" stroke="#b0846a"/><rect x="-4" y="-5" width="9" height="11" rx="4" fill="#fbeee4" stroke="#b0846a" stroke-width=".8"/></g>
+     <text x="214" y="112" text-anchor="middle" font-size="11" fill="#5c6b7a">dedo pronto,</text><text x="214" y="125" text-anchor="middle" font-size="11" fill="#5c6b7a">perto da tela</text>` + linhaDoTempo(228, 'estímulo', 'toque'));
+}
+function figRoda(p){
+  const N = 8, cx = 150, cy = 138, R = 92; let s = '';
+  const ang = i => (90 + 26 + i*(360 - 52)/(N - 1))*Math.PI/180, P = i => [cx + R*Math.cos(ang(i)), cy + R*Math.sin(ang(i))];
+  for(let i = 0; i < N - 1; i++){ const [a, b] = P(i), [c, d] = P(i + 1); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/><circle cx="${(a + c)/2}" cy="${(b + d)/2}" r="5" fill="#f3d9c4" stroke="#b0846a"/>`; }
+  const [ux, uy] = P(N - 1), [px, py] = P(0);
+  s += `<line x1="${ux}" y1="${uy}" x2="158" y2="238" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/>`;
+  if(p === 'toque') s += `<line x1="${px}" y1="${py}" x2="142" y2="238" stroke="#b0846a" stroke-width="5" stroke-linecap="round"/>`;
+  for(let i = 0; i < N; i++){ const [a, b] = P(i); s += `<circle cx="${a}" cy="${b}" r="15" fill="${i === 0 || i === N - 1 ? '#4a6782' : '#9aa7b3'}"/><text x="${a}" y="${b + 4.5}" text-anchor="middle" font-size="13" fill="#fff" font-weight="600">${i === N - 1 ? 'N' : i + 1}</text>`; }
+  const r = 58, A = t => [cx + r*Math.cos(t*Math.PI/180), cy + r*Math.sin(t*Math.PI/180)], [x0, y0] = A(130), [x1, y1] = A(50);
+  s += `<path d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}" fill="none" stroke="#e65100" stroke-width="1.4" marker-end="url(#seta)"/><text x="150" y="126" text-anchor="middle" font-size="11" fill="#e65100">o aperto de mão</text><text x="150" y="140" text-anchor="middle" font-size="11" fill="#e65100">percorre a roda</text>`;
+  s += `<rect x="132" y="232" width="36" height="60" rx="5" fill="#fff" stroke="#1e2a36" stroke-width="2"/><rect x="136" y="238" width="28" height="48" rx="2" fill="#eef4fb" stroke="#4a6782"/>`;
+  if(p === 'bipe') s += [10, 18, 26].map(q => `<path d="M${130 - q*0.8} ${262 - q*0.6} A${q} ${q} 0 0 0 ${130 - q*0.8} ${262 + q*0.6}" fill="none" stroke="#e65100" stroke-width="1.3"/>`).join('') + '<text x="84" y="266" text-anchor="middle" font-size="11" fill="#e65100">bipe</text>';
+  s += `<g font-size="11" fill="#5c6b7a" text-anchor="middle"><text x="60" y="${p === 'bipe' ? 296 : 262}">${p === 'bipe' ? '1 ouve o bipe' : '1 toca a tela e'}</text><text x="60" y="${p === 'bipe' ? 309 : 275}">${p === 'bipe' ? 'e aperta a mão de 2' : 'aperta a mão de 2'}</text><text x="236" y="262">N sente o aperto</text><text x="236" y="275">e toca a tela</text></g>`;
+  return svg('0 20 300 296', `Roda vista de cima: ${N} alunos de mãos dadas, numerados de 1 a N; o celular fica entre o primeiro e o último; o aperto de mão vai do primeiro ao último`, s);
+}
+function figRegua(){
+  const regua = (x, y0, rot) => { let s = `<rect x="${x}" y="${y0 - 176}" width="22" height="180" fill="#fdf3d8" stroke="#8a6d2f"/>`; for(let k = 0; k <= 34; k++) s += `<line x1="${x}" y1="${y0 - k*5}" x2="${x + (k % 5 ? 5 : 10)}" y2="${y0 - k*5}" stroke="#8a6d2f" stroke-width=".8"/>`; return s + `<text x="${x + 16}" y="${y0 + 0}" text-anchor="middle" font-size="9" fill="#8a6d2f">0</text>`; };
+  const dedos = (x, y, ab) => `<rect x="${x - 34 - ab}" y="${y - 6}" width="34" height="13" rx="6.5" fill="#f3d9c4" stroke="#b0846a"/><rect x="${x + 22 + ab}" y="${y - 6}" width="34" height="13" rx="6.5" fill="#f3d9c4" stroke="#b0846a"/>`;
+  const yF = 230;
+  return svg('0 14 290 330', 'À esquerda, um colega segura a régua pela ponta de cima, com o zero entre os dedos abertos da pessoa. À direita, a régua caiu a distância d até ser segurada pelos dedos',
+    regua(62, yF) + dedos(62, yF, 6) + `<rect x="52" y="44" width="16" height="24" rx="7" fill="#f3d9c4" stroke="#b0846a"/><rect x="78" y="44" width="16" height="24" rx="7" fill="#f3d9c4" stroke="#b0846a"/>` +
+    regua(192, yF + 80) + dedos(192, yF, 0) +
+    `<g stroke="#e65100" stroke-dasharray="3 3"><line x1="216" y1="${yF + 80}" x2="264" y2="${yF + 80}"/><line x1="250" y1="${yF}" x2="264" y2="${yF}"/></g><line x1="258" y1="${yF + 1}" x2="258" y2="${yF + 79}" stroke="#e65100" stroke-width="1.3" marker-start="url(#seta)" marker-end="url(#seta)"/>
+     <text x="266" y="${yF + 46}" font-size="17" font-family="Cambria Math, Georgia, serif" font-style="italic" fill="#e65100">d</text>
+     <g font-size="11" fill="#5c6b7a" text-anchor="middle"><text x="73" y="30">colega segura e solta</text><text x="73" y="258">zero entre os</text><text x="73" y="271">dedos abertos</text><text x="203" y="110">régua segura</text><text x="203" y="123">depois de cair d</text></g>`);
+}
+const PASSOS = {
+  som: ['Deite o celular na mesa e aumente o volume. Tire-o do modo silencioso e não use fones sem fio.', 'Deixe o dedo pronto, a cerca de 1 cm da tela.', 'Na aba <b>Medida</b>, toque em Iniciar. Depois de uma espera que muda a cada vez, vem o bipe: toque na tela assim que ouvir.', 'Faça 10 tentativas. Quem toca antes do bipe repete a tentativa.'],
+  luz: ['Deite o celular na mesa e aumente o brilho da tela.', 'Deixe o dedo pronto, a cerca de 1 cm da tela.', 'Na aba <b>Medida</b>, toque em Iniciar. A tela fica escura e, depois de uma espera que muda a cada vez, fica amarela: toque assim que a cor mudar.', 'Para comparar com o som, use a mesma pessoa, a mesma mão e o mesmo celular.'],
+  vibra: ['Segure o celular numa das mãos e deixe um dedo da outra pronto, a cerca de 1 cm da tela.', 'Feche os olhos. A vibração também faz barulho: um ruído de fundo ajuda a reagir só ao tato.', 'Na aba <b>Medida</b>, toque em Iniciar e, a cada vibração, toque na tela.', 'Se o celular não vibrar, confira se a vibração está ligada nas configurações.'],
+  escolha: ['Deite o celular na mesa, com um dedo de cada mão pronto sobre cada botão.', 'Na aba <b>Medida</b>, toque em Iniciar. O círculo acende azul ou laranja, por sorteio: toque no botão da mesma cor. No computador, use as setas ← e →.', 'Responda o mais rápido que puder sem errar. Os erros são contados.', 'Faça também a atividade <b>Luz</b> com a mesma pessoa: a diferença entre os dois tempos é o tempo de decidir.'],
+  regua: ['Um colega segura a régua (de 30 cm ou mais) na vertical, pela ponta de cima. A marca zero fica embaixo, entre o polegar e o indicador abertos de quem vai ser testado.', 'Sem avisar, o colega solta a régua. A pessoa fecha os dedos assim que perceber a queda.', 'Leia na régua a distância <i>d</i>, na altura dos dedos.', 'Na aba <b>Medida</b>, digite <i>d</i> e toque em Acrescentar. Repita pelo menos 10 vezes.']
+};
+const passosRoda = p => ['Os alunos formam uma roda aberta, de mãos dadas. O celular fica na mesa, ao alcance do primeiro e do último.',
+  p === 'bipe' ? 'Todos fecham os olhos. Só o <b>primeiro</b> reage ao bipe: ao ouvi-lo, aperta a mão do colega.' : 'Todos fecham os olhos, menos o primeiro. Ele toca a tela com a mão livre e, <b>no mesmo instante</b>, aperta a mão do colega.',
+  'Cada aluno, ao sentir o aperto, aperta a mão do seguinte.', 'O <b>último</b>, ao sentir o aperto, toca a tela com a mão livre e para o cronômetro.',
+  'Na aba <b>Medida</b>, informe o número de alunos e faça de 3 a 5 rodadas. Registre a medida na aba <b>Análise</b>.', 'Repita com rodas de tamanhos diferentes, por exemplo 5, 10, 15 e 20 alunos: a inclinação da reta <i>t</i> × <i>n</i> é o tempo de reação por aluno.'];
+const LEGENDA = {
+  som: 'O tempo <i>t</i> vai da saída do bipe até o toque na tela.', luz: 'O tempo <i>t</i> vai da mudança de cor até o toque na tela.', vibra: 'O tempo <i>t</i> vai do início da vibração até o toque na tela.',
+  escolha: 'O tempo <i>t</i> vai do acendimento do círculo até o toque no botão da mesma cor.', regua: 'Durante o tempo de reação, a régua cai a distância <i>d</i>: <i>t</i> = √(2<i>d</i>/<i>g</i>).'
+};
+const DICA = {
+  som: 'O estímulo vem de 1,5 s a 5 s depois do início de cada tentativa. No computador, a barra de espaço também para o cronômetro.',
+  luz: 'O estímulo vem de 1,5 s a 5 s depois do início de cada tentativa. No computador, a barra de espaço também para o cronômetro.',
+  vibra: 'O estímulo vem de 1,5 s a 5 s depois do início de cada tentativa.',
+  escolha: 'Azul fica à esquerda, laranja à direita. No computador, as setas ← e → valem como os botões.',
+  roda: 'Conte todos os alunos da roda, do primeiro ao último. Para mudar o tamanho da roda, registre antes a medida na aba Análise.',
+  regua: 'Se a régua escapar, não digite nada e repita a queda. A distância é lida na altura dos dedos, a partir do zero.'
+};
+function escolher(a, guardar){
+  ativ = a;
+  const el = document.querySelector(`input[name=atividade][value=${a}]`); if(el) el.checked = true;
+  document.querySelector(`input[name=partida][value=${partida}]`).checked = true;
+  if(guardar){ try{ localStorage.setItem(CHAVE + '_atividade', a + '|' + partida); }catch(e){} }
+  const roda = a === 'roda';
+  $('dicaEscolha').hidden = true; $('blocoMontagem').hidden = false; $('opPartida').hidden = !roda;
+  $('figura').innerHTML = roda ? figRoda(partida) : a === 'regua' ? figRegua() : figCelular(a);
+  $('legenda').innerHTML = roda ? (partida === 'bipe' ? 'São <i>n</i> = <i>N</i> reações em sequência: a do primeiro, ao som, e as dos outros, ao aperto.' : 'São <i>n</i> = <i>N</i> − 1 reações em sequência: o primeiro dá a partida e não reage a nada.') : LEGENDA[a];
+  $('passos').innerHTML = (roda ? passosRoda(partida) : PASSOS[a]).map(p => `<li>${p}</li>`).join('');
+  $('avisoVibra').hidden = a !== 'vibra' || temVibra;
+  $('resumoMontagem').innerHTML = `Atividade: <b>${nomeAtiv({ativ: a, partida})}</b>. Para trocar, volte à aba Montagem.`;
+  $('campoAlunos').hidden = !roda; $('campoTent').hidden = a === 'regua'; $('campoDist').hidden = a !== 'regua';
+  $('btnTeste').hidden = !(a === 'som' || (roda && partida === 'bipe'));
+  $('nTent').value = roda ? '5' : '10';
+  $('dicaMedida').textContent = DICA[a];
+  if(!(cur && cur.tent.length)) status(FRASE());
+  rotuloIniciar();
+}
+
+// ================= abas e ligações =================
+function irParaAba(nome){
+  document.querySelectorAll('.aba').forEach(s => s.hidden = (s.id !== 'aba-' + nome));
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === nome));
+  if(nome === 'analise'){ if(!$('painelAnalise').hidden) mostrarAnalise(); desenharMedidas(); }
+  if(nome === 'medida') desenhaVivo();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.aba)));
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irParaAba(b.dataset.ir)));
+document.querySelectorAll('input[name=atividade]').forEach(r => r.onchange = () => escolher(r.value, true));
+document.querySelectorAll('input[name=partida]').forEach(r => r.onchange = () => { partida = r.value; escolher('roda', true); });
+$('btnIniciar').onclick = iniciar;
+$('btnTeste').onclick = () => { if(ligaSom()) bipe(ctx.currentTime + 0.05); };
+$('btnDescartar').onclick = descartar;
+$('dist').addEventListener('keydown', e => { if(e.key === 'Enter') acrescentaQueda(); });
+$('alunos').addEventListener('input', rotuloIniciar);
+$('vel').addEventListener('input', () => { if(cur) mostrarAnalise(); });
+$('btnRegistrar').onclick = registrar;
+$('btnCSV').onclick = () => { if(registrada) baixar(arquivo([registrada], registrada.nome)); };
+$('btnEnviar').onclick = enviar;
+$('btnTodas').onclick = () => { if(medidas.length) baixar(arquivo(medidas, 'todas as medidas')); };
+$('arquivo').onchange = e => importar(e.target.files);
+$('grafG').onchange = $('modelo').onchange = desenharMedidas;
+let confirma = null;
+$('btnReiniciar').onclick = () => {
+  const b = $('btnReiniciar'), volta = () => { confirma = null; b.textContent = '↺ Reiniciar tudo'; b.classList.remove('rec'); };
+  if(!confirma){ b.textContent = 'Toque de novo para apagar tudo'; b.classList.add('rec'); confirma = setTimeout(volta, 4000); return; }
+  clearTimeout(confirma); volta(); medidas = []; salvar(); listar(); descartar();
+};
+try{
+  const g = (localStorage.getItem(CHAVE + '_atividade') || '').split('|');
+  if(g[1] === 'toque') partida = 'toque';
+  if(Object.prototype.hasOwnProperty.call(ATIV, g[0])) escolher(g[0]);
+}catch(e){}
+if(!ativ){ status('Escolha antes a atividade, na aba Montagem.'); $('campoAlunos').hidden = $('campoDist').hidden = $('btnTeste').hidden = true; }
+if(medidas.length) graficoDe(medidas[medidas.length - 1]);
+listar(); aoMudar();
+let tRes = null;
+window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(() => { if(!$('aba-analise').hidden){ if(!$('painelAnalise').hidden) mostrarAnalise(); desenharMedidas(); } desenhaVivo(); }, 150); });
+</script>
+</body>
+</html>

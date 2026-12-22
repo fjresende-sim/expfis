@@ -20,6 +20,7 @@ Departamento de Física e Química, ICEI, PUC Minas.
 | Momento de inércia de um volante | acelerômetro | `analise_volante.html` | `analise_volante_materiais.html` |
 | Análise do pêndulo simples | giroscópio (ou acelerômetro) | `analise_pendulo.html` | `analise_pendulo_materiais.html` |
 | Análise de uma experiência de movimento | cronômetro (instalável, funciona sem internet) | `analise_movimento.html` | `analise_movimento_materiais.html` |
+| Análise do tempo de reação | cronômetro (toque na tela) | `analise_reacao.html` | `analise_reacao_materiais.html` |
 
 Cada página é um arquivo HTML autônomo, sem bibliotecas externas. O aplicativo de
 movimento é instalável (PWA): `manifest.webmanifest`, `sw-analise.js` e os ícones.
